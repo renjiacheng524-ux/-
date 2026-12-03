@@ -1,2771 +1,2511 @@
-'use strict';
+/*!
+ * app.js — 任嘉诚个人主页 v3
+ * GSAP + ScrollTrigger + Flip + Lenis + canvas-confetti 交互工程
+ * 所有 DOM 访问均做空值防护，库缺失或 prefers-reduced-motion 时优雅降级。
+ */
+(function () {
+  'use strict';
 
-/* =============================================================================
- * rjcdw666.is-a.dev — 任嘉诚个人网站交互引擎
- * 纯原生 ES2022 · 零外部依赖 · 无框架
- *
- * 模块：
- *   A. 2-DOF 解析逆运动学机械臂 + 神经信号场 Canvas 引擎（#ikCanvas）
- *   B. 多智能体工作流沙盒（#workflowStage）
- *   C. 技术探索版图（#exploreGrid）与四年成长路线（#roadmapTrack）
- *   D. 滚动进度、移动端菜单、复制、彩屑彩蛋、⌘K 指令面板
- *
- * 约定：所有 DOM 查询都做空值防护；动态内容一律 createElement + textContent，
- *      绝不使用 innerHTML / insertAdjacentHTML / eval。
- * ========================================================================== */
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-(() => {
-  const doc = document;
+  var doc = document;
+  var root = doc.documentElement;
 
-  /* --------------------------------------------------------------------- *
-   * 0. 基础设施：安全查询、数学工具、颜色工具、Toast
-   * --------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------ *
+   * 0. 环境、库与工具
+   * ------------------------------------------------------------------ */
 
-  const qs = (selector, root) => {
+  var gsap = typeof window.gsap !== 'undefined' ? window.gsap : null;
+  var ScrollTrigger = typeof window.ScrollTrigger !== 'undefined' ? window.ScrollTrigger : null;
+  var Flip = typeof window.Flip !== 'undefined' ? window.Flip : null;
+
+  if (gsap && ScrollTrigger) {
     try {
-      return (root || doc).querySelector(selector);
+      gsap.registerPlugin(ScrollTrigger);
+    } catch (err) {
+      /* noop */
+    }
+  }
+  if (gsap && Flip) {
+    try {
+      gsap.registerPlugin(Flip);
+    } catch (err) {
+      /* noop */
+    }
+  }
+
+  var reduceQuery =
+    typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var state = {
+    reduced: !!(reduceQuery && reduceQuery.matches),
+    pointerFine: typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: fine)').matches : false,
+    lenis: null,
+    activeBento: null,
+    lastFocus: null,
+    cmdOpen: false,
+    cmdActive: 0,
+    cmdMatches: [],
+    beamRunning: false,
+    beamTimeline: null,
+    beamRunners: [],
+    deckBusy: false,
+    deckOrder: [0, 1, 2, 3],
+    deckIndex: 0
+  };
+
+  var GITHUB_URL = 'https://github.com/renjiacheng524-ux';
+  var WECHAT_ID = 'rjc20080525';
+  var PHONE_NUMBER = '13373339072';
+
+  var CONFETTI_COLORS = ['#2997FF', '#FF5E93', '#14D38B', '#FFB02E', '#976BFF'];
+
+  var THEME_META = {
+    sky: { label: '晴空多巴胺', accent: '#2997FF', second: '#FF5E93' },
+    coral: { label: '蜜桃多巴胺', accent: '#FF5C8D', second: '#FF9E3D' },
+    mint: { label: '薄荷汽水', accent: '#10CC82', second: '#2997FF' },
+    mango: { label: '芒果落日', accent: '#FF9B24', second: '#FF5A8A' }
+  };
+
+  function qs(selector, context) {
+    try {
+      return (context || doc).querySelector(selector);
     } catch (err) {
       return null;
     }
-  };
+  }
 
-  const qsa = (selector, root) => {
+  function qsa(selector, context) {
     try {
-      return Array.from((root || doc).querySelectorAll(selector));
+      return Array.prototype.slice.call((context || doc).querySelectorAll(selector));
     } catch (err) {
       return [];
     }
-  };
+  }
 
-  const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
-  const TAU = Math.PI * 2;
-  const DEG = Math.PI / 180;
-
-  const reducedMotionQuery =
-    typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')
-      : null;
-
-  const prefersReducedMotion = () => !!(reducedMotionQuery && reducedMotionQuery.matches);
-
-  const onReducedMotionChange = (handler) => {
-    if (!reducedMotionQuery) return;
-    if (typeof reducedMotionQuery.addEventListener === 'function') {
-      reducedMotionQuery.addEventListener('change', handler);
-    } else if (typeof reducedMotionQuery.addListener === 'function') {
-      reducedMotionQuery.addListener(handler);
-    }
-  };
-
-  const PALETTE = {
-    blue: '#248EFF',
-    violet: '#8B5CF6',
-    mint: '#0EC578',
-    coral: '#FF5A82',
-    mango: '#FF9F1C',
-    ink: '#18202C',
-    muted: '#566376',
-    faint: '#7D8B9D',
-    line: '#E4EAF2',
-    paper: '#FAFBFD',
-  };
-
-  const rgbCache = new Map();
-
-  const hexToRgb = (hex) => {
-    if (rgbCache.has(hex)) return rgbCache.get(hex);
-    let value = String(hex).replace('#', '');
-    if (value.length === 3) {
-      value = value
-        .split('')
-        .map((ch) => ch + ch)
-        .join('');
-    }
-    const number = Number.parseInt(value, 16);
-    const rgb = Number.isFinite(number)
-      ? { r: (number >> 16) & 255, g: (number >> 8) & 255, b: number & 255 }
-      : { r: 24, g: 32, b: 44 };
-    rgbCache.set(hex, rgb);
-    return rgb;
-  };
-
-  const rgba = (hex, alpha) => {
-    const c = hexToRgb(hex);
-    return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
-  };
-
-  const mixHex = (from, to, t) => {
-    const a = hexToRgb(from);
-    const b = hexToRgb(to);
-    const k = clamp(t, 0, 1);
-    const r = Math.round(a.r + (b.r - a.r) * k);
-    const g = Math.round(a.g + (b.g - a.g) * k);
-    const bl = Math.round(a.b + (b.b - a.b) * k);
-    return 'rgb(' + r + ',' + g + ',' + bl + ')';
-  };
-
-  const setText = (node, text) => {
-    if (node && node.textContent !== text) node.textContent = text;
-  };
-
-  const createEl = (tag, className, text) => {
-    const node = doc.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  };
-
-  const safe = (label, fn) =>
-    function guarded(...args) {
-      try {
-        return fn.apply(this, args);
-      } catch (err) {
-        console.warn('[rjcdw666] ' + label + ' 运行出错：', err);
-        return undefined;
-      }
-    };
-
-  const safeInit = (label, fn) => {
+  function safe(label, fn) {
     try {
-      fn();
+      return fn();
     } catch (err) {
-      console.warn('[rjcdw666] ' + label + ' 初始化失败：', err);
+      if (typeof console !== 'undefined' && console.warn) console.warn('[app] ' + label, err);
+      return null;
     }
-  };
+  }
 
-  const scrollBehavior = () => (prefersReducedMotion() ? 'auto' : 'smooth');
+  function el(tag, className, text) {
+    var node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
 
-  const scrollToSection = (targets) => {
-    const list = Array.isArray(targets) ? targets : [targets];
-    for (let i = 0; i < list.length; i += 1) {
-      const key = list[i];
-      if (!key) continue;
-      let node = null;
-      if (typeof key === 'string') {
-        node = doc.getElementById(key) || qs(key.charAt(0) === '#' ? key : '#' + key);
-      } else if (key instanceof Element) {
-        node = key;
+  function clearChildren(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function pad2(value) {
+    return (value < 10 ? '0' : '') + value;
+  }
+
+  function stageCall(method, arg) {
+    var api = window.RJCStage;
+    if (!api || typeof api[method] !== 'function') return null;
+    try {
+      return api[method](arg);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function cssVar(name, fallback) {
+    try {
+      var value = window.getComputedStyle(root).getPropertyValue(name);
+      return value && value.trim() ? value.trim() : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function hexToRgba(hex, alpha) {
+    var value = String(hex || '').replace('#', '');
+    if (value.length === 3) {
+      value = value.charAt(0) + value.charAt(0) + value.charAt(1) + value.charAt(1) + value.charAt(2) + value.charAt(2);
+    }
+    var num = parseInt(value, 16);
+    if (!isFinite(num)) return 'rgba(41,151,255,' + alpha + ')';
+    return 'rgba(' + ((num >> 16) & 255) + ',' + ((num >> 8) & 255) + ',' + (num & 255) + ',' + alpha + ')';
+  }
+
+  function prefersReducedNow() {
+    return !!(reduceQuery && reduceQuery.matches);
+  }
+
+  function motionOK() {
+    return !state.reduced;
+  }
+
+  var scrollLocks = 0;
+
+  function lockScroll(lock) {
+    if (lock) {
+      scrollLocks += 1;
+      if (scrollLocks > 1) return;
+      if (state.lenis) {
+        try {
+          state.lenis.stop();
+        } catch (err) {
+          /* noop */
+        }
       }
-      if (node && typeof node.scrollIntoView === 'function') {
-        node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-        return true;
+      doc.body.style.overflow = 'hidden';
+    } else {
+      scrollLocks = Math.max(0, scrollLocks - 1);
+      if (scrollLocks > 0) return;
+      if (state.lenis) {
+        try {
+          state.lenis.start();
+        } catch (err) {
+          /* noop */
+        }
+      }
+      doc.body.style.overflow = '';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 1. Toast 通知
+   * ------------------------------------------------------------------ */
+
+  var toastTimers = [];
+
+  function toast(message, options) {
+    var region = qs('#toastRegion');
+    if (!region) return null;
+    var opts = options || {};
+    var card = el('div', 'toast' + (opts.tone ? ' toast--' + opts.tone : ''), message);
+    card.setAttribute('role', 'status');
+    if (opts.detail) {
+      var detail = el('span', 'toast-detail', opts.detail);
+      card.appendChild(detail);
+    }
+    region.appendChild(card);
+    card.classList.add('is-visible');
+    var alive = Array.prototype.slice.call(region.children);
+    while (alive.length > 3) {
+      region.removeChild(alive.shift());
+    }
+    if (gsap && motionOK()) {
+      gsap.fromTo(
+        card,
+        { y: 18, opacity: 0, scale: 0.94 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.8)' }
+      );
+    }
+    var timer = window.setTimeout(function () {
+      if (!card.parentNode) return;
+      card.classList.remove('is-visible');
+      if (gsap && motionOK()) {
+        gsap.to(card, {
+          y: -12,
+          opacity: 0,
+          scale: 0.97,
+          duration: 0.4,
+          ease: 'power2.in',
+          onComplete: function () {
+            if (card.parentNode) card.parentNode.removeChild(card);
+          }
+        });
+      } else if (card.parentNode) {
+        card.parentNode.removeChild(card);
+      }
+    }, opts.duration || 3600);
+    toastTimers.push(timer);
+    return card;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2. 复制工具
+   * ------------------------------------------------------------------ */
+
+  function legacyCopy(text) {
+    try {
+      var area = el('textarea', '');
+      area.value = text;
+      area.setAttribute('readonly', 'readonly');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      area.style.pointerEvents = 'none';
+      area.style.top = '-1000px';
+      doc.body.appendChild(area);
+      area.select();
+      area.setSelectionRange(0, text.length);
+      var ok = doc.execCommand('copy');
+      doc.body.removeChild(area);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    var value = String(text || '');
+    if (!value) return Promise.resolve(false);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(value).then(
+        function () {
+          return true;
+        },
+        function () {
+          return legacyCopy(value);
+        }
+      );
+    }
+    return Promise.resolve(legacyCopy(value));
+  }
+
+  function copyWithFeedback(text, message, pulse) {
+    copyText(text).then(function (ok) {
+      toast(ok ? message : '复制没有成功，请手动选择文本复制。', { tone: ok ? 'success' : 'warn' });
+      if (ok && pulse) stageCall('triggerPulse');
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3. Lenis 平滑滚动 + ScrollTrigger 同步
+   * ------------------------------------------------------------------ */
+
+  function initSmoothScroll() {
+    if (!motionOK() || typeof window.Lenis !== 'function' || !gsap) return;
+    if (gsap && ScrollTrigger) {
+      try {
+        ScrollTrigger.config({ ignoreMobileResize: true });
+      } catch (err) {
+        /* noop */
       }
     }
-    return false;
-  };
+    try {
+      var instance = new window.Lenis({
+        lerp: 0.085,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.4,
+        syncTouch: false
+      });
+      state.lenis = instance;
+      if (ScrollTrigger) {
+        instance.on('scroll', ScrollTrigger.update);
+      }
+      if (gsap) {
+        gsap.ticker.add(function (time) {
+          instance.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+      }
+    } catch (err) {
+      state.lenis = null;
+    }
+  }
 
-  /* --------------------------------- Toast -------------------------------- */
+  function scrollToTarget(target) {
+    if (!target) return;
+    if (state.lenis && motionOK()) {
+      try {
+        state.lenis.scrollTo(target, { offset: -84, duration: 1.15 });
+        return;
+      } catch (err) {
+        /* noop */
+      }
+    }
+    try {
+      target.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
+    } catch (err) {
+      /* noop */
+    }
+  }
 
-  const toast = (message) => {
-    const region = qs('#toastRegion');
-    if (!region) return;
-    const node = createEl('div', 'toast');
-    node.setAttribute('role', 'status');
-    node.textContent = message;
-    region.appendChild(node);
+  function initAnchors() {
+    doc.addEventListener('click', function (event) {
+      var target = event.target;
+      var link = target && target.closest ? target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (!href || href === '#' || href.length < 2) return;
+      var section = qs(href);
+      if (!section) return;
+      event.preventDefault();
+      scrollToTarget(section);
+      if (link.hasAttribute('data-nav-link')) {
+        try {
+          link.blur();
+        } catch (err) {
+          /* noop */
+        }
+      }
+      closeMobileMenu();
+      if (state.lenis) state.lenis.start();
+    });
+  }
 
-    // 最多保留 3 条，避免连续点击时刷屏。
-    const all = Array.from(region.children);
-    while (all.length > 3) {
-      const oldest = all.shift();
-      if (oldest && oldest.parentNode === region) region.removeChild(oldest);
+  function refreshScrollTriggers() {
+    if (!ScrollTrigger) return;
+    window.setTimeout(function () {
+      try {
+        ScrollTrigger.refresh();
+      } catch (err) {
+        /* noop */
+      }
+    }, 220);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. 主题切换（径向波纹）
+   * ------------------------------------------------------------------ */
+
+  var themeButtons = [];
+
+  function syncThemeButtons(theme) {
+    themeButtons.forEach(function (button) {
+      var isActive = button.getAttribute('data-theme-pick') === theme;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+  }
+
+  function commitTheme(theme) {
+    var name = THEME_META[theme] ? theme : 'sky';
+    root.dataset.theme = name;
+    syncThemeButtons(name);
+    stageCall('setTheme', name);
+    try {
+      var meta = qs('meta[name="theme-color"]');
+      if (meta && THEME_META[name]) meta.setAttribute('content', THEME_META[name].accent);
+    } catch (err) {
+      /* noop */
+    }
+  }
+
+  function switchTheme(theme, button) {
+    var name = THEME_META[theme] ? theme : 'sky';
+    var meta = THEME_META[name];
+    var ripple = qs('#themeRipple');
+    var already = root.dataset.theme === name;
+
+    if (!ripple || !gsap || !motionOK()) {
+      commitTheme(name);
+      toast('已切换主题：' + meta.label, { tone: 'success' });
+      if (already) stageCall('triggerPulse');
+      return;
     }
 
-    // 下一帧再加可见态，兼容依赖 transition 的样式。
-    requestAnimationFrame(() => {
-      if (node.isConnected) node.classList.add('is-visible');
+    var rect = button ? button.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+    var cx = Math.round(rect.left + rect.width / 2);
+    var cy = Math.round(rect.top + rect.height / 2);
+    var radius = Math.ceil(Math.sqrt(Math.pow(Math.max(cx, window.innerWidth - cx), 2) + Math.pow(Math.max(cy, window.innerHeight - cy), 2)) + 40);
+
+    ripple.style.pointerEvents = 'none';
+    ripple.style.background =
+      'radial-gradient(circle at 50% 45%, ' + meta.accent + ' 0%, ' + meta.second + ' 58%, #FFFDF9 100%)';
+    gsap.killTweensOf(ripple);
+    gsap.set(ripple, {
+      opacity: 1,
+      clipPath: 'circle(0px at ' + cx + 'px ' + cy + 'px)'
+    });
+    gsap.to(ripple, {
+      clipPath: 'circle(' + radius + 'px at ' + cx + 'px ' + cy + 'px)',
+      duration: 0.62,
+      ease: 'power2.inOut'
+    });
+    state.themeToken = (state.themeToken || 0) + 1;
+    var token = state.themeToken;
+    gsap.delayedCall(0.4, function () {
+      if (token !== state.themeToken) return;
+      commitTheme(name);
+    });
+    gsap.to(ripple, {
+      opacity: 0,
+      duration: 0.52,
+      delay: 0.58,
+      ease: 'power2.out',
+      onComplete: function () {
+        gsap.set(ripple, { clipPath: 'circle(0px at 50% 50%)', opacity: 1 });
+      }
+    });
+    toast('已切换主题：' + meta.label, { tone: 'success' });
+    stageCall('triggerPulse');
+    if (already) {
+      /* 同一主题也给出温柔的视觉反馈 */
+      gsap.fromTo(ripple, { opacity: 0.22 }, { opacity: 0, duration: 0.8, ease: 'power2.out' });
+    }
+  }
+
+  function initThemes() {
+    themeButtons = qsa('button[data-theme-pick]');
+    syncThemeButtons(root.dataset.theme || 'sky');
+    themeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var theme = button.getAttribute('data-theme-pick');
+        if (theme) switchTheme(theme, button);
+      });
+      button.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        var index = themeButtons.indexOf(button);
+        var next = themeButtons[(index + (event.key === 'ArrowRight' ? 1 : themeButtons.length - 1)) % themeButtons.length];
+        if (next) {
+          event.preventDefault();
+          next.focus();
+          var key = next.getAttribute('data-theme-pick');
+          if (key) switchTheme(key, next);
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. 液态玻璃导航胶囊 + 磁吸光标
+   * ------------------------------------------------------------------ */
+
+  var navLinks = [];
+  var navIndicator = null;
+  var activeNavIndex = 0;
+
+  function navLinkIndex(link) {
+    return navLinks.indexOf(link);
+  }
+
+  function moveNavIndicator(link, animate) {
+    if (!navIndicator || !link) return;
+    var left = link.offsetLeft;
+    var top = link.offsetTop;
+    var width = link.offsetWidth;
+    var height = link.offsetHeight;
+    if (!width || !height) return;
+    var style = navIndicator.style;
+    if (style.position !== 'absolute') style.position = 'absolute';
+    style.pointerEvents = 'none';
+
+    if (animate && gsap && motionOK() && Flip) {
+      try {
+        var snap = Flip.getState(navIndicator);
+        gsap.set(navIndicator, { left: left, top: top, width: width, height: height });
+        Flip.from(snap, {
+          duration: 0.58,
+          ease: 'elastic.out(1, 0.7)',
+          absolute: true,
+          scale: true
+        });
+        return;
+      } catch (err) {
+        /* fall through */
+      }
+    }
+    if (animate && gsap && motionOK()) {
+      gsap.to(navIndicator, {
+        left: left,
+        top: top,
+        width: width,
+        height: height,
+        duration: 0.5,
+        ease: 'power3.out',
+        overwrite: 'auto'
+      });
+      return;
+    }
+    style.left = left + 'px';
+    style.top = top + 'px';
+    style.width = width + 'px';
+    style.height = height + 'px';
+  }
+
+  function setActiveNav(index, animate) {
+    if (!navLinks.length) return;
+    var bounded = clamp(index, 0, navLinks.length - 1);
+    activeNavIndex = bounded;
+    navLinks.forEach(function (link, i) {
+      var isActive = i === bounded;
+      link.classList.toggle('is-active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    moveNavIndicator(navLinks[bounded], animate !== false);
+  }
+
+  function initNav() {
+    navIndicator = qs('#navPillIndicator');
+    navLinks = qsa('#navPillTrack a[data-nav-link]');
+    if (!navLinks.length) return;
+
+    navLinks.forEach(function (link, index) {
+      link.addEventListener('mouseenter', function () {
+        if (gsap && motionOK()) moveNavIndicator(link, true);
+        else moveNavIndicator(link, false);
+      });
+      link.addEventListener('focus', function () {
+        moveNavIndicator(link, true);
+      });
+      link.addEventListener('click', function () {
+        setActiveNav(index, true);
+      });
     });
 
-    const remove = () => {
-      if (!node.isConnected) return;
-      node.classList.remove('is-visible');
-      setTimeout(() => {
-        if (node.parentNode) node.parentNode.removeChild(node);
-      }, 320);
-    };
-    setTimeout(remove, 3000);
-  };
+    var track = qs('#navPillTrack');
+    if (track) {
+      track.addEventListener('mouseleave', function () {
+        moveNavIndicator(navLinks[activeNavIndex], true);
+      });
+    }
 
-  /* --------------------------------------------------------------------- *
-   * 1. 顶栏阅读进度
-   * --------------------------------------------------------------------- */
-
-  const initScrollProgress = () => {
-    const bar = qs('#scrollProgressBar');
-    if (!bar) return;
-    let frame = 0;
-
-    const paint = () => {
-      frame = 0;
-      const root = doc.documentElement;
-      const max = (root.scrollHeight || 0) - (window.innerHeight || 0);
-      const ratio = max > 0 ? clamp((window.scrollY || window.pageYOffset || 0) / max, 0, 1) : 0;
-      bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-    };
-
-    const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(paint);
-    };
-
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    window.addEventListener('orientationchange', schedule, { passive: true });
-    paint();
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 2. 移动端菜单
-   * --------------------------------------------------------------------- */
-
-  const initMobileMenu = () => {
-    const button = qs('#mobileMenuBtn');
-    const nav = qs('#navLinks');
-    if (!button || !nav) return;
-
-    const isOpen = () => nav.classList.contains('is-open');
-
-    const setOpen = (open) => {
-      nav.classList.toggle('is-open', open);
-      button.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
-
-    button.addEventListener(
-      'click',
-      safe('mobileMenu.toggle', (event) => {
-        event.preventDefault();
-        setOpen(!isOpen());
+    var sections = navLinks
+      .map(function (link) {
+        var href = link.getAttribute('href') || '';
+        return { link: link, section: href.length > 1 ? qs(href) : null };
       })
-    );
+      .filter(function (item) {
+        return !!item.section;
+      });
 
-    nav.addEventListener(
-      'click',
-      safe('mobileMenu.link', (event) => {
-        const link = event.target && event.target.closest ? event.target.closest('a') : null;
-        if (link) setOpen(false);
-      })
-    );
+    if (ScrollTrigger && sections.length) {
+      sections.forEach(function (item) {
+        try {
+          ScrollTrigger.create({
+            trigger: item.section,
+            start: 'top 46%',
+            end: 'bottom 46%',
+            onToggle: function (self) {
+              if (self.isActive) setActiveNav(navLinkIndex(item.link), true);
+            }
+          });
+        } catch (err) {
+          /* noop */
+        }
+      });
+    } else if (typeof IntersectionObserver === 'function') {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var item = sections.filter(function (candidate) {
+              return candidate.section === entry.target;
+            })[0];
+            if (item) setActiveNav(navLinkIndex(item.link), true);
+          });
+        },
+        { rootMargin: '-42% 0px -52% 0px', threshold: 0 }
+      );
+      sections.forEach(function (item) {
+        observer.observe(item.section);
+      });
+    }
 
-    doc.addEventListener(
-      'pointerdown',
-      safe('mobileMenu.outside', (event) => {
-        if (!isOpen()) return;
-        const target = event.target;
-        if (target === button || button.contains(target)) return;
-        if (target === nav || nav.contains(target)) return;
-        setOpen(false);
-      }),
+    window.requestAnimationFrame(function () {
+      setActiveNav(0, false);
+    });
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(function () {
+        setActiveNav(activeNavIndex, false);
+      });
+    }
+    window.addEventListener('resize', function () {
+      setActiveNav(activeNavIndex, false);
+    });
+  }
+
+  var mobileMenuOpen = false;
+
+  function closeMobileMenu() {
+    if (!mobileMenuOpen) return;
+    mobileMenuOpen = false;
+    var button = qs('#mobileMenuBtn');
+    var track = qs('#navPillTrack');
+    var nav = qs('#floatingNav');
+    if (button) button.setAttribute('aria-expanded', 'false');
+    if (track) track.classList.remove('is-open');
+    if (nav) nav.classList.remove('is-open');
+    doc.body.classList.remove('nav-open');
+  }
+
+  function initMobileMenu() {
+    var button = qs('#mobileMenuBtn');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      mobileMenuOpen = !mobileMenuOpen;
+      button.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
+      var track = qs('#navPillTrack');
+      var nav = qs('#floatingNav');
+      if (track) track.classList.toggle('is-open', mobileMenuOpen);
+      if (nav) nav.classList.toggle('is-open', mobileMenuOpen);
+      doc.body.classList.toggle('nav-open', mobileMenuOpen);
+    });
+  }
+
+  function initCursor() {
+    var cursor = qs('#customCursor');
+    if (!cursor || !state.pointerFine) return;
+    var label = qs('#cursorLabel');
+    var api = { x: null, y: null, opacity: null, scale: null };
+
+    if (gsap && motionOK()) {
+      cursor.style.transform = 'none';
+      gsap.set(cursor, { xPercent: -50, yPercent: -50 });
+      api.x = gsap.quickTo(cursor, 'x', { duration: 0.18, ease: 'power3' });
+      api.y = gsap.quickTo(cursor, 'y', { duration: 0.18, ease: 'power3' });
+      api.opacity = gsap.quickTo(cursor, 'opacity', { duration: 0.24, ease: 'power2' });
+      api.scale = gsap.quickTo(cursor, 'scale', { duration: 0.28, ease: 'power3' });
+    }
+
+    var visible = false;
+    var down = false;
+
+    function setLabel(text) {
+      if (!label) return;
+      var value = text || '';
+      if (label.textContent !== value) label.textContent = value;
+      cursor.classList.toggle('has-label', !!value);
+    }
+
+    function show() {
+      if (visible) return;
+      visible = true;
+      cursor.classList.add('is-visible');
+      if (api.opacity) api.opacity(1);
+      else cursor.style.opacity = '1';
+    }
+
+    function hide() {
+      visible = false;
+      cursor.classList.remove('is-visible');
+      if (api.opacity) api.opacity(0);
+      else cursor.style.opacity = '0';
+    }
+
+    window.addEventListener(
+      'pointermove',
+      function (event) {
+        if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        show();
+        if (api.x) {
+          api.x(event.clientX);
+          api.y(event.clientY);
+        } else {
+          cursor.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0) translate(-50%,-50%)';
+        }
+        if (down) return;
+        var target = event.target && event.target.closest ? event.target.closest('[data-cursor-label], a, button, .bento-card, #hero3dWrap, #flipOutcomeCard') : null;
+        if (!target) {
+          setLabel('');
+          cursor.classList.remove('is-active');
+          if (api.scale) api.scale(1);
+          else cursor.style.setProperty('--cursor-scale', '1');
+          return;
+        }
+        cursor.classList.add('is-active');
+        if (api.scale) api.scale(target.id === 'hero3dWrap' ? 1.65 : 1.35);
+        var text = target.getAttribute('data-cursor-label');
+        if (!text && target.id === 'hero3dWrap') text = '拖拽 3D';
+        if (!text && target.classList && target.classList.contains('bento-card')) text = '展开详情';
+        if (!text && target.id === 'beamTriggerBtn') text = '发射光束';
+        if (!text && target.id === 'flipOutcomeCard') text = '翻转成果';
+        if (!text && target.id === 'deckStage') text = '切换卡组';
+        if (!text && target.id === 'copyGithubBtn') text = '复制主页';
+        if (!text && target.tagName === 'BUTTON') text = '点按';
+        if (!text && target.tagName === 'A') text = '前往';
+        setLabel(text);
+      },
       { passive: true }
     );
 
-    doc.addEventListener(
-      'keydown',
-      safe('mobileMenu.escape', (event) => {
-        if (event.key === 'Escape' && isOpen()) setOpen(false);
-      })
+    window.addEventListener(
+      'pointerdown',
+      function () {
+        down = true;
+        if (api.scale) api.scale(0.82);
+        else cursor.style.setProperty('--cursor-scale', '0.82');
+      },
+      { passive: true }
     );
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 3. 模块 A：逆运动学机械臂 + 神经信号场
-   * --------------------------------------------------------------------- */
-
-  const createIkEngine = () => {
-    const stage = qs('#ikStage');
-    const canvas = qs('#ikCanvas');
-    if (!canvas || typeof canvas.getContext !== 'function') return null;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-
-    const badge = qs('#ikStationBadge');
-    const telemetry = {
-      theta1: qs('#ikTelemetryTheta1'),
-      theta2: qs('#ikTelemetryTheta2'),
-      xy: qs('#ikTelemetryXY'),
-    };
-    const modeButtons = qsa('button[data-ik-mode]');
-
-    const STATIONS = [
-      {
-        id: 'llm',
-        label: 'LLM 大模型',
-        color: PALETTE.blue,
-        angle: 20,
-        ratio: 0.68,
-        insight: '把中文需求拆成清晰提示，再用代码与数据逐条验证。',
+    window.addEventListener(
+      'pointerup',
+      function () {
+        down = false;
+        if (api.scale) api.scale(1);
+        else cursor.style.setProperty('--cursor-scale', '1');
       },
-      {
-        id: 'agent',
-        label: 'AI Agent',
-        color: PALETTE.violet,
-        angle: 47,
-        ratio: 0.84,
-        insight: '让大模型自主拆解任务、调用工具，多智能体协同交付。',
-      },
-      {
-        id: 'python',
-        label: 'Python 自动化',
-        color: PALETTE.mint,
-        angle: 92,
-        ratio: 0.71,
-        insight: '用脚本接管重复劳动，把校园事务串成稳定工作流。',
-      },
-      {
-        id: 'vision',
-        label: '机器视觉',
-        color: PALETTE.coral,
-        angle: 128,
-        ratio: 0.59,
-        insight: '摄像头加 OpenCV，把画面变成小车能直接使用的判断。',
-      },
-      {
-        id: 'mech',
-        label: '机电 × 控制',
-        color: PALETTE.mango,
-        angle: 156,
-        ratio: 0.55,
-        insight: 'SolidWorks 建模、STM32 与 PLC 联动，让结构真正动起来。',
-      },
-    ];
+      { passive: true }
+    );
+    doc.addEventListener('mouseleave', hide);
+    window.addEventListener('blur', hide);
+    hide();
+  }
 
-    const MODE_LABELS = {
-      follow: '指针跟随',
-      autopilot: 'AI 自主巡航',
-      resonance: '机电共振',
-    };
-
-    const MODE_BADGES = {
-      follow: '机械臂待命：把指针移入画布，机械臂会平滑追踪并靠近任一技术工位。',
-      tracking: '自由追踪：机械臂正在跟随你的指针，靠近工位即可读取该方向的洞察。',
-      autopilot: 'AI 自主巡航：机械臂正依次巡览 5 大技术工位，每到一站会停留解读。',
-      resonance: '机电共振：机械臂沿谐振轨迹摆动，神经信号网络随末端高亮。',
-    };
-
-    const state = {
-      mode: 'follow',
-      width: 0,
-      height: 0,
-      dpr: 1,
-      baseX: 0,
-      baseY: 0,
-      reach: 0,
-      l1: 0,
-      l2: 0,
-      t1: -0.95,
-      t2: -1.2,
-      v1: 0,
-      v2: 0,
-      time: 0,
-      pointerActive: false,
-      pointerX: 0,
-      pointerY: 0,
-      targetX: 0,
-      targetY: 0,
-      trail: [],
-      ripples: [],
-      snap: null,
-      nearId: '',
-      autopilot: { index: 0, phase: 'travel', elapsed: 0 },
-      lastTelemetry: 0,
-      lastBadge: '',
-      hasDrawn: false,
-    };
-
-    let rafId = 0;
-    let lastTimestamp = 0;
-    let resizeFrame = 0;
-    let visible = true;
-    let disposed = false;
-
-    const computeLayout = () => {
-      const canvasRect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-      const stageRect = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
-      let width = Math.round(canvas.clientWidth || (canvasRect ? canvasRect.width : 0) || 0);
-      let height = Math.round(canvas.clientHeight || (canvasRect ? canvasRect.height : 0) || 0);
-      if (!width || !height) {
-        width = Math.round(stageRect ? stageRect.width : 0);
-        height = Math.round(stageRect ? stageRect.height : 0);
-      }
-      if (!width || !height) return false;
-
-      width = Math.max(width, 240);
-      height = Math.max(height, 200);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const pixelWidth = Math.round(width * dpr);
-      const pixelHeight = Math.round(height * dpr);
-      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-      if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      state.width = width;
-      state.height = height;
-      state.dpr = dpr;
-      state.baseX = width * 0.42;
-      state.baseY = height * 0.88;
-      state.reach = Math.min(width * 0.45, height * 0.68);
-      state.l1 = state.reach * 0.56;
-      state.l2 = state.reach * 0.44;
-
-      STATIONS.forEach((station) => {
-        const angle = station.angle * DEG;
-        const distance = state.reach * station.ratio;
-        station.x = state.baseX + Math.cos(angle) * distance;
-        station.y = state.baseY - Math.sin(angle) * distance;
-        station.radius = Math.max(8, state.reach * 0.028);
+  function initMagnetic() {
+    var items = qsa('[data-magnetic]');
+    if (!items.length) return;
+    items.forEach(function (item) {
+      var strength = 0.26;
+      item.addEventListener(
+        'pointermove',
+        function (event) {
+          if (!motionOK() || !gsap || event.pointerType === 'touch') return;
+          var rect = item.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var relX = event.clientX - (rect.left + rect.width / 2);
+          var relY = event.clientY - (rect.top + rect.height / 2);
+          gsap.to(item, {
+            x: relX * strength,
+            y: relY * strength,
+            duration: 0.45,
+            ease: 'power3.out',
+            overwrite: 'auto'
+          });
+        },
+        { passive: true }
+      );
+      item.addEventListener('pointerleave', function () {
+        if (!gsap || !motionOK()) return;
+        gsap.to(item, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.35)', overwrite: 'auto' });
       });
+    });
+  }
 
-      return true;
-    };
+  /* ------------------------------------------------------------------ *
+   * 6. Hero 开幕式 + 宣言逐句点亮
+   * ------------------------------------------------------------------ */
 
-    const nearestStation = (x, y) => {
-      let best = null;
-      let bestDist = Infinity;
-      for (let i = 0; i < STATIONS.length; i += 1) {
-        const station = STATIONS[i];
-        if (typeof station.x !== 'number') continue;
-        const distance = Math.hypot(station.x - x, station.y - y);
-        if (distance < bestDist) {
-          bestDist = distance;
-          best = station;
-        }
-      }
-      return best ? { station: best, distance: bestDist } : null;
-    };
-
-    const solveIk = (targetX, targetY) => {
-      let dx = targetX - state.baseX;
-      let dy = state.baseY - targetY; // 数学坐标 y 轴向上
-      let distance = Math.hypot(dx, dy);
-      const minReach = Math.max(1, Math.abs(state.l1 - state.l2)) * 1.02;
-      const maxReach = (state.l1 + state.l2) * 0.985;
-
-      if (!Number.isFinite(distance) || distance < 0.001) {
-        dx = 0;
-        dy = Math.max(minReach, 1);
-        distance = Math.max(minReach, 1);
-      }
-      distance = clamp(distance, minReach, maxReach);
-
-      const baseAngle = Math.atan2(dy, dx);
-      const cosElbow = clamp(
-        (distance * distance - state.l1 * state.l1 - state.l2 * state.l2) /
-          (2 * state.l1 * state.l2),
-        -1,
-        1
-      );
-      const elbow = Math.acos(cosElbow);
-      const offset = Math.atan2(
-        state.l2 * Math.sin(elbow),
-        state.l1 + state.l2 * Math.cos(elbow)
-      );
-      const candidates = [
-        { t1: baseAngle - offset, t2: elbow },
-        { t1: baseAngle + offset, t2: -elbow },
-      ];
-
-      const score = (candidate) => {
-        const elbowX = state.baseX + state.l1 * Math.cos(candidate.t1);
-        const elbowY = state.baseY - state.l1 * Math.sin(candidate.t1);
-        let value = elbowY; // 屏幕坐标下 y 越小越靠上
-        const margin = 12;
-        if (elbowX < margin) value += (margin - elbowX) * 6;
-        if (elbowX > state.width - margin) value += (elbowX - (state.width - margin)) * 6;
-        if (elbowY < margin) value += (margin - elbowY) * 6;
-        if (elbowY > state.height - margin) value += (elbowY - (state.height - margin)) * 6;
-        // 轻微偏好保持当前肘部朝向，避免两个解在临界点反复翻转
-        if (Math.sign(candidate.t2) !== Math.sign(state.t2 || -1)) value += 30;
-        return value;
-      };
-
-      const chosen = score(candidates[0]) <= score(candidates[1]) ? candidates[0] : candidates[1];
-
-      return {
-        t1: chosen.t1,
-        t2: chosen.t2,
-        x: state.baseX + Math.cos(baseAngle) * distance,
-        y: state.baseY - Math.sin(baseAngle) * distance,
-      };
-    };
-
-    const forwardKinematics = () => {
-      const elbowX = state.baseX + state.l1 * Math.cos(state.t1);
-      const elbowY = state.baseY - state.l1 * Math.sin(state.t1);
-      const tipX = elbowX + state.l2 * Math.cos(state.t1 + state.t2);
-      const tipY = elbowY - state.l2 * Math.sin(state.t1 + state.t2);
-      return { elbowX, elbowY, tipX, tipY };
-    };
-
-    const normalizeAngle = (angle) => {
-      let value = angle;
-      while (value > Math.PI) value -= TAU;
-      while (value < -Math.PI) value += TAU;
-      return value;
-    };
-
-    const wrapToward = (target, current) => {
-      let value = target;
-      while (value - current > Math.PI) value -= TAU;
-      while (value - current < -Math.PI) value += TAU;
-      return value;
-    };
-
-    const defaultPose = () => {
-      const angle = 41 * DEG + Math.sin(state.time * 0.35) * 0.08;
-      const distance = state.reach * 0.55 + Math.sin(state.time * 0.5) * state.reach * 0.026;
-      return {
-        x: state.baseX + Math.cos(angle) * distance,
-        y: state.baseY - Math.sin(angle) * distance,
-      };
-    };
-
-    const resonancePose = () => {
-      const t = state.time;
-      return {
-        x: state.baseX + Math.sin(t * 0.72) * state.reach * 0.44,
-        y: state.baseY - state.reach * 0.4 - Math.sin(t * 1.13 + 1.15) * state.reach * 0.27,
-      };
-    };
-
-    const activeSnap = () => {
-      const snap = state.snap;
-      if (!snap) return null;
-      if (state.time >= snap.until) {
-        state.snap = null;
-        return null;
-      }
-      return snap;
-    };
-
-    const computeTarget = () => {
-      const snap = activeSnap();
-      if (snap) return { x: snap.station.x, y: snap.station.y };
-      if (state.mode === 'resonance') return resonancePose();
-      if (state.mode === 'autopilot') {
-        const station = STATIONS[state.autopilot.index] || STATIONS[0];
-        return { x: station.x, y: station.y };
-      }
-      if (state.pointerActive) return { x: state.pointerX, y: state.pointerY };
-      return defaultPose();
-    };
-
-    const stepAutopilot = (dt) => {
-      const ap = state.autopilot;
-      ap.elapsed += dt;
-      if (ap.phase === 'travel' && ap.elapsed > 1.45) {
-        ap.phase = 'dwell';
-        ap.elapsed = 0;
-      } else if (ap.phase === 'dwell' && ap.elapsed > 1.2) {
-        ap.phase = 'travel';
-        ap.elapsed = 0;
-        ap.index = (ap.index + 1) % STATIONS.length;
-      }
-    };
-
-    const springAngles = (target, dt) => {
-      const stiffness = 150;
-      const damping = 26;
-      let remaining = Math.min(dt, 0.045);
-      while (remaining > 0.00001) {
-        const step = Math.min(remaining, 1 / 240);
-        state.v1 += (stiffness * (target.t1 - state.t1) - damping * state.v1) * step;
-        state.v2 += (stiffness * (target.t2 - state.t2) - damping * state.v2) * step;
-        state.v1 = clamp(state.v1, -14, 14);
-        state.v2 = clamp(state.v2, -14, 14);
-        state.t1 += state.v1 * step;
-        state.t2 += state.v2 * step;
-        remaining -= step;
-      }
-    };
-
-    const snapAngles = (target) => {
-      state.t1 = target.t1;
-      state.t2 = target.t2;
-      state.v1 = 0;
-      state.v2 = 0;
-    };
-
-    const pushTrail = (x, y) => {
-      const trail = state.trail;
-      const last = trail[trail.length - 1];
-      if (last && Math.hypot(last.x - x, last.y - y) < 1.6) return;
-      trail.push({ x, y });
-      while (trail.length > 24) trail.shift();
-    };
-
-    const updateBadge = (station, snapped) => {
-      let text;
-      if (station) {
-        text = '已停靠：' + station.label + ' 工位 — ' + station.insight;
-      } else if (state.mode === 'autopilot') {
-        text = MODE_BADGES.autopilot;
-      } else if (state.mode === 'resonance') {
-        text = MODE_BADGES.resonance;
-      } else if (state.pointerActive) {
-        text = MODE_BADGES.tracking;
-      } else {
-        text = MODE_BADGES.follow;
-      }
-      if (snapped && station) {
-        text = '已停靠：' + station.label + ' 工位 — ' + station.insight;
-      }
-      if (text !== state.lastBadge) {
-        state.lastBadge = text;
-        setText(badge, text);
-      }
-    };
-
-    const updateTelemetry = (force) => {
-      const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
-      if (!force && now - state.lastTelemetry < 90) return;
-      state.lastTelemetry = now;
-      const fk = forwardKinematics();
-      const deg1 = normalizeAngle(state.t1) / DEG;
-      const deg2 = normalizeAngle(state.t2) / DEG;
-      setText(telemetry.theta1, deg1.toFixed(1) + '°');
-      setText(telemetry.theta2, deg2.toFixed(1) + '°');
-      setText(
-        telemetry.xy,
-        '(' + Math.round(fk.tipX - state.baseX) + ', ' + Math.round(state.baseY - fk.tipY) + ')'
-      );
-    };
-
-    /* ------------------------------ 绘制层 ------------------------------ */
-
-    const roundRectPath = (x, y, width, height, radius) => {
-      const r = Math.min(radius, width / 2, height / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + width - r, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-      ctx.lineTo(x + width, y + height - r);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-      ctx.lineTo(x + r, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    };
-
-    const drawBackdrop = () => {
-      const width = state.width;
-      const height = state.height;
-
-      const wash = ctx.createLinearGradient(0, 0, width, height);
-      wash.addColorStop(0, rgba(PALETTE.blue, 0.045));
-      wash.addColorStop(0.55, rgba(PALETTE.violet, 0.03));
-      wash.addColorStop(1, rgba(PALETTE.mint, 0.035));
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, width, height);
-
-      // 工程图纸点阵
-      ctx.fillStyle = 'rgba(125,139,157,0.17)';
-      ctx.beginPath();
-      const gap = 28;
-      for (let x = 18; x < width; x += gap) {
-        for (let y = 18; y < height; y += gap) {
-          ctx.rect(x, y, 1, 1);
-        }
-      }
-      ctx.fill();
-
-      // 四角定位角标
-      ctx.strokeStyle = rgba(PALETTE.faint, 0.28);
-      ctx.lineWidth = 1;
-      const margin = 12;
-      const tick = 12;
-      const corners = [
-        [margin, margin, 1, 1],
-        [width - margin, margin, -1, 1],
-        [margin, height - margin, 1, -1],
-        [width - margin, height - margin, -1, -1],
-      ];
-      corners.forEach((corner) => {
-        const x = corner[0];
-        const y = corner[1];
-        ctx.beginPath();
-        ctx.moveTo(x + corner[2] * tick, y);
-        ctx.lineTo(x, y);
-        ctx.lineTo(x, y + corner[3] * tick);
-        ctx.stroke();
+  function initHeroIntro() {
+    var heroSection = qs('#heroSection');
+    if (heroSection) heroSection.classList.add('is-ready');
+    var lines = qsa('[data-hero-line]');
+    var hero3d = qs('#hero3dWrap');
+    if (!gsap) return;
+    if (!motionOK()) {
+      lines.forEach(function (line) {
+        line.style.opacity = '1';
+        line.style.transform = 'none';
       });
-    };
-
-    const drawPolarField = () => {
-      const bx = state.baseX;
-      const by = state.baseY;
-      const reach = state.reach;
-
-      ctx.save();
-      ctx.strokeStyle = rgba(PALETTE.line, 0.95);
-      ctx.lineWidth = 1;
-      for (let i = 1; i <= 4; i += 1) {
-        const radius = (reach * i) / 4;
-        ctx.beginPath();
-        ctx.arc(bx, by, radius, Math.PI, TAU);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = rgba(PALETTE.faint, 0.14);
-      ctx.setLineDash([2, 7]);
-      for (let deg = 0; deg <= 180; deg += 15) {
-        const angle = deg * DEG;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + Math.cos(angle) * reach, by - Math.sin(angle) * reach);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
-      const maxRing = (state.l1 + state.l2) * 0.985;
-      ctx.strokeStyle = rgba(PALETTE.blue, 0.32);
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([7, 7]);
-      ctx.beginPath();
-      ctx.arc(bx, by, maxRing, 0, TAU);
-      ctx.stroke();
-
-      const minRing = Math.abs(state.l1 - state.l2) * 1.02;
-      ctx.strokeStyle = rgba(PALETTE.coral, 0.24);
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 6]);
-      ctx.beginPath();
-      ctx.arc(bx, by, minRing, 0, TAU);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 基座处的角度基准线
-      ctx.strokeStyle = rgba(PALETTE.mango, 0.35);
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + reach, by);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    };
-
-    const drawNerveNet = () => {
-      const t = state.time;
-      ctx.save();
-      ctx.lineWidth = 1;
-      for (let i = 0; i < STATIONS.length; i += 1) {
-        const a = STATIONS[i];
-        const b = STATIONS[(i + 1) % STATIONS.length];
-        if (typeof a.x !== 'number' || typeof b.x !== 'number') continue;
-        const resonance = state.mode === 'resonance';
-        const alpha = resonance ? 0.18 + 0.1 * Math.sin(t * 2 + i) : 0.08;
-        const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        gradient.addColorStop(0, rgba(a.color, alpha));
-        gradient.addColorStop(1, rgba(b.color, alpha));
-        ctx.strokeStyle = gradient;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-
-        if (resonance) {
-          const k = (Math.sin(t * 1.4 + i * 1.7) + 1) / 2;
-          const px = a.x + (b.x - a.x) * k;
-          const py = a.y + (b.y - a.y) * k;
-          ctx.fillStyle = rgba(b.color, 0.7);
-          ctx.beginPath();
-          ctx.arc(px, py, 2.1, 0, TAU);
-          ctx.fill();
-        }
-      }
-
-      // 基座到各工位的细信号线
-      ctx.strokeStyle = rgba(PALETTE.faint, 0.06);
-      for (let i = 0; i < STATIONS.length; i += 1) {
-        const station = STATIONS[i];
-        if (typeof station.x !== 'number') continue;
-        ctx.beginPath();
-        ctx.moveTo(state.baseX, state.baseY);
-        ctx.lineTo(station.x, station.y);
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    const drawStation = (station) => {
-      if (typeof station.x !== 'number') return;
-      const active = state.nearId === station.id;
-      const pulse = 1 + (active ? Math.sin(state.time * 7) * 0.12 : 0);
-      const radius = station.radius * (active ? 1.35 : 1) * pulse;
-
-      const halo = ctx.createRadialGradient(
-        station.x,
-        station.y,
-        0,
-        station.x,
-        station.y,
-        radius * 3.4
+      return;
+    }
+    if (lines.length) {
+      gsap.set(lines, { opacity: 0, yPercent: 112, rotate: 1.6, transformOrigin: '0% 100%' });
+      gsap.to(lines, {
+        opacity: 1,
+        yPercent: 0,
+        rotate: 0,
+        duration: 1.15,
+        ease: 'expo.out',
+        stagger: 0.11,
+        delay: 0.16
+      });
+    }
+    if (hero3d) {
+      gsap.fromTo(
+        hero3d,
+        { opacity: 0, scale: 0.9, y: 26 },
+        { opacity: 1, scale: 1, y: 0, duration: 1.4, delay: 0.34, ease: 'expo.out' }
       );
-      halo.addColorStop(0, rgba(station.color, active ? 0.34 : 0.2));
-      halo.addColorStop(0.6, rgba(station.color, active ? 0.12 : 0.06));
-      halo.addColorStop(1, rgba(station.color, 0));
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(station.x, station.y, radius * 3.4, 0, TAU);
-      ctx.fill();
+    }
+  }
 
-      ctx.strokeStyle = rgba(station.color, active ? 0.95 : 0.6);
-      ctx.lineWidth = active ? 2.4 : 1.6;
-      ctx.beginPath();
-      ctx.arc(station.x, station.y, radius, 0, TAU);
-      ctx.stroke();
+  function accentForHighlight() {
+    var accent = cssVar('--accent-1', '#2997FF');
+    return accent;
+  }
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(station.x, station.y, radius * 0.56, 0, TAU);
-      ctx.fill();
+  function initManifesto() {
+    var phrases = qsa('#manifestoText [data-reveal-phrase]');
+    if (!phrases.length) return;
+    var accent = accentForHighlight();
 
-      ctx.fillStyle = rgba(station.color, 0.95);
-      ctx.beginPath();
-      ctx.arc(station.x, station.y, radius * 0.3, 0, TAU);
-      ctx.fill();
+    if (!gsap || !ScrollTrigger || !motionOK()) {
+      phrases.forEach(function (phrase) {
+        phrase.style.color = '#151822';
+        phrase.style.opacity = '1';
+        qsa('.dopamine-hl', phrase).forEach(function (highlight) {
+          var natural = '';
+          try {
+            natural = window.getComputedStyle(highlight).backgroundColor;
+          } catch (err) {
+            natural = '';
+          }
+          highlight.style.backgroundColor =
+            natural && natural !== 'rgba(0, 0, 0, 0)' && natural !== 'transparent'
+              ? natural
+              : hexToRgba(accent, 0.24);
+        });
+      });
+      return;
+    }
 
-      if (active) {
-        const orbit = state.time * 2.1;
-        ctx.fillStyle = rgba(station.color, 0.85);
-        ctx.beginPath();
-        ctx.arc(
-          station.x + Math.cos(orbit) * radius * 1.9,
-          station.y + Math.sin(orbit) * radius * 1.9,
-          1.9,
-          0,
-          TAU
-        );
-        ctx.fill();
-      }
-    };
-
-    const drawStationLabel = (station) => {
-      if (typeof station.x !== 'number') return;
-      const active = state.nearId === station.id;
-      const text = station.label;
-      ctx.font =
-        '600 12px "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
-      const textWidth = ctx.measureText(text).width;
-      const pillWidth = textWidth + 22;
-      const pillHeight = 22;
-      const rightSide = Math.cos(station.angle * DEG) >= 0;
-      let pillX = rightSide ? station.x + 15 : station.x - 15 - pillWidth;
-      pillX = clamp(pillX, 6, Math.max(6, state.width - pillWidth - 6));
-      const pillY = clamp(station.y - 34, 6, state.height - pillHeight - 6);
-
-      ctx.save();
-      roundRectPath(pillX, pillY, pillWidth, pillHeight, 11);
-      ctx.fillStyle = active ? 'rgba(255,255,255,0.97)' : 'rgba(255,255,255,0.82)';
-      ctx.fill();
-      ctx.strokeStyle = rgba(station.color, active ? 0.65 : 0.28);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = rgba(station.color, 0.95);
-      ctx.beginPath();
-      ctx.arc(pillX + 11, pillY + pillHeight / 2, 3, 0, TAU);
-      ctx.fill();
-
-      ctx.fillStyle = active ? PALETTE.ink : PALETTE.muted;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, pillX + 18, pillY + pillHeight / 2 + 0.5);
-      ctx.restore();
-    };
-
-    const drawTrail = () => {
-      const trail = state.trail;
-      if (trail.length < 2) return;
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      for (let i = 1; i < trail.length; i += 1) {
-        const ratio = i / (trail.length - 1);
-        const from = trail[i - 1];
-        const to = trail[i];
-        ctx.strokeStyle = mixHex(PALETTE.blue, PALETTE.violet, ratio);
-        ctx.globalAlpha = 0.05 + ratio * 0.34;
-        ctx.lineWidth = 1 + ratio * 3.6;
-        ctx.beginPath();
-        ctx.moveTo(from.x, from.y);
-        ctx.lineTo(to.x, to.y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-    };
-
-    const drawTarget = () => {
-      const x = state.targetX;
-      const y = state.targetY;
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      const snap = activeSnap();
-      const color = snap ? snap.station.color : PALETTE.blue;
-      const pulse = 1 + Math.sin(state.time * 4.6) * 0.14;
-      const radius = 9 * pulse;
-
-      ctx.save();
-      ctx.strokeStyle = rgba(color, 0.65);
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, TAU);
-      ctx.stroke();
-
-      ctx.strokeStyle = rgba(color, 0.85);
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x - radius - 6, y);
-      ctx.lineTo(x - radius + 2, y);
-      ctx.moveTo(x + radius - 2, y);
-      ctx.lineTo(x + radius + 6, y);
-      ctx.moveTo(x, y - radius - 6);
-      ctx.lineTo(x, y - radius + 2);
-      ctx.moveTo(x, y + radius - 2);
-      ctx.lineTo(x, y + radius + 6);
-      ctx.stroke();
-
-      ctx.fillStyle = rgba(color, 0.9);
-      ctx.beginPath();
-      ctx.arc(x, y, 2, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawBase = () => {
-      const x = state.baseX;
-      const y = state.baseY;
-      const baseRadius = clamp(state.reach * 0.095, 18, 30);
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(24,32,44,0.07)';
-      ctx.beginPath();
-      ctx.ellipse(x + 2, y + 7, baseRadius * 1.15, baseRadius * 0.38, 0, 0, TAU);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(x, y, baseRadius, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = rgba(PALETTE.line, 1);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.strokeStyle = rgba(PALETTE.faint, 0.35);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(x, y, baseRadius * 0.72, 0, TAU);
-      ctx.stroke();
-
-      const bolts = 6;
-      for (let i = 0; i < bolts; i += 1) {
-        const angle = (i / bolts) * TAU + Math.PI / 6;
-        ctx.fillStyle = rgba(PALETTE.faint, 0.45);
-        ctx.beginPath();
-        ctx.arc(
-          x + Math.cos(angle) * baseRadius * 0.86,
-          y + Math.sin(angle) * baseRadius * 0.86,
-          baseRadius * 0.055,
-          0,
-          TAU
-        );
-        ctx.fill();
-      }
-
-      const rotor = ctx.createRadialGradient(x, y, 1, x, y, baseRadius * 0.46);
-      rotor.addColorStop(0, '#FFFFFF');
-      rotor.addColorStop(0.55, rgba(PALETTE.blue, 0.85));
-      rotor.addColorStop(1, rgba(PALETTE.violet, 0.9));
-      ctx.fillStyle = rotor;
-      ctx.beginPath();
-      ctx.arc(x, y, baseRadius * 0.46, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawJoint = (x, y, radius, color) => {
-      ctx.save();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = rgba(PALETTE.line, 1);
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      const gradient = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.3, 0, x, y, radius * 0.62);
-      gradient.addColorStop(0, '#FFFFFF');
-      gradient.addColorStop(0.4, rgba(color, 0.95));
-      gradient.addColorStop(1, rgba(color, 0.8));
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(x, y, radius * 0.6, 0, TAU);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(1.4, radius * 0.17), 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawLink = (x1, y1, x2, y2, width) => {
-      const length = Math.hypot(x2 - x1, y2 - y1);
-      if (!length) return;
-      const nx = -(y2 - y1) / length;
-      const ny = (x2 - x1) / length;
-
-      ctx.save();
-      ctx.lineCap = 'round';
-
-      // 白色外壳，让连杆在图纸背景上更轻盈
-      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-      ctx.lineWidth = width + 7;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
-      gradient.addColorStop(0, rgba(PALETTE.blue, 0.96));
-      gradient.addColorStop(0.55, mixHex(PALETTE.blue, PALETTE.violet, 0.5));
-      gradient.addColorStop(1, rgba(PALETTE.violet, 0.95));
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      // 高光
-      const offset = width * 0.2;
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = Math.max(1.6, width * 0.22);
-      ctx.beginPath();
-      ctx.moveTo(x1 + nx * offset, y1 + ny * offset);
-      ctx.lineTo(x2 + nx * offset, y2 + ny * offset);
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawEffector = (x, y, angle, color) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-angle);
-
-      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 26);
-      glow.addColorStop(0, rgba(color, 0.34));
-      glow.addColorStop(1, rgba(color, 0));
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 26, 0, TAU);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFFFFF';
-      roundRectPath(-4, -7, 16, 14, 5);
-      ctx.fill();
-      ctx.strokeStyle = rgba(PALETTE.line, 1);
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-
-      const gradient = ctx.createLinearGradient(-4, 0, 14, 0);
-      gradient.addColorStop(0, rgba(PALETTE.blue, 0.95));
-      gradient.addColorStop(1, rgba(PALETTE.violet, 0.9));
-      ctx.fillStyle = gradient;
-      roundRectPath(-1, -4.5, 10, 9, 3);
-      ctx.fill();
-
-      ctx.strokeStyle = rgba(PALETTE.ink, 0.55);
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(11, -5.5);
-      ctx.lineTo(18, -7.5);
-      ctx.moveTo(11, 5.5);
-      ctx.lineTo(18, 7.5);
-      ctx.stroke();
-
-      ctx.fillStyle = rgba(color, 0.95);
-      ctx.beginPath();
-      ctx.arc(19.5, 0, 2.6, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawArm = () => {
-      const fk = forwardKinematics();
-      drawBase();
-      drawLink(state.baseX, state.baseY, fk.elbowX, fk.elbowY, clamp(state.reach * 0.052, 10, 17));
-      drawLink(
-        fk.elbowX,
-        fk.elbowY,
-        fk.tipX,
-        fk.tipY,
-        clamp(state.reach * 0.043, 8, 14)
-      );
-      drawJoint(state.baseX, state.baseY, clamp(state.reach * 0.05, 10, 16), PALETTE.blue);
-      drawJoint(fk.elbowX, fk.elbowY, clamp(state.reach * 0.04, 8, 13), PALETTE.violet);
-
-      const snap = activeSnap();
-      const tipColor = snap ? snap.station.color : PALETTE.mango;
-      drawEffector(fk.tipX, fk.tipY, state.t1 + state.t2, tipColor);
-
-      // 角度弧线，强化工程读数感
-      ctx.save();
-      ctx.strokeStyle = rgba(PALETTE.mango, 0.4);
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 4]);
-      const baseArc = clamp(state.reach * 0.13, 20, 34);
-      ctx.beginPath();
-      ctx.arc(state.baseX, state.baseY, baseArc, 0, -state.t1, state.t1 > 0);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      return fk;
-    };
-
-    const drawActiveLink = (fk) => {
-      const station = STATIONS.find((item) => item.id === state.nearId);
-      if (!station || typeof station.x !== 'number') return;
-      ctx.save();
-      ctx.strokeStyle = rgba(station.color, 0.55);
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([5, 6]);
-      ctx.lineDashOffset = -state.time * 26;
-      ctx.beginPath();
-      ctx.moveTo(fk.tipX, fk.tipY);
-      ctx.lineTo(station.x, station.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    };
-
-    const updateRipples = (dt) => {
-      for (let i = state.ripples.length - 1; i >= 0; i -= 1) {
-        const ripple = state.ripples[i];
-        ripple.radius += 150 * dt;
-        ripple.alpha -= 1.15 * dt;
-        if (ripple.alpha <= 0) state.ripples.splice(i, 1);
-      }
-    };
-
-    const drawRipples = () => {
-      ctx.save();
-      for (let i = 0; i < state.ripples.length; i += 1) {
-        const ripple = state.ripples[i];
-        ctx.strokeStyle = rgba(ripple.color, ripple.alpha * 0.8);
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(ripple.x, ripple.y, ripple.radius, 0, TAU);
-        ctx.stroke();
-        ctx.strokeStyle = rgba(ripple.color, ripple.alpha * 0.35);
-        ctx.beginPath();
-        ctx.arc(ripple.x, ripple.y, ripple.radius * 0.62, 0, TAU);
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    const drawFrame = () => {
-      if (!state.width || !state.height) return;
-      ctx.clearRect(0, 0, state.width, state.height);
-      drawBackdrop();
-      drawPolarField();
-      drawNerveNet();
-
-      for (let i = 0; i < STATIONS.length; i += 1) drawStation(STATIONS[i]);
-
-      drawTrail();
-      drawTarget();
-
-      const fk = drawArm();
-      drawActiveLink(fk);
-
-      for (let i = 0; i < STATIONS.length; i += 1) drawStationLabel(STATIONS[i]);
-
-      drawRipples();
-      state.hasDrawn = true;
-    };
-
-    /* ------------------------------ 状态更新 ---------------------------- */
-
-    const updateNearState = (fk) => {
-      const snap = activeSnap();
-      if (snap) {
-        state.nearId = snap.station.id;
-        return snap.station;
-      }
-      if (state.mode === 'autopilot' && state.autopilot.phase === 'dwell') {
-        const station = STATIONS[state.autopilot.index];
-        state.nearId = station ? station.id : '';
-        return station || null;
-      }
-      const threshold = clamp(state.reach * 0.15, 32, 60);
-      const nearest = nearestStation(fk.tipX, fk.tipY);
-      if (nearest && nearest.distance <= threshold) {
-        state.nearId = nearest.station.id;
-        return nearest.station;
-      }
-      state.nearId = '';
-      return null;
-    };
-
-    const update = (dt) => {
-      state.time += dt;
-      if (state.mode === 'autopilot') {
-        stepAutopilot(dt);
-      }
-
-      const target = computeTarget();
-      const solved = solveIk(target.x, target.y);
-      solved.t1 = wrapToward(solved.t1, state.t1);
-      solved.t2 = wrapToward(solved.t2, state.t2);
-      state.targetX = solved.x;
-      state.targetY = solved.y;
-      springAngles(solved, dt);
-
-      const fk = forwardKinematics();
-      const station = updateNearState(fk);
-      const snap = activeSnap();
-      updateBadge(station, !!snap);
-      pushTrail(fk.tipX, fk.tipY);
-      updateRipples(dt);
-      updateTelemetry(false);
-    };
-
-    const renderStatic = () => {
-      if (!computeLayout()) return;
-      if (state.mode === 'autopilot') {
-        const station = STATIONS[state.autopilot.index] || STATIONS[0];
-        state.targetX = station.x;
-        state.targetY = station.y;
-      } else if (state.mode === 'resonance') {
-        const pose = resonancePose();
-        state.targetX = pose.x;
-        state.targetY = pose.y;
-      } else if (state.pointerActive) {
-        state.targetX = state.pointerX;
-        state.targetY = state.pointerY;
-      } else {
-        const pose = defaultPose();
-        state.targetX = pose.x;
-        state.targetY = pose.y;
-      }
-
-      const solved = solveIk(state.targetX, state.targetY);
-      state.targetX = solved.x;
-      state.targetY = solved.y;
-      snapAngles(solved);
-      state.trail.length = 0;
-
-      const fk = forwardKinematics();
-      pushTrail(fk.tipX, fk.tipY);
-      const station = updateNearState(fk);
-      updateBadge(station, !!activeSnap());
-      drawFrame();
-      updateTelemetry(true);
-    };
-
-    /* ------------------------------ 循环 ------------------------------- */
-
-    const stop = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-      lastTimestamp = 0;
-    };
-
-    const tick = (timestamp) => {
-      rafId = 0;
-      try {
-        if (!state.width || !state.height) {
-          if (!computeLayout()) {
-            schedule();
-            return;
+    phrases.forEach(function (phrase) {
+      gsap.fromTo(
+        phrase,
+        { color: '#B9C0CE', opacity: 0.42 },
+        {
+          color: '#151822',
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: phrase,
+            start: 'top 82%',
+            end: 'bottom 56%',
+            scrub: 0.6
           }
         }
-        if (!lastTimestamp) lastTimestamp = timestamp;
-        let dt = (timestamp - lastTimestamp) / 1000;
-        lastTimestamp = timestamp;
-        dt = clamp(dt, 0.001, 0.05);
-        update(dt);
-        drawFrame();
-        if (visible && !prefersReducedMotion() && !doc.hidden) {
-          rafId = requestAnimationFrame(tick);
+      );
+      qsa('.dopamine-hl', phrase).forEach(function (highlight) {
+        var natural = '';
+        try {
+          natural = window.getComputedStyle(highlight).backgroundColor;
+        } catch (err) {
+          natural = '';
         }
-      } catch (err) {
-        console.warn('[rjcdw666] 机械臂渲染循环已暂停：', err);
-        stop();
-      }
-    };
-
-    const schedule = () => {
-      if (rafId || !visible || disposed) return;
-      if (prefersReducedMotion()) {
-        renderStatic();
-        return;
-      }
-      lastTimestamp = 0;
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const refreshLayout = () => {
-      resizeFrame = 0;
-      if (disposed) return;
-      computeLayout();
-      if (prefersReducedMotion()) {
-        renderStatic();
-      }
-    };
-
-    const scheduleLayout = () => {
-      if (resizeFrame || disposed) return;
-      resizeFrame = requestAnimationFrame(refreshLayout);
-    };
-
-    /* ------------------------------ 交互 ------------------------------- */
-
-    const updateModeButtons = () => {
-      modeButtons.forEach((button) => {
-        const mode = button.getAttribute('data-ik-mode');
-        const active = mode === state.mode;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    };
-
-    const setMode = (mode) => {
-      const next = mode === 'autopilot' || mode === 'resonance' ? mode : 'follow';
-      if (state.mode !== next) {
-        state.mode = next;
-        state.autopilot.index = 0;
-        state.autopilot.phase = 'travel';
-        state.autopilot.elapsed = 0;
-        state.trail.length = 0;
-        state.snap = null;
-      }
-      updateModeButtons();
-      state.nearId = '';
-      updateBadge(null, false);
-      if (prefersReducedMotion()) {
-        renderStatic();
-      } else {
-        schedule();
-      }
-      return MODE_LABELS[state.mode] || MODE_LABELS.follow;
-    };
-
-    const toCanvasPoint = (event) => {
-      const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
-      if (!rect || !rect.width || !rect.height) {
-        return { x: state.width / 2, y: state.height / 2 };
-      }
-      return {
-        x: ((event.clientX - rect.left) / rect.width) * state.width,
-        y: ((event.clientY - rect.top) / rect.height) * state.height,
-      };
-    };
-
-    const handlePointerMove = safe('ik.pointermove', (event) => {
-      if (state.mode !== 'follow') return;
-      const point = toCanvasPoint(event);
-      state.pointerX = point.x;
-      state.pointerY = point.y;
-      state.pointerActive = true;
-      state.snap = null;
-      if (prefersReducedMotion()) renderStatic();
-    });
-
-    const addRipple = (x, y, color) => {
-      state.ripples.push({ x, y, radius: 6, alpha: 1, color });
-      while (state.ripples.length > 8) state.ripples.shift();
-    };
-
-    const handleTap = safe('ik.tap', (event) => {
-      const point = toCanvasPoint(event);
-      const nearest = nearestStation(point.x, point.y);
-      const station = nearest ? nearest.station : null;
-      const color = station ? station.color : PALETTE.blue;
-
-      addRipple(point.x, point.y, color);
-      if (station) {
-        state.snap = { station, until: state.time + 2.6 };
-        addRipple(station.x, station.y, station.color);
-        updateBadge(station, true);
-      }
-
-      if (state.mode === 'follow') {
-        state.pointerX = point.x;
-        state.pointerY = point.y;
-        state.pointerActive = true;
-      }
-
-      if (prefersReducedMotion()) renderStatic();
-      else if (!rafId && visible) schedule();
-    });
-
-    if (modeButtons.length) {
-      modeButtons.forEach((button) => {
-        button.addEventListener(
-          'click',
-          safe('ik.mode', () => {
-            setMode(button.getAttribute('data-ik-mode') || 'follow');
-          })
+        if (!natural || natural === 'rgba(0, 0, 0, 0)' || natural === 'transparent') {
+          natural = hexToRgba(accent, 0.24);
+        }
+        gsap.fromTo(
+          highlight,
+          { backgroundColor: 'rgba(255, 255, 255, 0)', boxShadow: '0 0 0 rgba(0,0,0,0)' },
+          {
+            backgroundColor: natural,
+            boxShadow: '0 10px 26px ' + hexToRgba(accent, 0.18),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: phrase,
+              start: 'top 78%',
+              end: 'bottom 58%',
+              scrub: 0.6
+            }
+          }
         );
       });
-    }
-
-    canvas.addEventListener('pointermove', handlePointerMove, { passive: true });
-    canvas.addEventListener('pointerdown', handleTap, { passive: true });
-    canvas.style.cursor = 'crosshair';
-    canvas.style.touchAction = 'pan-y';
-
-    onReducedMotionChange(() => {
-      stop();
-      if (prefersReducedMotion()) renderStatic();
-      else schedule();
     });
+  }
 
-    doc.addEventListener('visibilitychange', () => {
-      if (doc.hidden) stop();
-      else schedule();
-    });
+  /* ------------------------------------------------------------------ *
+   * 7. Bento 展馆：3D 倾斜 + 共享元素模态
+   * ------------------------------------------------------------------ */
 
-    if (typeof ResizeObserver === 'function') {
-      const observer = new ResizeObserver(scheduleLayout);
-      if (stage) observer.observe(stage);
-      observer.observe(canvas);
+  var BENTO = {
+    agent: {
+      badge: '智能体协作',
+      title: '让多个 AI Agent 像一支小队一样工作',
+      lead: '把一个大目标拆成规划、执行与校验，让每个角色都清楚自己该做什么。',
+      body: [
+        '我在练习用大语言模型充当「规划大脑」：先把目标拆成可验证的小任务，再交给带工具的 Agent 依次执行，最后让校验角色检查结果是否真的满足要求。',
+        '从石铁大 AI Lab 的招新策划，到社团每周的活动安排与内容生产，我都会把重复流程拆开，看看哪一段适合交给 AI，哪一段必须留给人来拍板。'
+      ],
+      tags: ['任务拆解', '工具调用', '角色分工', '结果校验'],
+      practice: '实践连接：用多智能体思路推演 AI Lab 招新与破冰流程，把宣传、报名汇总、现场演示与复盘串成一条可执行链路。'
+    },
+    mech: {
+      badge: '机电 × AI',
+      title: '机械电子工程 × AI：让代码真正推动结构',
+      lead: '从 SolidWorks 建模到 PLC、STM32 与 ROS 2，把智能能力落到真实硬件上。',
+      body: [
+        '我的专业是机械电子工程。仓库里的 01-solidworks、02-plc-siemens、03-stm32-c、04-ros2 与 05-machine-vision，就是我一层层补齐的练手路线：先能建模出图，再让电控动起来，最后让视觉与算法参与决策。',
+        '我相信 AI 不该只停在聊天框里。它应该能读懂传感器、能驱动机器人、能在一台真实设备上把想法变成动作。'
+      ],
+      tags: ['SolidWorks', '西门子 PLC', 'STM32 / C', 'ROS 2', '机器视觉'],
+      practice: '实践连接：把 05-machine-vision 的识别练习与 03-stm32-c 的控制结合，尝试做一台能自主分拣的小车。'
+    },
+    python: {
+      badge: 'Python 工程',
+      title: 'Python 是我的工程胶水与自动化引擎',
+      lead: '用脚本把数据、文件、通知和重复劳动串起来，让时间回到更重要的事上。',
+      body: [
+        '从基础语法到数据处理，再到调用系统与第三方工具，我把 Python 当成连接一切的胶水：整理表格、批量处理文件、生成内容草稿、执行定时任务。',
+        '写脚本时我会刻意保留异常处理与人工复核入口。自动化不是把风险藏起来，而是让每一次运行都可追踪、可回滚。'
+      ],
+      tags: ['脚本自动化', '数据处理', 'OpenCV 入门', '异常兜底', '可复用模板'],
+      practice: '实践连接：为社团做签到汇总、报名分班与周报草稿生成，把一周的重复整理压缩到几分钟。'
+    },
+    llm: {
+      badge: '大语言模型',
+      title: '大语言模型：从提示词实验到真实工作流',
+      lead: '理解模型的能力边界，比记住更多提示词模板更重要。',
+      body: [
+        '我持续关注大语言模型的推理、上下文与工具使用能力，也在社团的「大模型」技术路线里和同学一起做提示词实验。',
+        '我的做法是先定义验收标准，再让模型输出结构化结果，最后用规则或第二个模型做检查。这样既保留生成式 AI 的灵活性，也不会把错误直接交给用户。'
+      ],
+      tags: ['提示词实验', '结构化输出', '上下文管理', '模型校验', '内容生产'],
+      practice: '实践连接：把模型接进社团日常流程与内容生产，先小范围试跑，再逐步扩大自动化比例。'
+    },
+    workflow: {
+      badge: '自动化工作流',
+      title: '自动化工作流：把琐事变成一条安静运行的流水线',
+      lead: '从输入、处理到输出，每一段都尽量可复用、可交接。',
+      body: [
+        '我会先把流程画清楚：数据从哪里来、需要经过哪些处理、最后交给谁。然后用 Python、表格模板和定时任务把它实现，并给异常情况留一份待核对清单。',
+        '在 AI Lab 的日常运营里，报名表汇总、部门分班、活动通知与复盘记录都可以沉淀成模板。下一届接手时，只需要替换数据源，不必从零重写。'
+      ],
+      tags: ['流程拆解', '模板化输出', '异常清单', '交接文档', '效率提升'],
+      practice: '实践连接：把签到汇总、周报草稿、通知文案与异常核对串成校园事务自动化模板。'
     }
-    window.addEventListener('resize', scheduleLayout, { passive: true });
-    window.addEventListener('orientationchange', scheduleLayout, { passive: true });
-
-    if (typeof IntersectionObserver === 'function' && stage) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          const entry = entries && entries[0];
-          visible = !entry || entry.isIntersecting;
-          if (visible) schedule();
-          else stop();
-        },
-        { threshold: 0.05 }
-      );
-      io.observe(stage);
-    }
-
-    computeLayout();
-    updateModeButtons();
-    updateBadge(null, false);
-    if (prefersReducedMotion()) renderStatic();
-    else schedule();
-
-    return {
-      setMode,
-      refresh: () => {
-        if (prefersReducedMotion()) renderStatic();
-        else schedule();
-      },
-      destroy: () => {
-        disposed = true;
-        stop();
-      },
-      getMode: () => state.mode,
-    };
   };
 
-  /* --------------------------------------------------------------------- *
-   * 4. 模块 B：多智能体工作流沙盒
-   * --------------------------------------------------------------------- */
+  function fillBentoModal(id) {
+    var data = BENTO[id];
+    if (!data) return;
+    var badge = qs('#bentoModalBadge');
+    var title = qs('#bentoModalTitle');
+    var lead = qs('#bentoModalLead');
+    var body = qs('#bentoModalBody');
+    var tags = qs('#bentoModalTags');
+    var practice = qs('#bentoModalPractice');
 
-  const SCENARIOS = {
-    'lab-recruit': {
-      name: '策划石铁大 AI Lab 招新与破冰',
-      summary:
-        '从 0 到 1 办一场 120+ 人的校园 AI 招新：目标人群、宣传节奏、现场演示与部门分工全部提前排好。',
+    if (badge) badge.textContent = data.badge;
+    if (title) title.textContent = data.title;
+    if (lead) lead.textContent = data.lead;
+    if (body) {
+      clearChildren(body);
+      if (body.tagName === 'P') {
+        data.body.forEach(function (paragraph, index) {
+          if (index) {
+            body.appendChild(doc.createElement('br'));
+            body.appendChild(doc.createElement('br'));
+          }
+          body.appendChild(doc.createTextNode(paragraph));
+        });
+      } else {
+        data.body.forEach(function (paragraph) {
+          body.appendChild(el('p', '', paragraph));
+        });
+      }
+    }
+    if (tags) {
+      clearChildren(tags);
+      data.tags.forEach(function (tag) {
+        tags.appendChild(el('span', 'modal-tag', tag));
+      });
+    }
+    if (practice) practice.textContent = data.practice;
+  }
+
+  function initBento() {
+    var cards = qsa('#bentoGrid .bento-card, #bentoGrid [data-bento-id]');
+    var overlay = qs('#bentoModalOverlay');
+    var modal = qs('#bentoModalCard');
+    var closeBtn = qs('#bentoModalClose');
+    var grid = qs('#bentoGrid');
+
+    if (grid) {
+      grid.addEventListener('click', function (event) {
+        var card = event.target && event.target.closest ? event.target.closest('.bento-card, [data-bento-id]') : null;
+        if (card) openBento(card);
+      });
+      grid.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        var card = event.target && event.target.closest ? event.target.closest('.bento-card, [data-bento-id]') : null;
+        if (!card) return;
+        event.preventDefault();
+        openBento(card);
+      });
+    }
+
+    cards.forEach(function (card) {
+      var tilt = card.hasAttribute('data-tilt') || card.classList.contains('bento-card');
+      if (!tilt) return;
+      if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+      if (!card.hasAttribute('role')) card.setAttribute('role', 'button');
+      var glare = qs('.card-glare', card);
+      if (glare && !glare.style.background) {
+        glare.style.background = 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55), rgba(255,255,255,0) 62%)';
+      }
+
+      var quickX = null;
+      var quickY = null;
+      if (gsap && motionOK() && gsap.quickTo) {
+        card.style.transformPerspective = '1000px';
+        quickX = gsap.quickTo(card, 'rotationX', { duration: 0.42, ease: 'power3' });
+        quickY = gsap.quickTo(card, 'rotationY', { duration: 0.42, ease: 'power3' });
+      }
+
+      card.addEventListener(
+        'pointermove',
+        function (event) {
+          if (!motionOK()) return;
+          var rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var px = (event.clientX - rect.left) / rect.width;
+          var py = (event.clientY - rect.top) / rect.height;
+          var rotateY = (px - 0.5) * 14;
+          var rotateX = (0.5 - py) * 14;
+          if (quickX && quickY) {
+            quickX(rotateX);
+            quickY(rotateY);
+          } else if (gsap) {
+            gsap.to(card, { rotationX: rotateX, rotationY: rotateY, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+          }
+          if (!gsap) {
+            card.style.transform = 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+          }
+          if (glare) {
+            glare.style.background =
+              'radial-gradient(circle at ' +
+              Math.round(px * 100) +
+              '% ' +
+              Math.round(py * 100) +
+              '%, rgba(255,255,255,0.62), rgba(255,255,255,0) 62%)';
+            glare.style.opacity = '1';
+          }
+        },
+        { passive: true }
+      );
+
+      card.addEventListener('pointerleave', function () {
+        if (gsap && motionOK()) {
+          gsap.to(card, {
+            rotationX: 0,
+            rotationY: 0,
+            duration: 0.95,
+            ease: 'elastic.out(1, 0.4)',
+            overwrite: 'auto'
+          });
+        } else {
+          card.style.transform = 'none';
+        }
+        if (glare) {
+          glare.style.background = 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55), rgba(255,255,255,0) 62%)';
+          glare.style.opacity = '';
+        }
+      });
+    });
+
+    function close() {
+      if (!overlay || !modal) return;
+      if (!overlay.classList.contains('is-open')) return;
+      overlay.style.pointerEvents = 'none';
+
+      function finalizeClose() {
+        overlay.classList.remove('is-open');
+        overlay.hidden = true;
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.pointerEvents = '';
+        modal.style.transform = '';
+        modal.style.opacity = '';
+        if (gsap) {
+          gsap.set(modal, { clearProps: 'transform,opacity' });
+          gsap.set(overlay, { clearProps: 'opacity' });
+        }
+        lockScroll(false);
+        if (state.lastFocus && state.lastFocus.focus) {
+          try {
+            state.lastFocus.focus();
+          } catch (err) {
+            /* noop */
+          }
+        }
+        state.activeBento = null;
+      }
+
+      if (gsap && motionOK()) {
+        gsap.to(overlay, { opacity: 0, duration: 0.26, ease: 'power2.in', overwrite: 'auto' });
+        gsap.to(modal, {
+          opacity: 0,
+          scale: 0.96,
+          y: 14,
+          duration: 0.28,
+          ease: 'power2.in',
+          overwrite: 'auto',
+          onComplete: finalizeClose
+        });
+      } else {
+        finalizeClose();
+      }
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (overlay) {
+      overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) close();
+      });
+    }
+    doc.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && overlay && overlay.classList.contains('is-open')) close();
+    });
+    window.__rjcdwCloseBento = close;
+  }
+
+  function openBento(card) {
+    var overlay = qs('#bentoModalOverlay');
+    var modal = qs('#bentoModalCard');
+    if (!overlay || !modal || !card) return;
+    var id = card.getAttribute('data-bento-id');
+    if (!id) {
+      var heading = qs('h3, h2, .bento-title', card);
+      id = heading ? heading.textContent : '';
+    }
+    if (!BENTO[id]) {
+      var keys = Object.keys(BENTO);
+      id = keys[0];
+      if (card.getAttribute('data-bento-id')) id = card.getAttribute('data-bento-id');
+    }
+    fillBentoModal(id);
+    state.activeBento = id;
+    state.lastFocus = doc.activeElement;
+    overlay.hidden = false;
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('is-open');
+    lockScroll(true);
+
+    var sourceRect = card.getBoundingClientRect();
+    var closeBtn = qs('#bentoModalClose');
+
+    if (gsap && motionOK()) {
+      gsap.set(overlay, { opacity: 0 });
+      gsap.to(overlay, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+      window.requestAnimationFrame(function () {
+        var targetRect = modal.getBoundingClientRect();
+        if (targetRect.width && sourceRect.width) {
+          var scaleX = clamp(sourceRect.width / targetRect.width, 0.2, 1);
+          var scaleY = clamp(sourceRect.height / targetRect.height, 0.2, 1);
+          gsap.fromTo(
+            modal,
+            {
+              x: sourceRect.left + sourceRect.width / 2 - (targetRect.left + targetRect.width / 2),
+              y: sourceRect.top + sourceRect.height / 2 - (targetRect.top + targetRect.height / 2),
+              scaleX: scaleX,
+              scaleY: scaleY,
+              opacity: 0.6,
+              transformOrigin: 'center center'
+            },
+            {
+              x: 0,
+              y: 0,
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              duration: 0.62,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            }
+          );
+        } else {
+          gsap.fromTo(
+            modal,
+            { y: 28, scale: 0.96, opacity: 0 },
+            { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
+        }
+        var content = qsa('#bentoModalCard > *', overlay);
+        if (content.length) {
+          gsap.fromTo(content, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, delay: 0.12, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+        }
+      });
+    } else {
+      overlay.style.opacity = '';
+      modal.style.transform = '';
+      modal.style.opacity = '';
+    }
+
+    if (closeBtn) {
+      window.requestAnimationFrame(function () {
+        try {
+          closeBtn.focus({ preventScroll: true });
+        } catch (err) {
+          if (closeBtn.focus) closeBtn.focus();
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. 多智能体光束发射台 + 3D 成果翻转
+   * ------------------------------------------------------------------ */
+
+  var BEAM_SCENARIOS = {
+    lab: {
+      label: 'AI Lab 招新',
+      frontTitle: '石铁大 AI Lab 招新策划',
+      frontDesc: '从 0 到 1 办一场 120+ 人的校园 AI 招新：目标人群、宣传节奏、现场演示与部门分工全部提前排好。',
       steps: [
-        {
-          node: 'brain',
-          sender: '任务规划师 · LLM',
-          detail:
-            '把「招新 + 破冰」拆成目标人群、时间线、宣传渠道、现场流程四块，先产出一页活动蓝图与验收标准。',
-        },
-        {
-          node: 'mech',
-          sender: '机电工程师 · 硬件与控制',
-          detail:
-            '规划破冰现场的机械臂 / 小车演示台：电源与走线、安全围挡、3 分钟 Demo 脚本，确保现场能稳定跑起来。',
-        },
-        {
-          node: 'code',
-          sender: '开发执行体 · Python & MCP',
-          detail:
-            '用 Python 汇总报名表并自动分班，按意向把 120+ 位同学分配到人力部、AI 活动部与 AI 媒体部。',
-        },
-        {
-          node: 'ship',
-          sender: '产品验证官 · 落地交付',
-          detail:
-            '产出招新推文、现场流程卡与复盘清单，明确三个部门在活动当天各自的负责人和交接时间点。',
-        },
+        '把「招新 + 破冰」拆成目标人群、时间线、宣传渠道与现场流程四块，先产出一页活动蓝图与验收标准。',
+        '规划破冰现场的机械臂 / 小车演示台：电源走线、安全围挡与 3 分钟 Demo 脚本，确保现场稳定跑起来。',
+        '用 Python 汇总报名表并按意向自动分班，把 120+ 位同学分配到人力部、AI 活动部与 AI 媒体部。',
+        '产出招新推文、现场流程卡与复盘清单，明确三个部门在活动当天的负责人与交接时间点。'
       ],
       outcome: {
         title: '招新与破冰可执行方案',
         desc: '4 个 Agent 推演出一套可落地的招新流程：宣传 → 报名汇总 → 现场演示 → 部门分工 → 复盘沉淀，全部对齐 AI Lab 现有的 3 个部门与 3 条技术路线。',
-        tags: ['活动蓝图', 'Python 名单自动化', '3 部门分工', 'Demo 演示台', '复盘清单'],
-      },
+        tags: ['活动蓝图', 'Python 名单自动化', '3 部门分工', 'Demo 演示台', '复盘清单']
+      }
     },
-    'vision-car': {
-      name: '设计机器视觉自主分拣小车',
-      summary:
-        '用摄像头看懂物料、用结构件完成抓取、用单片机把动作跑稳，把 05-machine-vision 的练习变成一台能分拣的小车。',
+    car: {
+      label: '视觉分拣小车',
+      frontTitle: '机器视觉自主分拣小车',
+      frontDesc: '用摄像头看懂物料、用结构件完成抓取、用单片机把动作跑稳，把 05-machine-vision 的练习变成一台能分拣的小车。',
       steps: [
-        {
-          node: 'brain',
-          sender: '任务规划师 · LLM',
-          detail:
-            '锁定目标：识别 3 类物料、输出抓取点坐标、把判断交给运动控制，先定义成功标准与允许的误差范围。',
-        },
-        {
-          node: 'mech',
-          sender: '机电工程师 · 硬件与控制',
-          detail:
-            '在 SolidWorks 里排布两轴机械臂与传送带，确定舵机安装位、限位与走线，输出结构件清单。',
-        },
-        {
-          node: 'code',
-          sender: '开发执行体 · Python & MCP',
-          detail:
-            'Python + OpenCV 做颜色与轮廓识别，标定像素坐标到机械坐标的映射，并留出手动纠偏接口。',
-        },
-        {
-          node: 'ship',
-          sender: '产品验证官 · 落地交付',
-          detail:
-            '在 05-machine-vision 跑通识别 Demo，记录误检案例与光照条件，给出下一版 ROS 2 迁移计划。',
-        },
+        '锁定目标：识别 3 类物料、输出抓取点坐标、把判断交给运动控制，先定义成功标准与允许的误差范围。',
+        '在 SolidWorks 里排布两轴机械臂与传送带，确定舵机安装位、限位与走线，输出结构件清单。',
+        'Python + OpenCV 做颜色与轮廓识别，标定像素坐标到机械坐标的映射，并留出手动纠偏接口。',
+        '在 05-machine-vision 跑通识别 Demo，记录误检案例与光照条件，给出下一版 ROS 2 迁移计划。'
       ],
       outcome: {
         title: '视觉分拣小车技术方案',
         desc: '推演出一条从结构到视觉再到控制的完整链路：SolidWorks 结构件 → STM32 舵机控制 → OpenCV 识别 → 手眼标定 → ROS 2 迁移，每一步都有可复现的验证点。',
-        tags: ['OpenCV 轮廓识别', 'SolidWorks 结构', 'STM32 舵机控制', '手眼标定', '误检记录'],
-      },
+        tags: ['OpenCV 轮廓识别', 'SolidWorks 结构', 'STM32 舵机控制', '手眼标定', '误检记录']
+      }
     },
-    'campus-auto': {
-      name: '校园事务 Python 智能工作流',
-      summary:
-        '把社团每周重复的签到汇总、周报草稿与通知发布串成一条 Python 工作流，让琐事自动跑。',
+    auto: {
+      label: '校园智能工作流',
+      frontTitle: '校园事务 Python 智能工作流',
+      frontDesc: '把社团每周重复的签到汇总、周报草稿与通知发布串成一条 Python 工作流，让琐事自动跑。',
       steps: [
-        {
-          node: 'brain',
-          sender: '任务规划师 · LLM',
-          detail:
-            '梳理每周重复事务，按输入 / 处理 / 输出拆成三段，标出最适合自动化的 6 个环节和需要人工复核的点。',
-        },
-        {
-          node: 'mech',
-          sender: '机电工程师 · 硬件与控制',
-          detail:
-            '评估需要接入的硬件：签到二维码、打印设备与活动现场终端，先保证纯软件路径可以独立跑通。',
-        },
-        {
-          node: 'code',
-          sender: '开发执行体 · Python & MCP',
-          detail:
-            '写 Python 脚本汇总签到表、生成周报草稿与通知文案，用统一模板输出，异常数据单独列一份待核对清单。',
-        },
-        {
-          node: 'ship',
-          sender: '产品验证官 · 落地交付',
-          detail:
-            '拿一周真实社团数据试跑，统计节省的整理时间并记录失败案例，把脚本整理成下一届可直接复用的模板。',
-        },
+        '梳理每周重复事务，按输入 / 处理 / 输出拆成三段，标出最适合自动化的 6 个环节和需要人工复核的点。',
+        '评估需要接入的硬件：签到二维码、打印设备与活动现场终端，先保证纯软件路径可以独立跑通。',
+        '写 Python 脚本汇总签到表、生成周报草稿与通知文案，用统一模板输出，异常数据单独列一份待核对清单。',
+        '拿一周真实社团数据试跑，统计节省的整理时间并记录失败案例，把脚本整理成下一届可直接复用的模板。'
       ],
       outcome: {
         title: '校园事务自动化模板',
         desc: '把签到汇总、周报草稿、通知文案与异常核对串成一条可复用流水线，交接给下一届时只需要替换数据源，不必重写流程。',
-        tags: ['签到表汇总', '周报草稿生成', '异常数据清单', '可复用模板'],
-      },
-    },
-  };
-
-  const WF_NODE_ORDER = ['brain', 'mech', 'code', 'ship'];
-
-  const createWorkflow = () => {
-    const stage = qs('#workflowStage');
-    const runButton = qs('#wfRunBtn');
-    const resetButton = qs('#wfResetBtn');
-    const statusBadge = qs('#wfStatusBadge');
-    const logList = qs('#wfLogList');
-    const outcomeCard = qs('#wfOutcomeCard');
-    const scenarioButtons = qsa('button[data-wf-scenario]');
-    const nodeMap = new Map();
-    WF_NODE_ORDER.forEach((key) => nodeMap.set(key, qs('[data-wf-node="' + key + '"]')));
-    const wireMap = new Map();
-    for (let i = 0; i < 3; i += 1) wireMap.set(i, qs('[data-wf-wire="' + i + '"]'));
-
-    if (!stage && !runButton && scenarioButtons.length === 0) return null;
-
-    let currentKey = 'lab-recruit';
-    let timers = [];
-    let running = false;
-    let freshTimer = 0;
-
-    const scenarios = Object.keys(SCENARIOS);
-
-    const clearTimers = () => {
-      timers.forEach((timer) => clearTimeout(timer));
-      timers = [];
-    };
-
-    const later = (fn, delay) => {
-      const timer = setTimeout(() => {
-        timers = timers.filter((item) => item !== timer);
-        try {
-          fn();
-        } catch (err) {
-          console.warn('[rjcdw666] 工作流步骤出错：', err);
-        }
-      }, delay);
-      timers.push(timer);
-      return timer;
-    };
-
-    const setStatus = (text, mode) => {
-      setText(statusBadge, text);
-      if (!stage) return;
-      stage.classList.toggle('is-running', mode === 'running');
-      stage.classList.toggle('is-done', mode === 'done');
-    };
-
-    const clearNodeStates = () => {
-      nodeMap.forEach((node) => {
-        if (!node) return;
-        node.classList.remove('is-running', 'is-done');
-      });
-      wireMap.forEach((wire) => {
-        if (wire) wire.classList.remove('is-active');
-      });
-    };
-
-    const scrollLogToEnd = () => {
-      if (!logList) return;
-      logList.scrollTop = logList.scrollHeight;
-    };
-
-    const appendLog = (sender, detail, tone) => {
-      if (!logList) return;
-      const item = createEl('li', 'wf-log');
-      if (tone) item.classList.add('is-' + tone);
-
-      const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      const seconds = String(now.getSeconds()).padStart(2, '0');
-
-      const meta = createEl('div', 'wf-log-meta');
-      meta.appendChild(createEl('span', 'wf-log-time', hours + ':' + minutes + ':' + seconds));
-      meta.appendChild(createEl('span', 'wf-log-sender', sender));
-
-      const text = createEl('p', 'wf-log-text', detail);
-      item.appendChild(meta);
-      item.appendChild(text);
-      logList.appendChild(item);
-
-      while (logList.children.length > 40) {
-        logList.removeChild(logList.firstElementChild);
+        tags: ['签到表汇总', '周报草稿生成', '异常数据清单', '可复用模板']
       }
-      scrollLogToEnd();
-    };
-
-    const renderPlaceholderLog = () => {
-      if (!logList) return;
-      logList.replaceChildren();
-      const item = createEl('li', 'wf-log is-ghost');
-      item.appendChild(createEl('p', 'wf-log-text', '待命：选择一套剧本后点击「运行协同推演」，4 个 Agent 的日志会在这里实时流入。'));
-      logList.appendChild(item);
-    };
-
-    const findOutcomeParts = () => {
-      if (!outcomeCard) return null;
-      const kickerNode = qs('.wf-outcome-kicker', outcomeCard);
-      const titleNode =
-        qs('[data-wf-outcome-title]', outcomeCard) || qs('h3, h4', outcomeCard) || null;
-      const descNode = qs('[data-wf-outcome-desc]', outcomeCard) || qs('p', outcomeCard) || null;
-      let tagsHost =
-        qs('[data-wf-outcome-tags]', outcomeCard) ||
-        qs('.wf-outcome-tags, .outcome-tags, .wf-tags, ul', outcomeCard);
-      if (tagsHost === descNode) tagsHost = null;
-      return { kickerNode, titleNode, descNode, tagsHost };
-    };
-
-    const renderTags = (host, tags) => {
-      if (!host) return;
-      const isList = host.tagName === 'UL' || host.tagName === 'OL';
-      host.replaceChildren();
-      tags.forEach((tag) => {
-        host.appendChild(createEl(isList ? 'li' : 'span', 'wf-outcome-tag', tag));
-      });
-    };
-
-    const renderOutcome = (key, fresh) => {
-      const scenario = SCENARIOS[key];
-      if (!scenario || !outcomeCard) return;
-      const parts = findOutcomeParts();
-
-      if (parts && parts.titleNode && parts.descNode) {
-        if (parts.kickerNode) setText(parts.kickerNode, fresh ? '推演交付成果' : '场景预览');
-        setText(parts.titleNode, scenario.outcome.title);
-        setText(parts.descNode, scenario.outcome.desc);
-        if (!parts.tagsHost) {
-          const host = createEl('div', 'wf-outcome-tags');
-          renderTags(host, scenario.outcome.tags);
-          outcomeCard.appendChild(host);
-        } else {
-          renderTags(parts.tagsHost, scenario.outcome.tags);
-        }
-      } else {
-        outcomeCard.replaceChildren();
-        const head = createEl('div', 'wf-outcome-head');
-        head.appendChild(createEl('span', 'wf-outcome-kicker', '推演产出'));
-        head.appendChild(createEl('span', 'wf-outcome-state', fresh ? '刚刚更新' : '待命预览'));
-        const title = createEl('h3', 'wf-outcome-title', scenario.outcome.title);
-        const desc = createEl('p', 'wf-outcome-desc', scenario.outcome.desc);
-        const tags = createEl('div', 'wf-outcome-tags');
-        renderTags(tags, scenario.outcome.tags);
-        outcomeCard.appendChild(head);
-        outcomeCard.appendChild(title);
-        outcomeCard.appendChild(desc);
-        outcomeCard.appendChild(tags);
-      }
-
-      if (fresh) {
-        outcomeCard.classList.remove('is-fresh');
-        // 强制重排，让高亮动画可以重复触发。
-        void outcomeCard.offsetWidth;
-        outcomeCard.classList.add('is-fresh');
-        clearTimeout(freshTimer);
-        freshTimer = setTimeout(() => {
-          if (outcomeCard) outcomeCard.classList.remove('is-fresh');
-        }, 1800);
-      }
-    };
-
-    const resetVisuals = (options) => {
-      clearTimers();
-      running = false;
-      clearNodeStates();
-      setStatus('待命', 'idle');
-      if (options && options.clearLogs) renderPlaceholderLog();
-      if (outcomeCard) outcomeCard.classList.remove('is-fresh');
-    };
-
-    const applyScenario = (key, options) => {
-      if (!SCENARIOS[key]) return;
-      currentKey = key;
-      scenarioButtons.forEach((button) => {
-        const active = button.getAttribute('data-wf-scenario') === key;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      resetVisuals({ clearLogs: true });
-      renderOutcome(key, false);
-      if (options && options.announce) {
-        toast('已切换剧本：' + SCENARIOS[key].name);
-      }
-    };
-
-    const run = () => {
-      const scenario = SCENARIOS[currentKey];
-      if (!scenario) return;
-      clearTimers();
-      running = true;
-      clearNodeStates();
-      if (logList) logList.replaceChildren();
-      if (stage) {
-        stage.classList.remove('is-done');
-        stage.classList.add('is-running');
-      }
-      setText(statusBadge, '协同推演中…');
-
-      appendLog('协同总线 · Orchestrator', '已载入「' + scenario.name + '」，4 个 Agent 正在读取同一份任务上下文。', 'system');
-
-      const stepGap = 950;
-      const flash = 540;
-
-      scenario.steps.forEach((step, index) => {
-        later(() => {
-          const node = nodeMap.get(step.node);
-          if (node) node.classList.add('is-running');
-          const wire = wireMap.get(index - 1);
-          if (index > 0 && wire) wire.classList.add('is-active');
-          appendLog(step.sender, step.detail, 'step');
-        }, index * stepGap + 280);
-
-        later(() => {
-          const node = nodeMap.get(step.node);
-          if (!node) return;
-          node.classList.remove('is-running');
-          node.classList.add('is-done');
-        }, index * stepGap + 280 + flash);
-      });
-
-      const finishAt = scenario.steps.length * stepGap + 500;
-      later(() => {
-        running = false;
-        clearNodeStates();
-        nodeMap.forEach((node) => {
-          if (!node) return;
-          node.classList.remove('is-running');
-          node.classList.add('is-done');
-        });
-        wireMap.forEach((wire) => {
-          if (wire) wire.classList.add('is-active');
-        });
-        if (stage) {
-          stage.classList.remove('is-running');
-          stage.classList.add('is-done');
-        }
-        setText(statusBadge, '协同完成');
-        appendLog('产品验证官 · 落地交付', '推演完成：' + scenario.outcome.title + '，可交付成果已写入右侧产出卡。', 'done');
-        renderOutcome(currentKey, true);
-        toast('协同推演完成：' + scenario.outcome.title);
-      }, finishAt);
-    };
-
-    const reset = (announce) => {
-      resetVisuals({ clearLogs: true });
-      renderOutcome(currentKey, false);
-      if (announce) toast('推演已重置，等待下一次运行');
-    };
-
-    if (scenarioButtons.length) {
-      scenarioButtons.forEach((button) => {
-        button.addEventListener(
-          'click',
-          safe('workflow.scenario', () => {
-            applyScenario(button.getAttribute('data-wf-scenario') || scenarios[0], { announce: true });
-          })
-        );
-      });
-    }
-
-    if (runButton) {
-      runButton.addEventListener(
-        'click',
-        safe('workflow.run', () => {
-          run();
-        })
-      );
-    }
-
-    if (resetButton) {
-      resetButton.addEventListener(
-        'click',
-        safe('workflow.reset', () => {
-          reset(true);
-        })
-      );
-    }
-
-    // 初始状态：保留 HTML 预设文案，只同步按钮状态与占位日志。
-    scenarioButtons.forEach((button) => {
-      const active = button.getAttribute('data-wf-scenario') === currentKey;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    if (logList && logList.children.length === 0) renderPlaceholderLog();
-    setStatus('待命', 'idle');
-
-    return {
-      run: () => run(),
-      reset: () => reset(false),
-      select: (key) => {
-        if (SCENARIOS[key]) applyScenario(key, { announce: false });
-      },
-      isRunning: () => running,
-    };
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 5. 模块 C：技术探索版图
-   * --------------------------------------------------------------------- */
-
-  const PILLARS = {
-    llm: {
-      title: '大语言模型与生成式 AI',
-      tag: '人工智能 · 大模型',
-      desc: '关注大模型如何理解中文语境、拆解复杂需求，并把自然语言变成可执行的步骤。日常用它做资料整理、代码草稿与想法验证。',
-      tags: ['提示词工程', '上下文设计', 'RAG 思路', '模型评测'],
-      practice:
-        '在石铁大 AI Lab 的「大模型」技术路线里，和同学一起做提示词实验，把模型接进社团的日常流程与内容生产。',
-    },
-    agent: {
-      title: 'AI Agent 与多智能体协作',
-      tag: '智能体 · Agent',
-      desc: '把一个大目标拆给分工明确的 Agent：规划、执行、验证各司其职，让工具调用真正跑通，而不是停在演示。',
-      tags: ['任务拆解', '工具调用', '多智能体协作', 'MCP 思路'],
-      practice:
-        '本页的工作流沙盒就是按「规划 → 机电 → 代码 → 交付」四角色推演的缩影，也对应 AI Lab 三个协作部门的真实分工。',
-    },
-    python: {
-      title: 'Python 与软件工程',
-      tag: '编程开发 · Python',
-      desc: '用 Python 写脚本、做数据处理、连接工具；重视可读性、可复用，以及出错时能够恢复的稳健性。',
-      tags: ['Python 基础', '脚本自动化', '数据处理', '版本管理'],
-      practice:
-        '社团的报名汇总、周报草稿、签到统计等重复事务优先用脚本解决，把省下的时间留给真正需要思考的部分。',
-    },
-    automation: {
-      title: '工作流设计与智能化办公',
-      tag: '自动化 · 工作流',
-      desc: '先把流程画清楚，再决定哪一步交给机器：输入、处理、输出三段拆解，避免为了自动化而自动化。',
-      tags: ['流程拆解', '文档自动化', '表单汇总', '可复用模板'],
-      practice:
-        '把 AI Lab 的招新、活动报名与复盘沉淀成模板，让下一届同学可以直接接手，而不是从零再摸索一遍。',
-    },
-    mechatronics: {
-      title: '机械电子工程与 AI 融合',
-      tag: '工程方向 · 机电',
-      desc: '机械结构、电气控制与感知算法是同一条链路：设计能装、装完能动、动起来能看懂环境，才算真正闭环。',
-      tags: ['SolidWorks', '西门子 PLC', 'STM32 / C', 'ROS 2', '机器视觉'],
-      practice:
-        '对应仓库 01-solidworks → 02-plc-siemens → 03-stm32-c → 04-ros2 → 05-machine-vision 五级练手路径，一级一级把硬件跑通。',
-    },
-  };
-
-  const initExplore = () => {
-    const grid = qs('#exploreGrid');
-    if (!grid) return;
-    const buttons = qsa('button[data-pillar]', grid);
-    if (!buttons.length) return;
-
-    const detail = {
-      title: qs('#pillarDetailTitle'),
-      tag: qs('#pillarDetailTag'),
-      desc: qs('#pillarDetailDesc'),
-      tags: qs('#pillarDetailTags'),
-      practice: qs('#pillarDetailPractice'),
-    };
-
-    const render = (key) => {
-      const data = PILLARS[key];
-      if (!data) return;
-      setText(detail.title, data.title);
-      setText(detail.tag, data.tag);
-      setText(detail.desc, data.desc);
-      setText(detail.practice, data.practice);
-      if (detail.tags) {
-        detail.tags.replaceChildren();
-        data.tags.forEach((tag) => {
-          detail.tags.appendChild(createEl('span', 'pillar-tag', tag));
-        });
-      }
-    };
-
-    const activate = (button, focus) => {
-      const key = button.getAttribute('data-pillar');
-      if (!PILLARS[key]) return;
-      buttons.forEach((item) => {
-        const active = item === button;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      render(key);
-      if (focus) button.focus();
-    };
-
-    buttons.forEach((button) => {
-      button.addEventListener(
-        'click',
-        safe('explore.click', () => activate(button, false))
-      );
-    });
-
-    grid.addEventListener(
-      'keydown',
-      safe('explore.keydown', (event) => {
-        const key = event.key;
-        const direction =
-          key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
-        if (!direction) return;
-        event.preventDefault();
-        const activeElement = doc.activeElement;
-        let index = buttons.indexOf(activeElement);
-        if (index < 0) {
-          index = buttons.findIndex((item) => item.getAttribute('aria-selected') === 'true');
-        }
-        if (index < 0) index = 0;
-        const next = buttons[(index + direction + buttons.length) % buttons.length];
-        activate(next, true);
-      })
-    );
-
-    // 首次只同步选中态，详情保留 HTML 预设文案。
-    buttons.forEach((button) => {
-      const active = button.getAttribute('aria-selected') === 'true' || button.classList.contains('is-active');
-      button.setAttribute('aria-selected', active ? 'true' : 'false');
-      button.classList.toggle('is-active', active);
-    });
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 6. 模块 C：大学四年成长路线
-   * --------------------------------------------------------------------- */
-
-  const ROADMAP = {
-    1: {
-      stage: '大一 · 当前阶段',
-      title: '打地基：把基础课与建模手感练稳',
-      desc: '先把高数、线代、英语与工程表达打牢，同时把石铁大 AI Lab 从零建起来，让兴趣有落脚点。',
-      milestones: [
-        '高数、线代与英语基础打牢，保持稳定节奏',
-        'SolidWorks 建模练到能独立出图',
-        '从零发起 AI Lab：120+ 同学、3 个协作部门、3 条技术路线',
-        '把大模型用进日常学习与社团事务',
-      ],
-    },
-    2: {
-      stage: '大二 · 机电合流',
-      title: '机电合流：让结构、电控与代码接上',
-      desc: '从建模走向控制，把 PLC、STM32 与 ROS 2 逐步补齐，让做出来的东西真的能按指令动作。',
-      milestones: [
-        '西门子 PLC 与 STM32 / C 重点攻坚',
-        'ROS 2 入门，让小车先跑起来',
-        '机器视觉补上环境感知能力',
-        '社团项目开始有沉淀与传承',
-      ],
-    },
-    3: {
-      stage: '大三 · 做出代表作',
-      title: '做出代表作：把一个完整项目跑通',
-      desc: '把分散的技能收束到一个完整作品里：结构、控制、视觉与软件全部亲手打通，并留下可展示的过程。',
-      milestones: [
-        '完成一个完整的机器人 / 视觉项目',
-        '争取第一段对口实习，验证工程能力',
-        '把 04-ros2 与 05-machine-vision 的练习变成作品',
-        '开始系统整理作品集与技术笔记',
-      ],
-    },
-    4: {
-      stage: '大四 · 走向下一站',
-      title: '走向下一站：就业或深造，带着作品出发',
-      desc: '根据前三年的成长决定方向，用一份扎实的作品集和简历，把机电 × AI 的积累带到下一段旅程。',
-      milestones: [
-        '根据成长选择就业或考研方向',
-        '机械设计与机电控制方向冲刺',
-        '完成作品集与简历，准备面试项目讲解',
-        '把 AI Lab 交给下一届，留下可复用的流程',
-      ],
-    },
-  };
-
-  const initRoadmap = () => {
-    const track = qs('#roadmapTrack');
-    if (!track) return;
-    const buttons = qsa('button[data-year]', track);
-    if (!buttons.length) return;
-
-    const detail = {
-      stage: qs('#roadmapDetailStage'),
-      title: qs('#roadmapDetailTitle'),
-      desc: qs('#roadmapDetailDesc'),
-      milestones: qs('#roadmapDetailMilestones'),
-    };
-
-    const render = (year) => {
-      const data = ROADMAP[year];
-      if (!data) return;
-      setText(detail.stage, data.stage);
-      setText(detail.title, data.title);
-      setText(detail.desc, data.desc);
-      if (detail.milestones) {
-        detail.milestones.replaceChildren();
-        data.milestones.forEach((text) => {
-          detail.milestones.appendChild(createEl('li', 'roadmap-milestone', text));
-        });
-      }
-    };
-
-    const activate = (button, focus) => {
-      const year = button.getAttribute('data-year');
-      if (!ROADMAP[year]) return;
-      buttons.forEach((item) => {
-        const active = item === button;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      render(year);
-      if (focus) button.focus();
-    };
-
-    buttons.forEach((button) => {
-      button.addEventListener(
-        'click',
-        safe('roadmap.click', () => activate(button, false))
-      );
-    });
-
-    track.addEventListener(
-      'keydown',
-      safe('roadmap.keydown', (event) => {
-        const key = event.key;
-        const direction =
-          key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
-        if (!direction) return;
-        event.preventDefault();
-        const activeElement = doc.activeElement;
-        let index = buttons.indexOf(activeElement);
-        if (index < 0) {
-          index = buttons.findIndex((item) => item.getAttribute('aria-selected') === 'true');
-        }
-        if (index < 0) index = 0;
-        const next = buttons[(index + direction + buttons.length) % buttons.length];
-        activate(next, true);
-      })
-    );
-
-    buttons.forEach((button) => {
-      const active = button.getAttribute('aria-selected') === 'true' || button.classList.contains('is-active');
-      button.setAttribute('aria-selected', active ? 'true' : 'false');
-      button.classList.toggle('is-active', active);
-    });
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 7. 复制 GitHub、彩屑彩蛋
-   * --------------------------------------------------------------------- */
-
-  const GITHUB_URL = 'https://github.com/renjiacheng524-ux';
-
-  const fallbackCopy = (text) => {
-    try {
-      const area = createEl('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.top = '-1000px';
-      area.style.opacity = '0';
-      doc.body.appendChild(area);
-      area.select();
-      if (typeof area.setSelectionRange === 'function') area.setSelectionRange(0, text.length);
-      const ok = typeof doc.execCommand === 'function' ? doc.execCommand('copy') : false;
-      if (area.parentNode) area.parentNode.removeChild(area);
-      return !!ok;
-    } catch (err) {
-      return false;
     }
   };
 
-  const copyGithub = () => {
-    const done = () => toast('已复制 GitHub 主页链接');
-    const fail = () => toast('复制失败，请手动打开 github.com/renjiacheng524-ux');
-    const fallback = () => {
-      if (fallbackCopy(GITHUB_URL)) done();
-      else fail();
-    };
+  var beamScenario = 'lab';
+  var beamTabs = [];
 
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+  function beamTabGlowTo(button, animate) {
+    var glow = qs('#beamTabGlow');
+    if (!glow || !button) return;
+    var left = button.offsetLeft;
+    var top = button.offsetTop;
+    var width = button.offsetWidth;
+    var height = button.offsetHeight;
+    if (!width || !height) return;
+    var style = glow.style;
+    if (style.position !== 'absolute') style.position = 'absolute';
+    style.pointerEvents = 'none';
+    if (animate && gsap && motionOK()) {
+      gsap.to(glow, { left: left, top: top, width: width, height: height, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+    } else {
+      style.left = left + 'px';
+      style.top = top + 'px';
+      style.width = width + 'px';
+      style.height = height + 'px';
+    }
+  }
+
+  function resetBeam(keepScenario) {
+    var card = qs('#flipOutcomeCard');
+    if (card) card.classList.remove('is-flipped');
+    qsa('#beamStage [data-beam-orb]').forEach(function (orb) {
+      orb.classList.remove('is-active', 'is-done');
+      orb.setAttribute('aria-pressed', 'false');
+    });
+    qsa('#beamStage path[data-beam-path]').forEach(function (path) {
       try {
-        const task = navigator.clipboard.writeText(GITHUB_URL);
-        if (task && typeof task.then === 'function') task.then(done, fallback);
-        else fallback();
-        return;
+        var length = path.getTotalLength();
+        path.style.strokeDasharray = length + ' ' + length;
+        path.style.strokeDashoffset = String(length);
       } catch (err) {
-        fallback();
-        return;
+        path.style.strokeDashoffset = '0';
       }
-    }
-    fallback();
-  };
-
-  const initCopy = () => {
-    const button = qs('#copyGithubBtn');
-    if (!button) return;
-    button.addEventListener(
-      'click',
-      safe('copy.github', () => copyGithub())
-    );
-  };
-
-  const createConfetti = () => {
-    const canvas = qs('#confettiCanvas');
-    if (!canvas || typeof canvas.getContext !== 'function') {
-      return { burst: () => toast('石铁大 AI Lab：120+ 同学一起把 AI 用起来。') };
-    }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      return { burst: () => toast('石铁大 AI Lab：120+ 同学一起把 AI 用起来。') };
-    }
-
-    let particles = [];
-    let rafId = 0;
-    let lastTimestamp = 0;
-    let width = 0;
-    let height = 0;
-
-    const syncCanvas = () => {
-      width = Math.max(320, window.innerWidth || 320);
-      height = Math.max(320, window.innerHeight || 320);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const pixelWidth = Math.round(width * dpr);
-      const pixelHeight = Math.round(height * dpr);
-      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-      if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const update = (dt) => {
-      for (let i = particles.length - 1; i >= 0; i -= 1) {
-        const p = particles[i];
-        p.life -= dt;
-        p.vy += 760 * dt;
-        p.vx *= 0.995;
-        p.vy *= 0.997;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.rotation += p.spin * dt;
-        p.vx += Math.sin((p.y + p.seed) * 0.01) * 12 * dt;
-        if (p.life <= 0 || p.y > height + 60) particles.splice(i, 1);
+      path.classList.remove('is-lit', 'is-active', 'is-done');
+    });
+    state.beamRunners.forEach(function (runner) {
+      if (runner && runner.parentNode) runner.parentNode.removeChild(runner);
+    });
+    state.beamRunners = [];
+    if (state.beamTimeline) {
+      try {
+        state.beamTimeline.kill();
+      } catch (err) {
+        /* noop */
       }
-    };
+      state.beamTimeline = null;
+    }
+    state.beamRunning = false;
+    var trigger = qs('#beamTriggerBtn');
+    if (trigger) {
+      trigger.disabled = false;
+      trigger.removeAttribute('aria-busy');
+    }
+    if (!keepScenario) {
+      /* 切换场景时同步背面的成果文案，等待下一轮翻转 */
+      var data = BEAM_SCENARIOS[beamScenario];
+      if (data) applyBeamOutcome(data.outcome);
+    }
+  }
 
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
-        const alpha = clamp(p.life / p.fade, 0, 1);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-        ctx.fillStyle = p.color;
-        if (p.shape === 'circle') {
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.5, 0, TAU);
-          ctx.fill();
-        } else {
-          ctx.fillRect(-p.size * 0.5, -p.size * 0.25, p.size, p.size * 0.5);
+  function applyBeamOutcome(outcome) {
+    if (!outcome) return;
+    var title = qs('#flipOutcomeTitle');
+    var desc = qs('#flipOutcomeDesc');
+    var pills = qs('#flipOutcomePills');
+    if (title) title.textContent = outcome.title;
+    if (desc) desc.textContent = outcome.desc;
+    if (pills) {
+      clearChildren(pills);
+      (outcome.tags || []).forEach(function (tag) {
+        pills.appendChild(el('span', 'outcome-pill', tag));
+      });
+    }
+  }
+
+  function setBeamScenario(key, button) {
+    if (!BEAM_SCENARIOS[key]) return;
+    beamScenario = key;
+    beamTabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-beam-scenario') === key;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    beamTabGlowTo(button || beamTabs[0], true);
+    resetBeam(false);
+    var data = BEAM_SCENARIOS[key];
+    if (data) {
+      updateBeamFront(data);
+      toast('已装载场景：' + data.label, { tone: 'info' });
+      applyBeamOutcome(data.outcome);
+    }
+  }
+
+  function updateBeamFront(data) {
+    if (!data) return;
+    var frontTitle = qs('#flipOutcomeCard .flip-front-title');
+    var frontDesc = qs('#flipOutcomeCard .flip-front-desc');
+    var frontBadge = qs('#flipOutcomeCard .flip-front .flip-badge');
+    if (frontTitle) frontTitle.textContent = data.frontTitle + ' · 协同准备就绪';
+    if (frontDesc) frontDesc.textContent = data.frontDesc;
+    if (frontBadge) frontBadge.textContent = '实时推演待命 · ' + data.label;
+  }
+
+  function makeBeamRunner(path, color) {
+    var svg = path.ownerSVGElement;
+    if (!svg) return null;
+    var ns = 'http://www.w3.org/2000/svg';
+    var circle = doc.createElementNS(ns, 'circle');
+    circle.setAttribute('r', '5');
+    circle.setAttribute('fill', color);
+    circle.setAttribute('opacity', '0.92');
+    circle.setAttribute('filter', 'drop-shadow(0 0 6px ' + color + ')');
+    circle.setAttribute('data-beam-runner', 'true');
+    var glow = doc.createElementNS(ns, 'circle');
+    glow.setAttribute('r', '11');
+    glow.setAttribute('fill', color);
+    glow.setAttribute('opacity', '0.18');
+    glow.setAttribute('data-beam-runner', 'true');
+    try {
+      svg.appendChild(glow);
+      svg.appendChild(circle);
+    } catch (err) {
+      return null;
+    }
+    state.beamRunners.push(circle, glow);
+    return { dot: circle, halo: glow, path: path, length: path.getTotalLength ? path.getTotalLength() : 0 };
+  }
+
+  function runBeam() {
+    var data = BEAM_SCENARIOS[beamScenario];
+    if (!data || state.beamRunning) return;
+    var orbs = qsa('#beamStage [data-beam-orb]');
+    var paths = qsa('#beamStage path[data-beam-path]');
+    var trigger = qs('#beamTriggerBtn');
+    var card = qs('#flipOutcomeCard');
+    if (!orbs.length && !paths.length) {
+      if (card) card.classList.add('is-flipped');
+      applyBeamOutcome(data.outcome);
+      stageCall('triggerPulse');
+      toast('光束已完成推演：' + data.outcome.title, { tone: 'success' });
+      return;
+    }
+
+    state.beamRunning = true;
+    if (trigger) {
+      trigger.disabled = true;
+      trigger.setAttribute('aria-busy', 'true');
+    }
+    if (card) card.classList.remove('is-flipped');
+    orbs.forEach(function (orb) {
+      orb.classList.remove('is-active', 'is-done');
+    });
+    qsa('#beamStage path[data-beam-path]').forEach(function (path) {
+      try {
+        var length = path.getTotalLength();
+        path.style.strokeDasharray = length + ' ' + length;
+        path.style.strokeDashoffset = String(length);
+      } catch (err) {
+        path.style.strokeDashoffset = '0';
+      }
+      path.classList.remove('is-lit', 'is-active', 'is-done');
+    });
+
+    var runners = [];
+    paths.forEach(function (path, index) {
+      try {
+        var length = path.getTotalLength();
+        var dot = path.getPointAtLength(0);
+        var runner = makeBeamRunner(path, CONFETTI_COLORS[index % CONFETTI_COLORS.length]);
+        if (runner) {
+          runner.dot.setAttribute('cx', dot.x);
+          runner.dot.setAttribute('cy', dot.y);
+          runner.halo.setAttribute('cx', dot.x);
+          runner.halo.setAttribute('cy', dot.y);
+          runners.push(runner);
         }
-        ctx.restore();
+      } catch (err) {
+        /* noop */
       }
-      ctx.globalAlpha = 1;
-    };
+    });
 
-    const loop = (timestamp) => {
-      rafId = 0;
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = clamp((timestamp - lastTimestamp) / 1000, 0.001, 0.05);
-      lastTimestamp = timestamp;
-      update(dt);
-      draw();
-      if (particles.length) {
-        rafId = requestAnimationFrame(loop);
-      } else {
-        ctx.clearRect(0, 0, width, height);
+    function finish() {
+      state.beamRunning = false;
+      if (trigger) {
+        trigger.disabled = false;
+        trigger.removeAttribute('aria-busy');
       }
-    };
+      if (card) card.classList.add('is-flipped');
+      applyBeamOutcome(data.outcome);
+      stageCall('triggerPulse');
+      toast('4 个 Agent 已完成协同：' + data.outcome.title, { tone: 'success' });
+      if (gsap && motionOK()) {
+        gsap.fromTo(
+          card,
+          { boxShadow: '0 0 0 rgba(41,151,255,0)' },
+          { boxShadow: '0 22px 70px rgba(41,151,255,0.28)', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut', clearProps: 'boxShadow' }
+        );
+      }
+    }
 
-    const burst = () => {
-      if (prefersReducedMotion()) {
-        toast('石铁大 AI Lab：120+ 同学一起把 AI 用起来。');
-        return;
+    function activateOrb(index) {
+      var orb = orbs[index];
+      if (!orb) return;
+      orb.classList.add('is-active');
+      orb.setAttribute('aria-pressed', 'true');
+      if (gsap && motionOK()) {
+        gsap.fromTo(orb, { scale: 1.12 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
       }
-      syncCanvas();
-      const colors = [PALETTE.blue, PALETTE.violet, PALETTE.mint, PALETTE.coral, PALETTE.mango];
-      const origins = [
-        { x: width * 0.5, y: height * 0.34 },
-        { x: width * 0.3, y: height * 0.48 },
-        { x: width * 0.7, y: height * 0.48 },
-      ];
-      origins.forEach((origin, originIndex) => {
-        for (let i = 0; i < 40; i += 1) {
-          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
-          const speed = 240 + Math.random() * 420;
-          const life = 1.5 + Math.random() * 1.1;
-          particles.push({
-            x: origin.x + (Math.random() - 0.5) * 26,
-            y: origin.y + (Math.random() - 0.5) * 16,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            size: 5 + Math.random() * 7,
-            rotation: Math.random() * TAU,
-            spin: (Math.random() - 0.5) * 12,
-            color: colors[(i + originIndex) % colors.length],
-            shape: Math.random() > 0.35 ? 'rect' : 'circle',
-            life: life + 0.8,
-            fade: life,
-            seed: Math.random() * 1000,
-          });
+      if (index > 0 && orbs[index - 1]) orbs[index - 1].classList.add('is-done');
+    }
+
+    if (!gsap || !motionOK()) {
+      orbs.forEach(function (orb, index) {
+        orb.classList.add(index === orbs.length - 1 ? 'is-done' : 'is-active');
+      });
+      paths.forEach(function (path) {
+        path.style.strokeDashoffset = '0';
+        path.classList.add('is-done');
+      });
+      finish();
+      return;
+    }
+
+    var tl = gsap.timeline({ onComplete: finish });
+    state.beamTimeline = tl;
+
+    var cursor = 0;
+    for (var i = 0; i < 4; i += 1) {
+      tl.call(activateOrb, [i], cursor);
+      if (i < 3 && paths[i]) {
+        var path = paths[i];
+        var length = 0;
+        try {
+          length = path.getTotalLength();
+        } catch (err) {
+          length = 0;
+        }
+        var startAt = cursor + 0.16;
+        tl.to(
+          path,
+          {
+            strokeDashoffset: 0,
+            duration: 0.92,
+            ease: 'power2.inOut',
+            onStart: function () {
+              var target = this.targets()[0];
+              target.classList.add('is-active', 'is-lit');
+            }
+          },
+          startAt
+        );
+        let runner = runners[i];
+        if (runner && runner.length) {
+          let progress = { value: 0 };
+          tl.to(
+            progress,
+            {
+              value: 1,
+              duration: 0.92,
+              ease: 'power2.inOut',
+              onUpdate: function () {
+                try {
+                  var point = runner.path.getPointAtLength(runner.length * progress.value);
+                  runner.dot.setAttribute('cx', point.x);
+                  runner.dot.setAttribute('cy', point.y);
+                  runner.halo.setAttribute('cx', point.x);
+                  runner.halo.setAttribute('cy', point.y);
+                } catch (err) {
+                  /* noop */
+                }
+              }
+            },
+            startAt
+          );
+        }
+      }
+      cursor += 0.72;
+    }
+    tl.to({}, { duration: 0.55 });
+    tl.call(function () {
+      paths.forEach(function (path) {
+        path.classList.add('is-done');
+      });
+    });
+  }
+
+  function initBeam() {
+    beamTabs = qsa('button[data-beam-scenario]');
+    var trigger = qs('#beamTriggerBtn');
+    var card = qs('#flipOutcomeCard');
+    var stage = qs('#beamStage');
+
+    if (!stage && !beamTabs.length && !trigger) return;
+
+    beamTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var key = tab.getAttribute('data-beam-scenario');
+        if (!key || key === beamScenario) {
+          resetBeam(false);
+          beamTabGlowTo(tab, true);
+          return;
+        }
+        setBeamScenario(key, tab);
+      });
+    });
+
+    if (trigger) {
+      trigger.addEventListener('click', function () {
+        runBeam();
+      });
+    }
+
+    if (card) {
+      card.addEventListener('click', function () {
+        if (card.classList.contains('is-flipped')) {
+          card.classList.remove('is-flipped');
+          resetBeam(true);
+          toast('已收起成果卡片，可以切换场景再做一轮推演。', { tone: 'info' });
         }
       });
-      while (particles.length > 260) particles.shift();
-      if (!rafId) {
-        lastTimestamp = 0;
-        rafId = requestAnimationFrame(loop);
+    }
+
+    var initialTab = beamTabs.filter(function (tab) {
+      return tab.classList.contains('is-active');
+    })[0] || beamTabs[0];
+    if (initialTab) {
+      var key = initialTab.getAttribute('data-beam-scenario');
+      if (key && BEAM_SCENARIOS[key]) beamScenario = key;
+      beamTabGlowTo(initialTab, false);
+    }
+    resetBeam(false);
+    if (BEAM_SCENARIOS[beamScenario]) updateBeamFront(BEAM_SCENARIOS[beamScenario]);
+    window.addEventListener('resize', function () {
+      if (initialTab) beamTabGlowTo(initialTab, false);
+    });
+    refreshScrollTriggers();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. 石铁大 AI Lab 数字滚屏 + 彩屑礼花
+   * ------------------------------------------------------------------ */
+
+  function formatCount(value, element) {
+    var rounded = Math.round(value);
+    var target = parseFloat(element.getAttribute('data-count-to')) || 0;
+    var key = element.getAttribute('data-count-key');
+    if (key || target < 10) return pad2(rounded);
+    if (target >= 100) return String(rounded) + '+';
+    return String(rounded);
+  }
+
+  function initCounters() {
+    var counters = qsa('[data-count-to]');
+    if (!counters.length) return;
+
+    counters.forEach(function (element) {
+      var target = parseFloat(element.getAttribute('data-count-to'));
+      if (!isFinite(target)) return;
+      element.textContent = formatCount(0, element);
+
+      var play = function () {
+        if (!gsap || !motionOK()) {
+          element.textContent = formatCount(target, element);
+          return;
+        }
+        var proxy = { value: 0 };
+        gsap.to(proxy, {
+          value: target,
+          duration: 1.7,
+          ease: 'power2.out',
+          onUpdate: function () {
+            element.textContent = formatCount(proxy.value, element);
+          },
+          onComplete: function () {
+            element.textContent = formatCount(target, element);
+          }
+        });
+      };
+
+      if (ScrollTrigger && motionOK()) {
+        try {
+          ScrollTrigger.create({
+            trigger: element,
+            start: 'top 88%',
+            once: true,
+            onEnter: play
+          });
+        } catch (err) {
+          play();
+        }
+      } else {
+        play();
       }
-      toast('石铁大 AI Lab：120+ 同学一起把 AI 用起来。');
+    });
+  }
+
+  function fireConfetti() {
+    if (typeof window.confetti !== 'function' || !motionOK()) return;
+    var common = {
+      particleCount: 78,
+      spread: 72,
+      startVelocity: 44,
+      ticks: 190,
+      gravity: 0.92,
+      scalar: 1.05,
+      colors: CONFETTI_COLORS,
+      zIndex: 9400,
+      disableForReducedMotion: true
     };
 
-    window.addEventListener(
-      'resize',
-      safe('confetti.resize', () => {
-        if (particles.length) syncCanvas();
-      }),
-      { passive: true }
-    );
+    function burstLeft() {
+      window.confetti(
+        Object.assign({}, common, {
+          origin: { x: 0.02, y: 0.78 },
+          angle: 58
+        })
+      );
+    }
+    function burstRight() {
+      window.confetti(
+        Object.assign({}, common, {
+          origin: { x: 0.98, y: 0.78 },
+          angle: 122
+        })
+      );
+    }
 
-    return { burst };
-  };
+    burstLeft();
+    burstRight();
+    window.setTimeout(function () {
+      burstLeft();
+      burstRight();
+    }, 240);
+    window.setTimeout(function () {
+      window.confetti(
+        Object.assign({}, common, {
+          particleCount: 54,
+          spread: 360,
+          startVelocity: 26,
+          origin: { x: 0.5, y: 0.62 },
+          scalar: 0.85
+        })
+      );
+    }, 460);
+  }
 
-  const initCelebrate = (confetti) => {
-    const button = qs('#celebrateLabBtn');
-    if (!button) return;
-    button.addEventListener(
-      'click',
-      safe('celebrate', () => {
-        if (confetti) confetti.burst();
-      })
-    );
-  };
+  function celebrate() {
+    var message = '石铁大 AI Lab，一起把想法做成真实的东西！';
+    fireConfetti();
+    toast(message, { tone: 'success', duration: 4600 });
+    stageCall('triggerPulse');
+    var lab = qs('#labSection');
+    if (lab && gsap && motionOK()) {
+      gsap.fromTo(
+        lab,
+        { boxShadow: '0 0 0 rgba(255,94,147,0)' },
+        { boxShadow: '0 26px 90px rgba(255,94,147,0.18)', duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut', clearProps: 'boxShadow' }
+      );
+    }
+  }
 
-  /* --------------------------------------------------------------------- *
-   * 8. 模块 D：⌘K 探索指令面板
-   * --------------------------------------------------------------------- */
+  function initLab() {
+    initCounters();
+    var button = qs('#celebrateBtn');
+    if (button) button.addEventListener('click', celebrate);
+  }
 
-  const COMMANDS = [
-    {
-      id: 'nav-top',
-      glyph: '↑',
-      shortcut: '顶部',
-      title: '回到页面顶部',
-      hint: 'Hero · 机电 × AI 机械臂舞台',
-      keywords: 'top hero shouye dingbu 顶部 首页 回顶 机械臂',
-      run: () => scrollToSection(['top', 'hero']),
-    },
-    {
-      id: 'nav-explore',
-      glyph: '◎',
-      shortcut: '版图',
-      title: '打开技术探索版图',
-      hint: '5 大方向 · 点击或方向键切换',
-      keywords: 'explore pillar tansuo banbu 探索 版图 方向 技术',
-      run: () => scrollToSection(['focus', 'explore']),
-    },
-    {
-      id: 'nav-about',
-      glyph: '◈',
-      shortcut: '简介',
-      title: '了解任嘉诚的实验台身份铭牌',
-      hint: '机械电子工程 · 大一 · 石铁大 AI Lab',
-      keywords: 'about jianjie geren 关于 简介 个人 身份 铭牌',
-      run: () => scrollToSection(['about']),
-    },
-    {
-      id: 'nav-road',
-      glyph: '↦',
-      shortcut: '路线',
-      title: '查看大学四年成长路线',
-      hint: '大一 → 大四 · 真正的时间序列',
-      keywords: 'roadmap luxian sannian 路线 四年 成长 大一',
-      run: () => scrollToSection(['roadmap']),
-    },
-    {
-      id: 'nav-lab',
-      glyph: '✦',
-      shortcut: '社团',
-      title: '了解石铁大 AI Lab',
-      hint: '120+ 同学 · 3 个部门 · 3 条技术路线',
-      keywords: 'lab shetuan shiteda 社团 石铁大 招新 破冰',
-      run: () => scrollToSection(['lab']),
-    },
-    {
-      id: 'nav-contact',
-      glyph: '✉',
-      shortcut: '联系',
-      title: '联系与交流',
-      hint: '一起把 AI 带进真实世界',
-      keywords: 'contact lianxi jiaoliu 联系 交流 github',
-      run: () => scrollToSection(['contact']),
-    },
-    {
-      id: 'ik-follow',
-      glyph: '➤',
-      shortcut: '模式',
-      title: '机械臂：切换为指针跟随',
-      hint: '让末端平滑追踪鼠标或触摸位置',
-      keywords: 'follow genzong 跟随 指针 机械臂',
-      run: () => selectIkMode('follow'),
-    },
-    {
-      id: 'ik-autopilot',
-      glyph: '⟳',
-      shortcut: '模式',
-      title: '机械臂：开启 AI 自主巡航',
-      hint: '依次巡览 5 大技术工位并停留解读',
-      keywords: 'autopilot xunhang 巡航 自主 机械臂 ai',
-      run: () => selectIkMode('autopilot'),
-    },
-    {
-      id: 'ik-resonance',
-      glyph: '≈',
-      shortcut: '模式',
-      title: '机械臂：进入机电共振',
-      hint: '李萨如谐振轨迹 + 神经信号高亮',
-      keywords: 'resonance gongzhen 共振 机电 谐振',
-      run: () => selectIkMode('resonance'),
-    },
-    {
-      id: 'wf-run',
-      glyph: '▶',
-      shortcut: '运行',
-      title: '立即运行多智能体协同推演',
-      hint: '4 个 Agent · 实时日志流 · 可交付成果',
-      keywords: 'run workflow yunxing tuili 推演 工作流 多智能体 运行',
-      run: () => {
-        scrollToSection(['workflow', 'workflowStage']);
-        if (workflowApi) workflowApi.run();
-      },
-    },
-    {
-      id: 'copy-github',
-      glyph: '⧉',
-      shortcut: '复制',
-      title: '复制 GitHub 主页链接',
-      hint: GITHUB_URL,
-      keywords: 'copy github fuzhi 复制 链接 主页',
-      run: () => copyGithub(),
-    },
-    {
-      id: 'celebrate-lab',
-      glyph: '✧',
-      shortcut: '彩蛋',
-      title: '触发石铁大 AI Lab 彩蛋',
-      hint: '明快多巴胺彩屑 · 一起把 AI 用起来',
-      keywords: 'celebrate caidan confetti 彩蛋 纸屑 石铁大 lab',
-      run: () => {
-        scrollToSection(['lab']);
-        if (confettiApi) confettiApi.burst();
-      },
-    },
+  /* ------------------------------------------------------------------ *
+   * 10. 3D 堆叠成长卡组
+   * ------------------------------------------------------------------ */
+
+  var DECK_SLOTS = [
+    { x: 0, y: 0, z: 0, rotation: 0, scale: 1, zIndex: 4 },
+    { x: 16, y: 12, z: -30, rotation: 2.2, scale: 0.965, zIndex: 3 },
+    { x: 30, y: 24, z: -60, rotation: 4.2, scale: 0.93, zIndex: 2 },
+    { x: 42, y: 34, z: -90, rotation: 6, scale: 0.895, zIndex: 1 }
   ];
 
-  const createCommandPalette = () => {
-    const overlay = qs('#cmdOverlay');
-    const input = qs('#cmdInput');
-    const list = qs('#cmdList');
-    const openButton = qs('#openCmdBtn');
-    const closeButton = qs('#cmdCloseBtn');
-    if (!overlay) return null;
+  function deckCardsMap() {
+    var cards = qsa('#deckStage [data-deck-card]');
+    var map = {};
+    cards.forEach(function (card) {
+      var key = Number(card.getAttribute('data-deck-card'));
+      if (!isNaN(key)) map[key] = card;
+    });
+    return map;
+  }
 
-    let isOpen = false;
-    let activeIndex = 0;
-    let filtered = COMMANDS.slice();
-    let lastFocused = null;
-    let itemNodes = [];
+  function deckScaleFactor() {
+    var stage = qs('#deckStage');
+    if (!stage) return 1;
+    var width = stage.clientWidth || 900;
+    return clamp(width / 920, 0.52, 1.12);
+  }
 
-    const setOpenState = (open) => {
-      isOpen = open;
-      overlay.classList.toggle('is-open', open);
-      overlay.hidden = !open;
-      if (open) overlay.removeAttribute('aria-hidden');
-      else overlay.setAttribute('aria-hidden', 'true');
-      if (openButton) openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
+  function placeDeckCard(card, slot, animate) {
+    if (!card || !slot) return;
+    var factor = deckScaleFactor();
+    var x = slot.x * factor;
+    var y = slot.y * factor;
+    var scale = slot.scale;
+    if (gsap && animate && motionOK()) {
+      gsap.to(card, {
+        x: x,
+        y: y,
+        z: slot.z,
+        rotation: slot.rotation,
+        scale: scale,
+        duration: 0.58,
+        ease: 'power3.out',
+        overwrite: 'auto'
+      });
+      card.style.zIndex = String(slot.zIndex);
+    } else {
+      card.style.transform =
+        'translate3d(' + x + 'px,' + y + 'px,' + slot.z + 'px) rotate(' + slot.rotation + 'deg) scale(' + scale + ')';
+      card.style.zIndex = String(slot.zIndex);
+    }
+  }
 
-    const setActiveIndex = (index, scroll) => {
-      if (!filtered.length) {
-        activeIndex = 0;
-        if (input) input.removeAttribute('aria-activedescendant');
-        return;
-      }
-      activeIndex = (index + filtered.length) % filtered.length;
-      itemNodes.forEach((node, i) => {
-        const active = i === activeIndex;
-        node.classList.toggle('is-active', active);
-        node.setAttribute('aria-selected', active ? 'true' : 'false');
-        if (active) {
-          if (input) input.setAttribute('aria-activedescendant', node.id);
-          if (scroll && typeof node.scrollIntoView === 'function') {
-            node.scrollIntoView({ block: 'nearest' });
+  function layoutDeck(animate, skipKey) {
+    var map = deckCardsMap();
+    state.deckOrder.forEach(function (key, rank) {
+      if (skipKey !== undefined && key === skipKey) return;
+      var card = map[key];
+      if (!card) return;
+      placeDeckCard(card, DECK_SLOTS[rank], animate);
+      card.classList.toggle('is-front', rank === 0);
+      card.setAttribute('aria-hidden', rank === 0 ? 'false' : 'true');
+      card.setAttribute('tabindex', rank === 0 ? '0' : '-1');
+    });
+    var frontCard = map[state.deckOrder[0]];
+    if (frontCard) frontCard.classList.add('is-front');
+    updateDeckCounter();
+  }
+
+  function updateDeckCounter() {
+    var counter = qs('#deckCounter');
+    if (!counter) return;
+    var front = state.deckOrder[0];
+    counter.textContent = pad2((isNaN(front) ? 0 : front) + 1) + ' / ' + pad2(state.deckOrder.length || 4);
+    qsa('button[data-deck-dot]').forEach(function (dot) {
+      var index = Number(dot.getAttribute('data-deck-dot'));
+      var active = index === front;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+      dot.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  function finishDeckMove() {
+    state.deckBusy = false;
+    layoutDeck(true);
+  }
+
+  function deckNext() {
+    if (state.deckBusy) return;
+    var map = deckCardsMap();
+    var frontKey = state.deckOrder[0];
+    var frontCard = map[frontKey];
+    var factor = deckScaleFactor();
+    state.deckBusy = true;
+
+    if (!frontCard || !gsap || !motionOK()) {
+      state.deckOrder.push(state.deckOrder.shift());
+      finishDeckMove();
+      return;
+    }
+
+    gsap
+      .timeline({
+        onComplete: function () {
+          state.deckOrder.push(state.deckOrder.shift());
+          updateDeckCounter();
+          var backSlot = DECK_SLOTS[3];
+          var backX = backSlot.x * factor;
+          var backY = backSlot.y * factor;
+          var mapAfter = deckCardsMap();
+          layoutDeck(true, frontKey);
+          var card = mapAfter[frontKey];
+          if (card) {
+            gsap.fromTo(
+              card,
+              {
+                x: backX + 90 * factor,
+                y: backY - 72 * factor,
+                z: backSlot.z + 40,
+                rotation: backSlot.rotation + 14,
+                scale: backSlot.scale - 0.05,
+                opacity: 0.65,
+                zIndex: backSlot.zIndex
+              },
+              {
+                x: backX,
+                y: backY,
+                z: backSlot.z,
+                rotation: backSlot.rotation,
+                scale: backSlot.scale,
+                opacity: 1,
+                duration: 0.82,
+                ease: 'elastic.out(1, 0.68)',
+                onComplete: finishDeckMove
+              }
+            );
+          } else {
+            finishDeckMove();
           }
         }
+      })
+      .to(frontCard, {
+        x: 150 * factor,
+        y: -132 * factor,
+        rotation: 16,
+        scale: 0.86,
+        opacity: 0.82,
+        duration: 0.34,
+        ease: 'power2.in',
+        zIndex: 6
       });
-    };
+  }
 
-    const setListRole = () => {
-      if (!list) return;
-      if (!list.getAttribute('role')) list.setAttribute('role', 'listbox');
-      if (!list.id) list.id = 'cmdList';
-    };
+  function deckPrev() {
+    if (state.deckBusy) return;
+    var map = deckCardsMap();
+    var lastKey = state.deckOrder[state.deckOrder.length - 1];
+    var lastCard = map[lastKey];
+    var factor = deckScaleFactor();
+    state.deckBusy = true;
 
-    const render = () => {
-      if (!list) return;
-      list.replaceChildren();
-      itemNodes = [];
+    if (!lastCard || !gsap || !motionOK()) {
+      state.deckOrder.unshift(state.deckOrder.pop());
+      finishDeckMove();
+      return;
+    }
 
-      if (!filtered.length) {
-        const empty = createEl(
-          list.tagName === 'UL' || list.tagName === 'OL' ? 'li' : 'div',
-          'cmd-empty',
-          '没有匹配的指令，换个关键词试试。'
-        );
-        list.appendChild(empty);
-        if (input) input.removeAttribute('aria-activedescendant');
-        return;
+    state.deckOrder.unshift(state.deckOrder.pop());
+    var frontSlot = DECK_SLOTS[0];
+    layoutDeck(true, lastKey);
+    updateDeckCounter();
+    gsap.fromTo(
+      lastCard,
+      {
+        x: frontSlot.x * factor - 110 * factor,
+        y: frontSlot.y * factor + 86 * factor,
+        rotation: -12,
+        scale: 0.8,
+        opacity: 0.7,
+        zIndex: 6
+      },
+      {
+        x: frontSlot.x * factor,
+        y: frontSlot.y * factor,
+        rotation: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.86,
+        ease: 'elastic.out(1, 0.62)',
+        onComplete: finishDeckMove
       }
+    );
+  }
 
-      const useListItems = list.tagName === 'UL' || list.tagName === 'OL';
-
-      filtered.forEach((command, index) => {
-        const item = doc.createElement(useListItems ? 'li' : 'button');
-        if (!useListItems) item.type = 'button';
-        item.className = 'cmd-item';
-        item.id = 'cmd-option-' + command.id;
-        item.setAttribute('role', 'option');
-        item.setAttribute('aria-selected', index === activeIndex ? 'true' : 'false');
-        item.setAttribute('data-cmd-id', command.id);
-        if (index === activeIndex) item.classList.add('is-active');
-
-        const glyph = createEl('span', 'cmd-item-glyph', command.glyph || '›');
-        glyph.setAttribute('aria-hidden', 'true');
-        const body = createEl('span', 'cmd-item-body');
-        body.appendChild(createEl('span', 'cmd-item-title', command.title));
-        body.appendChild(createEl('span', 'cmd-item-hint', command.hint));
-        const shortcut = createEl('kbd', 'cmd-item-kbd', command.shortcut || '执行');
-        item.appendChild(glyph);
-        item.appendChild(body);
-        item.appendChild(shortcut);
-
-        list.appendChild(item);
-        itemNodes.push(item);
+  function deckJump(targetKey) {
+    if (state.deckBusy) return;
+    var index = state.deckOrder.indexOf(targetKey);
+    if (index === 0) {
+      layoutDeck(true);
+      return;
+    }
+    if (index < 0) return;
+    if (!gsap || !motionOK()) {
+      var rest = state.deckOrder.filter(function (key) {
+        return key !== targetKey;
       });
+      state.deckOrder = [targetKey].concat(rest);
+      finishDeckMove();
+      return;
+    }
+    state.deckBusy = true;
+    var rest = state.deckOrder.filter(function (key) {
+      return key !== targetKey;
+    });
+    state.deckOrder = [targetKey].concat(rest);
+    layoutDeck(true);
+    updateDeckCounter();
+    var card = deckCardsMap()[targetKey];
+    if (card) {
+      gsap.fromTo(
+        card,
+        { scale: 0.86, y: 28, opacity: 0.7 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.72, ease: 'back.out(1.6)', onComplete: finishDeckMove }
+      );
+    } else {
+      finishDeckMove();
+    }
+  }
 
-      if (itemNodes[activeIndex] && input) {
-        input.setAttribute('aria-activedescendant', itemNodes[activeIndex].id);
+  function initDeck() {
+    var stage = qs('#deckStage');
+    if (!stage) return;
+    var map = deckCardsMap();
+    if (!Object.keys(map).length) return;
+
+    state.deckOrder = Object.keys(map)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      });
+    state.deckIndex = 0;
+    layoutDeck(false);
+
+    Object.keys(map).forEach(function (key) {
+      var card = map[key];
+      card.addEventListener('click', function () {
+        if (!card.classList.contains('is-front')) return;
+        if (state.deckBusy) return;
+        deckNext();
+      });
+    });
+
+    var next = qs('#deckNextBtn');
+    var prev = qs('#deckPrevBtn');
+    if (next) next.addEventListener('click', deckNext);
+    if (prev) prev.addEventListener('click', deckPrev);
+
+    qsa('button[data-deck-dot]').forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        var key = Number(dot.getAttribute('data-deck-dot'));
+        if (!isNaN(key)) deckJump(key);
+      });
+    });
+
+    window.addEventListener('resize', function () {
+      layoutDeck(false);
+    });
+    refreshScrollTriggers();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 11. 复制联系方式
+   * ------------------------------------------------------------------ */
+
+  function copyGithub() {
+    var button = qs('#copyGithubBtn');
+    var value = (button && button.getAttribute('data-copy-value')) || GITHUB_URL;
+    copyWithFeedback(value, 'GitHub 主页已复制到剪贴板：' + value, true);
+  }
+
+  function initContact() {
+    var github = qs('#copyGithubBtn');
+    if (github) github.addEventListener('click', copyGithub);
+
+    var wechat = qs('#copyWechatBtn');
+    if (wechat) {
+      wechat.addEventListener('click', function () {
+        var value = wechat.getAttribute('data-copy-value') || WECHAT_ID;
+        copyWithFeedback(value, '已复制微信号：' + value, true);
+      });
+    }
+
+    var phone = qs('#copyPhoneBtn');
+    if (phone) {
+      phone.addEventListener('click', function () {
+        var value = phone.getAttribute('data-copy-value') || PHONE_NUMBER;
+        copyWithFeedback(value, '已复制手机号：' + value, true);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 12. ⌘K 指令面板
+   * ------------------------------------------------------------------ */
+
+  function goTo(hash) {
+    var section = qs(hash);
+    if (section) scrollToTarget(section);
+  }
+
+  function themeCommand(theme) {
+    var meta = THEME_META[theme];
+    var button = qsa('button[data-theme-pick]').filter(function (item) {
+      return item.getAttribute('data-theme-pick') === theme;
+    })[0];
+    if (button) switchTheme(theme, button);
+    else {
+      commitTheme(theme);
+      toast('已切换主题：' + (meta ? meta.label : theme), { tone: 'success' });
+    }
+  }
+
+  function sculpCommand(mode, label) {
+    var button = qsa('button[data-sculpture-mode]').filter(function (item) {
+      return item.getAttribute('data-sculpture-mode') === mode;
+    })[0];
+    if (button) {
+      qsa('button[data-sculpture-mode]').forEach(function (item) {
+        var active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+    stageCall('setSculptureMode', mode);
+    toast('3D 雕塑已切换到「' + label + '」', { tone: 'success' });
+  }
+
+  function initSculptureModes() {
+    var buttons = qsa('button[data-sculpture-mode]');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var mode = button.getAttribute('data-sculpture-mode');
+        if (!mode) return;
+        buttons.forEach(function (item) {
+          var active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        stageCall('setSculptureMode', mode);
+        stageCall('triggerPulse');
+      });
+    });
+  }
+
+  var COMMANDS = [
+    {
+      title: '切换主题：晴空多巴胺',
+      hint: 'sky',
+      keywords: 'theme theme-sky 晴空 蓝色 主题',
+      run: function () {
+        themeCommand('sky');
       }
-    };
+    },
+    {
+      title: '切换主题：蜜桃多巴胺',
+      hint: 'coral',
+      keywords: 'theme theme-coral 蜜桃 珊瑚 粉色 主题',
+      run: function () {
+        themeCommand('coral');
+      }
+    },
+    {
+      title: '切换主题：薄荷汽水',
+      hint: 'mint',
+      keywords: 'theme theme-mint 薄荷 绿色 主题',
+      run: function () {
+        themeCommand('mint');
+      }
+    },
+    {
+      title: '切换主题：芒果落日',
+      hint: 'mango',
+      keywords: 'theme theme-mango 芒果 黄色 主题',
+      run: function () {
+        themeCommand('mango');
+      }
+    },
+    {
+      title: '3D 雕塑：机械公转',
+      hint: 'orbit',
+      keywords: '3d sculpture orbit 雕塑 公转 机械',
+      run: function () {
+        sculpCommand('orbit', '机械公转');
+      }
+    },
+    {
+      title: '3D 雕塑：多巴胺形变',
+      hint: 'morph',
+      keywords: '3d sculpture morph 雕塑 形变 双螺旋',
+      run: function () {
+        sculpCommand('morph', '多巴胺形变');
+      }
+    },
+    {
+      title: '3D 雕塑：神经共振',
+      hint: 'pulse',
+      keywords: '3d sculpture pulse 雕塑 脉冲 共振',
+      run: function () {
+        sculpCommand('pulse', '神经共振');
+      }
+    },
+    {
+      title: '触发多智能体光束协同',
+      hint: 'beam',
+      keywords: 'beam agent 光束 智能体 协同 发射',
+      run: function () {
+        goTo('#beamStage');
+        var button = qs('#beamTriggerBtn');
+        if (button) button.click();
+        else toast('光束发射台暂时不可用。', { tone: 'warn' });
+      }
+    },
+    {
+      title: '跳转：关于我',
+      hint: 'about',
+      keywords: 'about 关于 简介 宣言',
+      run: function () {
+        goTo('#manifestoSection');
+      }
+    },
+    {
+      title: '跳转：探索展馆',
+      hint: 'bento',
+      keywords: 'bento explore 展馆 技能 卡片',
+      run: function () {
+        goTo('#bentoSection');
+      }
+    },
+    {
+      title: '跳转：协同光束',
+      hint: 'beam stage',
+      keywords: 'beam 光束 场景',
+      run: function () {
+        goTo('#beamStage');
+      }
+    },
+    {
+      title: '跳转：社团主场',
+      hint: 'AI Lab',
+      keywords: 'lab 社团 石铁大 主场',
+      run: function () {
+        goTo('#labSection');
+      }
+    },
+    {
+      title: '跳转：成长卡组',
+      hint: 'deck',
+      keywords: 'deck roadmap 成长 卡组 四年',
+      run: function () {
+        goTo('#deckSection');
+      }
+    },
+    {
+      title: '发射 AI Lab 多巴胺礼花',
+      hint: 'confetti',
+      keywords: 'confetti 礼花 彩屑 庆祝 celebrate 烟花',
+      run: function () {
+        celebrate();
+      }
+    },
+    {
+      title: '复制 GitHub 主页',
+      hint: 'github',
+      keywords: 'github copy 复制 主页 链接',
+      run: function () {
+        copyGithub();
+      }
+    },
+    {
+      title: '复制微信号 (rjc20080525)',
+      hint: 'wechat',
+      keywords: 'wechat weixin 微信 复制 联系 wx',
+      run: function () {
+        copyWithFeedback(WECHAT_ID, '已复制微信号：' + WECHAT_ID, true);
+      }
+    },
+    {
+      title: '复制手机号 (13373339072)',
+      hint: 'phone',
+      keywords: 'phone tel 手机 电话 复制 联系 mobile',
+      run: function () {
+        copyWithFeedback(PHONE_NUMBER, '已复制手机号：' + PHONE_NUMBER, true);
+      }
+    },
+    {
+      title: '收起所有浮层',
+      hint: 'escape',
+      keywords: 'close escape 关闭 收起',
+      run: function () {
+        if (window.__rjcdwCloseBento) window.__rjcdwCloseBento();
+        closeCmd();
+      }
+    }
+  ];
 
-    const filter = () => {
-      const query = input ? input.value.trim().toLowerCase() : '';
-      const tokens = query.split(/\s+/).filter(Boolean);
-      filtered = tokens.length
-        ? COMMANDS.filter((command) => {
-            const haystack = (
-              command.title +
-              ' ' +
-              command.hint +
-              ' ' +
-              command.keywords
-            ).toLowerCase();
-            return tokens.every((token) => haystack.indexOf(token) !== -1);
-          })
-        : COMMANDS.slice();
-      activeIndex = 0;
-      render();
-      setActiveIndex(0, false);
-    };
+  function renderCommands(query) {
+    var list = qs('#cmdList');
+    if (!list) return;
+    var q = String(query || '').trim().toLowerCase();
+    var matches = COMMANDS.filter(function (command) {
+      if (!q) return true;
+      return (command.title + ' ' + command.hint + ' ' + command.keywords).toLowerCase().indexOf(q) >= 0;
+    });
+    state.cmdMatches = matches;
+    state.cmdActive = 0;
+    clearChildren(list);
 
-    const execute = (command) => {
-      if (!command) return;
-      close(true);
+    if (!matches.length) {
+      list.appendChild(el('p', 'cmd-empty', '没有找到匹配的指令，试试「主题」「光束」「礼花」或「微信」。'));
+      return;
+    }
+
+    matches.forEach(function (command, index) {
+      var item = el('button', 'cmd-item');
+      item.type = 'button';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+      item.setAttribute('data-cmd-index', String(index));
+      var body = el('span', 'cmd-item-body');
+      body.style.display = 'flex';
+      body.style.flexDirection = 'column';
+      body.style.gap = '2px';
+      body.style.minWidth = '0';
+      body.style.flex = '1';
+      body.style.textAlign = 'left';
+      var itemTitle = el('span', 'cmd-item-title', command.title);
+      var itemHint = el('span', 'cmd-item-hint', command.hint);
+      itemHint.style.fontSize = '12px';
+      itemHint.style.opacity = '0.66';
+      body.appendChild(itemTitle);
+      body.appendChild(itemHint);
+      item.appendChild(body);
+      item.appendChild(el('kbd', 'cmd-item-kbd', command.shortcut || '执行'));
+      item.addEventListener('click', function () {
+        runCommand(command);
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function highlightCommand(index) {
+    var list = qs('#cmdList');
+    if (!list) return;
+    var items = qsa('.cmd-item', list);
+    if (!items.length) return;
+    state.cmdActive = (index + items.length) % items.length;
+    items.forEach(function (item, i) {
+      var active = i === state.cmdActive;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active && item.scrollIntoView) {
+        try {
+          item.scrollIntoView({ block: 'nearest' });
+        } catch (err) {
+          /* noop */
+        }
+      }
+    });
+  }
+
+  function runCommand(command) {
+    if (!command) return;
+    closeCmd();
+    window.setTimeout(function () {
       try {
         command.run();
       } catch (err) {
-        console.warn('[rjcdw666] 指令执行失败：', err);
-        toast('这条指令暂时无法执行');
+        if (typeof console !== 'undefined' && console.warn) console.warn('[app] command', err);
       }
-    };
+    }, 120);
+  }
 
-    const open = () => {
-      if (isOpen) {
-        if (input) {
-          input.focus();
-          input.select();
-        }
-        return;
-      }
-      lastFocused = doc.activeElement;
-      if (!lastFocused || lastFocused === doc.body) lastFocused = openButton;
-      setOpenState(true);
-      if (input) input.value = '';
-      filtered = COMMANDS.slice();
-      activeIndex = 0;
-      setListRole();
-      render();
-      setActiveIndex(0, false);
-      requestAnimationFrame(() => {
-        if (input && isOpen) {
-          input.focus();
-          input.select();
+  function openCmd() {
+    var overlay = qs('#cmdOverlay');
+    var input = qs('#cmdInput');
+    if (!overlay) return;
+    overlay.hidden = false;
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('is-open');
+    state.cmdOpen = true;
+    state.lastFocus = doc.activeElement;
+    renderCommands('');
+    if (input) {
+      input.value = '';
+      window.requestAnimationFrame(function () {
+        try {
+          input.focus({ preventScroll: true });
+        } catch (err) {
+          if (input.focus) input.focus();
         }
       });
-    };
+    }
+    lockScroll(true);
+    if (gsap && motionOK()) {
+      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.26, ease: 'power2.out' });
+      var panel = qs('.cmd-panel', overlay) || input;
+      if (panel) gsap.fromTo(panel, { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.38, ease: 'back.out(1.6)' });
+    }
+  }
 
-    const close = (restoreFocus) => {
-      if (!isOpen) return;
-      setOpenState(false);
-      if (input) input.removeAttribute('aria-activedescendant');
-      if (restoreFocus !== false && lastFocused && typeof lastFocused.focus === 'function') {
-        if (lastFocused.isConnected) {
-          try {
-            lastFocused.focus({ preventScroll: true });
-          } catch (err) {
-            lastFocused.focus();
-          }
+  function closeCmd() {
+    var overlay = qs('#cmdOverlay');
+    if (!overlay || !state.cmdOpen) return;
+    state.cmdOpen = false;
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    function done() {
+      overlay.hidden = true;
+      overlay.style.opacity = '';
+      lockScroll(false);
+      if (state.lastFocus && state.lastFocus.focus) {
+        try {
+          state.lastFocus.focus({ preventScroll: true });
+        } catch (err) {
+          /* noop */
         }
       }
-    };
-
-    if (openButton) {
-      openButton.addEventListener(
-        'click',
-        safe('cmd.open', () => open())
-      );
     }
-    if (closeButton) {
-      closeButton.addEventListener(
-        'click',
-        safe('cmd.close', () => close(true))
-      );
+    if (gsap && motionOK()) {
+      var panel = qs('.cmd-panel', overlay) || qs('#cmdInput');
+      gsap.to(overlay, { opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: done });
+      if (panel) gsap.to(panel, { y: 12, scale: 0.98, duration: 0.2, ease: 'power2.in' });
+    } else {
+      done();
+    }
+  }
+
+  function initCmd() {
+    var overlay = qs('#cmdOverlay');
+    var input = qs('#cmdInput');
+    var openBtn = qs('#openCmdBtn');
+    var closeBtn = qs('#cmdCloseBtn');
+
+    if (openBtn) openBtn.addEventListener('click', openCmd);
+    if (closeBtn) closeBtn.addEventListener('click', closeCmd);
+    if (overlay) {
+      overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeCmd();
+      });
     }
 
     if (input) {
-      input.addEventListener('input', safe('cmd.filter', () => filter()));
-      input.addEventListener(
-        'keydown',
-        safe('cmd.inputKey', (event) => {
-          if (event.isComposing || event.keyCode === 229) return;
-          if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            setActiveIndex(activeIndex + 1, true);
-          } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            setActiveIndex(activeIndex - 1, true);
-          } else if (event.key === 'Enter') {
-            event.preventDefault();
-            execute(filtered[activeIndex]);
-          } else if (event.key === 'Escape') {
-            event.preventDefault();
-            close(true);
-          } else if (event.key === 'Home') {
-            event.preventDefault();
-            setActiveIndex(0, true);
-          } else if (event.key === 'End') {
-            event.preventDefault();
-            setActiveIndex(filtered.length - 1, true);
-          }
-        })
-      );
-    }
-
-    if (list) {
-      list.addEventListener(
-        'click',
-        safe('cmd.click', (event) => {
-          const target = event.target && event.target.closest ? event.target.closest('[data-cmd-id]') : null;
-          if (!target) return;
-          const id = target.getAttribute('data-cmd-id');
-          const command = filtered.find((item) => item.id === id);
-          if (command) execute(command);
-        })
-      );
-      list.addEventListener(
-        'mousemove',
-        safe('cmd.hover', (event) => {
-          const target = event.target && event.target.closest ? event.target.closest('[data-cmd-id]') : null;
-          if (!target) return;
-          const id = target.getAttribute('data-cmd-id');
-          const index = filtered.findIndex((item) => item.id === id);
-          if (index >= 0 && index !== activeIndex) setActiveIndex(index, false);
-        })
-      );
-    }
-
-    overlay.addEventListener(
-      'click',
-      safe('cmd.backdrop', (event) => {
-        const target = event.target;
-        if (target === overlay || (target && target.getAttribute && target.getAttribute('data-cmd-backdrop') !== null)) {
-          close(true);
-        }
-      })
-    );
-
-    doc.addEventListener(
-      'keydown',
-      safe('cmd.globalKey', (event) => {
-        if (event.isComposing || event.keyCode === 229) return;
-        const isK = event.key === 'k' || event.key === 'K';
-        if (isK && (event.metaKey || event.ctrlKey) && !event.altKey) {
+      input.addEventListener('input', function () {
+        renderCommands(input.value);
+      });
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown') {
           event.preventDefault();
-          if (isOpen) close(true);
-          else open();
+          highlightCommand(state.cmdActive + 1);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          highlightCommand(state.cmdActive - 1);
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          runCommand(state.cmdMatches[state.cmdActive]);
+        }
+      });
+    }
+
+    var list = qs('#cmdList');
+    if (list) {
+      list.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (event.key === 'Enter') runCommand(state.cmdMatches[state.cmdActive]);
+        else highlightCommand(state.cmdActive + (event.key === 'ArrowDown' ? 1 : -1));
+      });
+    }
+
+    doc.addEventListener('keydown', function (event) {
+      var key = event.key ? event.key.toLowerCase() : '';
+      if ((event.metaKey || event.ctrlKey) && key === 'k') {
+        event.preventDefault();
+        if (state.cmdOpen) closeCmd();
+        else openCmd();
+        return;
+      }
+      if (event.key === 'Escape') {
+        if (state.cmdOpen) {
+          event.preventDefault();
+          closeCmd();
           return;
         }
-        if (event.key === 'Escape' && isOpen) {
+        var bento = qs('#bentoModalOverlay');
+        if (bento && bento.classList.contains('is-open') && window.__rjcdwCloseBento) {
           event.preventDefault();
-          close(true);
+          window.__rjcdwCloseBento();
         }
-      })
-    );
-
-    setOpenState(false);
-    setListRole();
-    filter();
-
-    return { open, close: () => close(false), isOpen: () => isOpen };
-  };
-
-  /* --------------------------------------------------------------------- *
-   * 9. 模块编排
-   * --------------------------------------------------------------------- */
-
-  let ikApi = null;
-  let workflowApi = null;
-  let confettiApi = null;
-
-  const selectIkMode = (mode) => {
-    if (!ikApi) {
-      toast('机械臂舞台尚未就绪');
-      return false;
-    }
-    const label = ikApi.setMode(mode);
-    scrollToSection(['top', 'hero']);
-    toast('机械臂已切换：' + label);
-    return true;
-  };
-
-  const boot = () => {
-    safeInit('机械臂引擎', () => {
-      ikApi = createIkEngine();
+      }
     });
+  }
 
-    safeInit('工作流沙盒', () => {
-      workflowApi = createWorkflow();
+  /* ------------------------------------------------------------------ *
+   * 13. 初始化
+   * ------------------------------------------------------------------ */
+
+  function initReducedMotionListener() {
+    if (!reduceQuery) return;
+    var onChange = function () {
+      state.reduced = prefersReducedNow();
+      if (state.reduced && state.lenis) {
+        try {
+          state.lenis.destroy();
+        } catch (err) {
+          /* noop */
+        }
+        state.lenis = null;
+      }
+      refreshScrollTriggers();
+    };
+    if (typeof reduceQuery.addEventListener === 'function') reduceQuery.addEventListener('change', onChange);
+    else if (typeof reduceQuery.addListener === 'function') reduceQuery.addListener(onChange);
+  }
+
+  function boot() {
+    state.reduced = prefersReducedNow();
+    state.pointerFine = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: fine)').matches : false;
+
+    safe('smooth-scroll', initSmoothScroll);
+    safe('anchors', initAnchors);
+    safe('themes', initThemes);
+    safe('nav', initNav);
+    safe('mobile-menu', initMobileMenu);
+    safe('cursor', initCursor);
+    safe('magnetic', initMagnetic);
+    safe('hero', initHeroIntro);
+    safe('manifesto', initManifesto);
+    safe('bento', initBento);
+    safe('beam', initBeam);
+    safe('lab', initLab);
+    safe('deck', initDeck);
+    safe('contact', initContact);
+    safe('sculpture-modes', initSculptureModes);
+    safe('commands', initCmd);
+    safe('reduced-listener', initReducedMotionListener);
+
+    window.addEventListener('load', function () {
+      refreshScrollTriggers();
+      safe('nav-refresh', function () {
+        setActiveNav(activeNavIndex, false);
+      });
     });
-
-    safeInit('技术探索版图', initExplore);
-    safeInit('成长路线', initRoadmap);
-    safeInit('滚动进度', initScrollProgress);
-    safeInit('移动端菜单', initMobileMenu);
-    safeInit('复制 GitHub', initCopy);
-
-    safeInit('彩屑彩蛋', () => {
-      confettiApi = createConfetti();
-      initCelebrate(confettiApi);
-    });
-
-    safeInit('⌘K 指令面板', () => {
-      createCommandPalette();
-    });
-  };
+  }
 
   if (doc.readyState === 'loading') {
     doc.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
     boot();
   }
+
+  window.__rjcdwApp = {
+    toast: toast,
+    celebrate: celebrate,
+    copyGithub: copyGithub,
+    openCmd: openCmd,
+    closeCmd: closeCmd
+  };
 })();

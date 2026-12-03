@@ -1,73 +1,75 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="sky">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#FAFBFD">
-  <meta name="description" content="任嘉诚的个人实验台：石家庄铁道大学机械电子工程大一本科生、石铁大 AI Lab 创始人兼社长。关注大语言模型、AI Agent、Python 自动化工作流与机械电子融合。">
-  <meta property="og:title" content="任嘉诚 · 机电 × AI 实验台">
-  <meta property="og:description" content="把机械工程的精密接入人工智能的想象力。石铁大 AI Lab 创始人兼社长，持续探索大模型、智能体与真实硬件系统。">
+  <meta name="theme-color" content="#FFFDF9">
+  <meta name="description" content="任嘉诚的个人主页：石家庄铁道大学机械电子工程大一本科生、石铁大 AI Lab 创始人兼社长，关注大语言模型、AI Agent、Python 编程、自动化工作流与机电融合。">
+  <meta property="og:title" content="任嘉诚 · 机械电子工程 × AI">
+  <meta property="og:description" content="技术不仅是知识，更是创造价值的工具。石家庄铁道大学机械电子工程本科生、石铁大 AI Lab 创始人兼社长任嘉诚的探索展馆。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rjcdw666.is-a.dev/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <title>任嘉诚 · 机电 × AI 实验台</title>
-  <script src="./app.js" defer></script>
+  <title>任嘉诚 · 机械电子工程 × AI</title>
 </head>
 <body>
-  <div class="scroll-progress" aria-hidden="true">
-    <span id="scrollProgressBar"></span>
+  <canvas id="bgShaderCanvas" class="bg-shader-canvas" aria-hidden="true"></canvas>
+  <div id="themeRipple" class="theme-ripple" aria-hidden="true"></div>
+  <div id="customCursor" class="custom-cursor" aria-hidden="true">
+    <span id="cursorLabel" class="cursor-label"></span>
   </div>
 
-  <header class="site-header">
-    <div class="wrap nav-shell">
-      <a class="brand" href="#top" aria-label="任嘉诚个人实验台，回到顶部">
-        <span class="brand-mark" aria-hidden="true">
+  <header id="floatingNav" class="floating-nav">
+    <div class="nav-capsule">
+      <a class="nav-brand" href="#heroSection" aria-label="任嘉诚个人主页，回到顶部">
+        <span class="nav-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="32" height="32" focusable="false">
             <defs>
-              <linearGradient id="navMarkGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#248EFF"/>
-                <stop offset="55%" stop-color="#5874FF"/>
-                <stop offset="100%" stop-color="#8B5CF6"/>
+              <linearGradient id="navBrandGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2997FF"/>
+                <stop offset="52%" stop-color="#976BFF"/>
+                <stop offset="100%" stop-color="#FF5E93"/>
               </linearGradient>
             </defs>
-            <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#navMarkGrad)"/>
-            <path d="M20 47V19h14c6.6 0 11 3.7 11 9s-4.4 9-11 9H20M31.5 37L44.5 47" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="20" cy="19" r="4.8" fill="#FFFFFF"/>
-            <circle cx="20" cy="19" r="2.6" fill="#0EC578"/>
-            <circle cx="32" cy="37" r="4.4" fill="#FFFFFF"/>
-            <circle cx="32" cy="37" r="2.3" fill="#FF9F1C"/>
-            <circle cx="45" cy="47" r="4.3" fill="#FFFFFF"/>
-            <circle cx="45" cy="47" r="2.4" fill="#FF5A82"/>
+            <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#navBrandGrad)"/>
+            <rect x="4.5" y="4.5" width="55" height="55" rx="16.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5"/>
+            <path d="M21 47V18.5h13.5c6.4 0 10.5 3.6 10.5 8.8s-4.1 8.8-10.5 8.8H21M32 36.1L44.5 47" fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="21" cy="18.5" r="4.8" fill="#FFFFFF"/>
+            <circle cx="21" cy="18.5" r="2.6" fill="#14D38B"/>
+            <circle cx="32" cy="36.1" r="4.4" fill="#FFFFFF"/>
+            <circle cx="32" cy="36.1" r="2.3" fill="#FFB02E"/>
+            <circle cx="44.5" cy="47" r="4.4" fill="#FFFFFF"/>
+            <circle cx="44.5" cy="47" r="2.4" fill="#2997FF"/>
           </svg>
         </span>
-        <span class="brand-copy">
-          <span class="brand-name">任嘉诚</span>
-          <span class="brand-sub">机电 × AI 实验台</span>
-        </span>
+        <span class="nav-brand-name">任嘉诚</span>
       </a>
 
-      <nav id="navLinks" class="nav-links" aria-label="主导航">
-        <a href="#about">个人简介</a>
-        <a href="#sandbox">智能体沙盒</a>
-        <a href="#explore">技术版图</a>
-        <a href="#roadmap">四年路线</a>
-        <a href="#lab">石铁大 AI Lab</a>
-        <a href="#contact">交流联系</a>
+      <nav id="navPillTrack" class="nav-pill-track" aria-label="主导航">
+        <span id="navPillIndicator" class="nav-pill-indicator" aria-hidden="true"></span>
+        <a href="#manifestoSection" class="nav-link is-active" data-nav-link="manifesto">关于我</a>
+        <a href="#bentoSection" class="nav-link" data-nav-link="bento">探索展馆</a>
+        <a href="#beamStage" class="nav-link" data-nav-link="beam">协同光束</a>
+        <a href="#labSection" class="nav-link" data-nav-link="lab">社团主场</a>
+        <a href="#deckSection" class="nav-link" data-nav-link="deck">成长卡组</a>
       </nav>
 
-      <div class="nav-actions">
-        <button type="button" id="openCmdBtn" class="cmd-trigger" aria-label="打开探索指令面板">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false">
-            <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>探索指令</span>
+      <div class="nav-controls">
+        <div class="theme-orb-group" role="group" aria-label="切换多巴胺配色主题">
+          <button type="button" class="theme-orb theme-orb--sky is-active" data-theme-pick="sky" aria-pressed="true" aria-label="晴空多巴胺主题" title="晴空多巴胺"></button>
+          <button type="button" class="theme-orb theme-orb--coral" data-theme-pick="coral" aria-pressed="false" aria-label="蜜桃多巴胺主题" title="蜜桃多巴胺"></button>
+          <button type="button" class="theme-orb theme-orb--mint" data-theme-pick="mint" aria-pressed="false" aria-label="薄荷汽水主题" title="薄荷汽水"></button>
+          <button type="button" class="theme-orb theme-orb--mango" data-theme-pick="mango" aria-pressed="false" aria-label="芒果落日主题" title="芒果落日"></button>
+        </div>
+
+        <button type="button" id="openCmdBtn" class="nav-cmd-btn" data-magnetic data-cursor-label="指令面板" aria-label="打开探索指令面板">
           <kbd>⌘K</kbd>
+          <span>探索</span>
         </button>
 
-        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-expanded="false" aria-controls="navLinks" aria-label="切换导航菜单">
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-expanded="false" aria-controls="navPillTrack" aria-label="切换导航菜单">
           <span class="menu-bar" aria-hidden="true"></span>
           <span class="menu-bar" aria-hidden="true"></span>
           <span class="menu-bar" aria-hidden="true"></span>
@@ -76,566 +78,693 @@
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy-col">
-        <div class="status-pill">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>石家庄铁道大学 · 机械电子工程 · 大一</span>
+  <main id="mainContent" class="page-main">
+    <section id="heroSection" class="hero-section wrap" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-presence" data-hero-line>
+            <span class="presence-dot" aria-hidden="true"></span>
+            <span>石家庄铁道大学 · 机械电子工程 · 大一</span>
+          </div>
+
+          <h1 id="heroTitle" class="hero-title">
+            <span class="hero-line-mask"><span class="hero-line" data-hero-line>让精密机械，</span></span>
+            <span class="hero-line-mask"><span class="hero-line hero-title-accent" data-hero-line>长出 AI 的想象力。</span></span>
+          </h1>
+
+          <p class="hero-lead" data-hero-line>
+            我是<strong>任嘉诚</strong>，石家庄铁道大学机械电子工程大一本科生、<strong>石铁大 AI Lab 创始人兼社长</strong>。对人工智能、编程与新兴技术充满好奇，聚焦大语言模型、AI Agent、Python 开发与自动化工作流，把软件智能一点点接入真实机械系统。
+          </p>
+
+          <div class="hero-actions" data-hero-line>
+            <a href="#bentoSection" class="btn btn-dopamine btn-lg" data-magnetic data-cursor-label="进入展馆">
+              <span>开启探索展馆</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M5 10h10M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#beamStage" class="btn btn-pearl btn-lg" data-magnetic data-cursor-label="启动沙盒">
+              <span>发射智能体光束</span>
+            </a>
+          </div>
         </div>
 
-        <h1 id="hero-title">把机械工程的精密，接入人工智能的想象力。</h1>
+        <div id="hero3dWrap" class="hero-3d-wrap" data-cursor-label="拖拽 3D" aria-label="可交互 3D 彩虹折射玻璃机械雕塑舞台">
+          <div class="hero-3d-aura" aria-hidden="true"></div>
+          <canvas id="hero3dCanvas" class="hero-3d-canvas" aria-label="任嘉诚个人主页 3D 彩虹机械玻璃雕塑"></canvas>
 
-        <p class="hero-lead">
-          你好，我是<strong>任嘉诚</strong>，石家庄铁道大学机械电子工程大一本科生、<strong>石铁大 AI Lab 创始人兼社长</strong>。对人工智能、编程与新兴技术充满热情，持续探索大语言模型、AI Agent、Python 开发与自动化工作流，也正在一步步把智能能力带进真实机电系统。
+          <div class="sculpture-controls">
+            <div class="sculpture-dock" role="group" aria-label="切换 3D 雕塑形态">
+              <button type="button" class="sculpture-mode-btn is-active" data-sculpture-mode="orbit" aria-pressed="true" data-magnetic>机械公转</button>
+              <button type="button" class="sculpture-mode-btn" data-sculpture-mode="morph" aria-pressed="false" data-magnetic>多巴胺形变</button>
+              <button type="button" class="sculpture-mode-btn" data-sculpture-mode="pulse" aria-pressed="false" data-magnetic>神经共振</button>
+            </div>
+            <p class="sculpture-hint">拖拽旋转 · 点击触发脉冲</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="manifestoSection" class="manifesto-section section-space wrap" aria-label="关于我与工程信念">
+      <div class="manifesto-shell">
+        <p id="manifestoText" class="manifesto-text">
+          <span class="reveal-phrase" data-reveal-phrase>在<span class="dopamine-hl hl-sky">石家庄铁道大学机械电子工程</span>的课堂里，我习惯先看清结构、尺寸与传动关系；</span>
+          <span class="reveal-phrase" data-reveal-phrase>而在代码世界里，我对<span class="dopamine-hl hl-coral">大语言模型与 AI Agent</span>始终保持滚烫的好奇心。</span>
+          <span class="reveal-phrase" data-reveal-phrase>从 <span class="dopamine-hl hl-mint">Python 编程</span>到自动化工作流，我喜欢用清晰的工具链把复杂问题拆解得刚刚好。</span>
+          <span class="reveal-phrase" data-reveal-phrase>大一时我从零发起<span class="dopamine-hl hl-lilac">石铁大 AI Lab</span>，与同学们在招新、分享和日常实践中把 AI 用在实处；</span>
+          <span class="reveal-phrase" data-reveal-phrase>再沿着视觉、STM32、ROS 2、PLC 与 SolidWorks 的台阶稳步向前，让算法真正触碰实体硬件。</span>
+          <span class="reveal-phrase" data-reveal-phrase>因为我始终相信：<span class="dopamine-hl hl-mango">技术不仅是知识，更是创造价值的工具。</span></span>
         </p>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#sandbox">动手试玩工作流沙盒</a>
-          <a class="btn btn-secondary" href="#lab">了解石铁大 AI Lab</a>
-        </div>
-
-        <div class="hero-focus-strip" aria-label="核心关注方向">
-          <span class="focus-chip focus-chip--sky">大语言模型</span>
-          <span class="focus-chip focus-chip--lilac">AI Agent 协作</span>
-          <span class="focus-chip focus-chip--mint">Python 自动化</span>
-          <span class="focus-chip focus-chip--mango">机电融合控制</span>
-        </div>
-      </div>
-
-      <div id="ikStage" class="ik-stage" aria-label="机电与 AI 逆运动学机械臂实时实验台">
-        <span class="crosshair crosshair--tl" aria-hidden="true"></span>
-        <span class="crosshair crosshair--tr" aria-hidden="true"></span>
-        <span class="crosshair crosshair--bl" aria-hidden="true"></span>
-        <span class="crosshair crosshair--br" aria-hidden="true"></span>
-
-        <div class="ik-toolbar">
-          <div class="ik-title-group">
-            <span class="ik-led" aria-hidden="true"></span>
-            <span class="ik-toolbar-title">2-DOF 逆运动学实时实验台</span>
-          </div>
-
-          <div class="ik-mode-group" role="group" aria-label="机械臂交互模式">
-            <button type="button" class="ik-mode-btn is-active" data-ik-mode="follow" aria-pressed="true">指针跟随</button>
-            <button type="button" class="ik-mode-btn" data-ik-mode="autopilot" aria-pressed="false">AI 自主巡航</button>
-            <button type="button" class="ik-mode-btn" data-ik-mode="resonance" aria-pressed="false">机电共振</button>
-          </div>
-        </div>
-
-        <div class="ik-canvas-wrap">
-          <canvas id="ikCanvas" width="560" height="340" aria-label="机电与 AI 逆运动学机械臂交互画布"></canvas>
-        </div>
-
-        <div class="ik-station-row">
-          <span class="ik-station-dot" aria-hidden="true"></span>
-          <p id="ikStationBadge" class="ik-station-badge">待命工位：AI Agent 工位 — 移动指针或点击画布，驱动双连杆机械臂探索五大技术工位</p>
-        </div>
-
-        <div class="ik-telemetry" aria-label="机械臂实时关节遥测">
-          <div class="telemetry-cell">
-            <span class="telemetry-label">肩关节 θ₁</span>
-            <strong id="ikTelemetryTheta1" class="telemetry-value">42.6°</strong>
-          </div>
-          <div class="telemetry-cell">
-            <span class="telemetry-label">肘关节 θ₂</span>
-            <strong id="ikTelemetryTheta2" class="telemetry-value">-68.4°</strong>
-          </div>
-          <div class="telemetry-cell">
-            <span class="telemetry-label">末端坐标 (x, y)</span>
-            <strong id="ikTelemetryXY" class="telemetry-value">(184, -72)</strong>
-          </div>
-        </div>
       </div>
     </section>
 
-    <section id="about" class="section wrap" aria-labelledby="about-title">
-      <div class="section-head">
-        <div class="section-marker section-marker--sky" aria-hidden="true"></div>
-        <h2 id="about-title">关于我：在工程图纸与代码之间找答案</h2>
-        <p class="section-subtitle">既喜欢看齿轮与伺服在现实里严丝合缝地运转，也着迷于大模型与智能体如何把复杂任务化繁为简。</p>
-      </div>
+    <section id="bentoSection" class="bento-section section-space wrap" aria-labelledby="bentoHeading">
+      <header class="editorial-head">
+        <h2 id="bentoHeading" class="editorial-title">五个让我停不下来的探索展馆</h2>
+        <p class="editorial-subtitle">从软硬件边界上的智能体协同，到打通代码与机械实体的练手轨迹，点击任意展馆展开细节。</p>
+      </header>
 
-      <div class="about-layout">
-        <div class="about-narrative">
-          <p>
-            我是<strong>任嘉诚</strong>，目前就读于<strong>石家庄铁道大学机械电子工程专业</strong>（大一在读）。在专业课之外，我对人工智能、软件编程与新兴技术始终保持强烈的好奇心，持续跟踪并学习大语言模型、AI Agent、Python 开发以及自动化工作流设计。
-          </p>
-          <p>
-            大一期间，我从零发起并建设校园科技社团<strong>「石铁大 AI Lab」</strong>，统筹社团规划、组织管理、团队建设、招新宣传与技术分享活动，希望把更前沿的 AI 工具带进校园，让更多同学敢动手、会应用。
-          </p>
-          <blockquote class="manifesto-block">
-            <span class="manifesto-tag">个人信念</span>
-            <p>「技术不仅是知识，更是创造价值的工具。」</p>
-            <footer>长期目标：把机械工程的扎实功底与人工智能结合起来，持续学习、沉淀作品，做出真正能解决问题的系统。</footer>
-          </blockquote>
-        </div>
-
-        <aside class="spec-sheet" aria-label="任嘉诚基础工程铭牌">
-          <div class="spec-sheet-head">
-            <span class="spec-sheet-title">实验台身份铭牌</span>
-            <span class="spec-sheet-badge">在读 · 持续构建</span>
-          </div>
-          <dl class="spec-list">
-            <div class="spec-row">
-              <dt>姓名与专业</dt>
-              <dd>任嘉诚 · 机械电子工程（大一）</dd>
+      <div id="bentoGrid" class="bento-grid">
+        <article class="bento-card bento-card--agent" data-bento-id="agent" data-tilt data-cursor-label="展开详情" tabindex="0" role="button" aria-haspopup="dialog" aria-controls="bentoModalOverlay">
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="bento-card-inner">
+            <div class="bento-top">
+              <div class="bento-art" aria-hidden="true">
+                <svg viewBox="0 0 88 88" width="68" height="68" focusable="false">
+                  <defs>
+                    <linearGradient id="bentoGradAgent" x1="8" y1="8" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#2997FF"/>
+                      <stop offset="100%" stop-color="#976BFF"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="8" y="8" width="72" height="72" rx="22" fill="url(#bentoGradAgent)" fill-opacity="0.14"/>
+                  <path d="M27 56C27 40 37 31 54 31M32 31C32 45 43 56 61 56" fill="none" stroke="url(#bentoGradAgent)" stroke-width="3.6" stroke-linecap="round"/>
+                  <circle cx="27" cy="56" r="8" fill="#2997FF"/>
+                  <circle cx="56" cy="31" r="9.5" fill="#976BFF"/>
+                  <circle cx="60" cy="56" r="7" fill="#FF5E93"/>
+                  <circle cx="29" cy="29" r="6" fill="#14D38B"/>
+                </svg>
+              </div>
+              <span class="bento-pill">核心主线</span>
             </div>
-            <div class="spec-row">
-              <dt>就读院校</dt>
-              <dd>石家庄铁道大学</dd>
-            </div>
-            <div class="spec-row">
-              <dt>校园实践</dt>
-              <dd>石铁大 AI Lab 创始人兼社长</dd>
-            </div>
-            <div class="spec-row">
-              <dt>技术关注</dt>
-              <dd>大模型 · AI Agent · Python · 自动化工作流</dd>
-            </div>
-            <div class="spec-row">
-              <dt>融合方向</dt>
-              <dd>机械电子工程 × 人工智能真实作品落地</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-    </section>
 
-    <section id="sandbox" class="section wrap" aria-labelledby="sandbox-title">
-      <div class="section-head">
-        <div class="section-marker section-marker--lilac" aria-hidden="true"></div>
-        <h2 id="sandbox-title">多智能体工作流沙盒</h2>
-        <p class="section-subtitle">围绕我在社团与机电学习中的真实场景，推演规划师、机电工程师、开发执行体与验证官如何沿着信号链协同交付。</p>
-      </div>
+            <div class="bento-copy">
+              <h3>AI Agent 与多智能体协作</h3>
+              <p>让大模型不止于单次问答，而是学会规划、分工、调用外部工具并一起交付完整成果。</p>
+            </div>
 
-      <div id="workflowStage" class="workflow-stage">
-        <div class="wf-controls">
-          <div class="wf-scenario-group" role="group" aria-label="选择协同推演场景">
-            <button type="button" class="wf-scenario-btn is-active" data-wf-scenario="lab-recruit" aria-pressed="true">策划石铁大 AI Lab 招新</button>
-            <button type="button" class="wf-scenario-btn" data-wf-scenario="vision-car" aria-pressed="false">设计视觉分拣小车</button>
-            <button type="button" class="wf-scenario-btn" data-wf-scenario="campus-auto" aria-pressed="false">校园事务 Python 自动化</button>
-          </div>
-
-          <div class="wf-action-group">
-            <button type="button" id="wfRunBtn" class="btn btn-primary btn-sm">运行协同推演</button>
-            <button type="button" id="wfResetBtn" class="btn btn-outline btn-sm">重置推演</button>
-            <span id="wfStatusBadge" class="wf-status-badge" aria-live="polite">待命</span>
-          </div>
-        </div>
-
-        <div class="wf-pipeline" aria-label="四智能体协同信号链">
-          <article class="wf-node wf-node--brain" data-wf-node="brain">
-            <div class="wf-node-head">
-              <span class="wf-node-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20">
-                  <circle cx="12" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                  <circle cx="6" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                  <circle cx="18" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M10.4 8 7.5 14.8M13.6 8l2.9 6.8M8.5 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <div class="bento-foot">
+              <div class="bento-chips">
+                <span>任务拆解</span>
+                <span>工具调用</span>
+                <span>协同闭环</span>
+              </div>
+              <span class="bento-action" aria-hidden="true">
+                <span>点击展开</span>
+                <svg viewBox="0 0 20 20" width="16" height="16">
+                  <path d="M6 14 14 6M8 6h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="wf-node-role">LLM 核心</span>
             </div>
-            <h3>任务规划师</h3>
-            <p>拆解目标边界、对齐约束与阶段里程碑。</p>
-          </article>
+          </div>
+        </article>
 
-          <svg class="wf-wire" data-wf-wire="0" viewBox="0 0 64 24" aria-hidden="true" focusable="false">
-            <line class="wf-wire-track" x1="2" y1="12" x2="54" y2="12"/>
-            <line class="wf-wire-signal" x1="2" y1="12" x2="54" y2="12"/>
-            <path class="wf-wire-arrow" d="M49 6l9 6-9 6"/>
-          </svg>
+        <article class="bento-card bento-card--mech" data-bento-id="mech" data-tilt data-cursor-label="展开详情" tabindex="0" role="button" aria-haspopup="dialog" aria-controls="bentoModalOverlay">
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="bento-card-inner">
+            <div class="bento-top">
+              <div class="bento-art" aria-hidden="true">
+                <svg viewBox="0 0 88 88" width="68" height="68" focusable="false">
+                  <defs>
+                    <linearGradient id="bentoGradMech" x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FF5E93"/>
+                      <stop offset="100%" stop-color="#FF9E3D"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="8" y="8" width="72" height="72" rx="22" fill="url(#bentoGradMech)" fill-opacity="0.14"/>
+                  <circle cx="44" cy="44" r="19" fill="none" stroke="url(#bentoGradMech)" stroke-width="4" stroke-dasharray="9 6"/>
+                  <circle cx="44" cy="44" r="9.5" fill="url(#bentoGradMech)"/>
+                  <path d="M44 17v7M44 64v7M17 44h7M64 44h7" stroke="#FF5E93" stroke-width="3.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="bento-pill">本专业融合</span>
+            </div>
 
-          <article class="wf-node wf-node--mech" data-wf-node="mech">
-            <div class="wf-node-head">
-              <span class="wf-node-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20">
-                  <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <div class="bento-copy">
+              <h3>机械电子工程 × AI 融合</h3>
+              <p>串联视觉识别、STM32、ROS 2、西门子 PLC 与 SolidWorks，把智能算法接入真实物理设备。</p>
+            </div>
+
+            <div class="bento-foot">
+              <div class="bento-chips">
+                <span>SolidWorks</span>
+                <span>STM32 &amp; ROS 2</span>
+                <span>PLC</span>
+              </div>
+              <span class="bento-action" aria-hidden="true">
+                <span>点击展开</span>
+                <svg viewBox="0 0 20 20" width="16" height="16">
+                  <path d="M6 14 14 6M8 6h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="wf-node-role">硬件与结构</span>
             </div>
-            <h3>机电工程师</h3>
-            <p>评估结构方案、组织分工或传感器控制选型。</p>
-          </article>
+          </div>
+        </article>
 
-          <svg class="wf-wire" data-wf-wire="1" viewBox="0 0 64 24" aria-hidden="true" focusable="false">
-            <line class="wf-wire-track" x1="2" y1="12" x2="54" y2="12"/>
-            <line class="wf-wire-signal" x1="2" y1="12" x2="54" y2="12"/>
-            <path class="wf-wire-arrow" d="M49 6l9 6-9 6"/>
-          </svg>
+        <article class="bento-card bento-card--python" data-bento-id="python" data-tilt data-cursor-label="展开详情" tabindex="0" role="button" aria-haspopup="dialog" aria-controls="bentoModalOverlay">
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="bento-card-inner">
+            <div class="bento-top">
+              <div class="bento-art" aria-hidden="true">
+                <svg viewBox="0 0 88 88" width="64" height="64" focusable="false">
+                  <defs>
+                    <linearGradient id="bentoGradPython" x1="12" y1="12" x2="76" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#14D38B"/>
+                      <stop offset="100%" stop-color="#2997FF"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="8" y="8" width="72" height="72" rx="22" fill="url(#bentoGradPython)" fill-opacity="0.14"/>
+                  <path d="M33 32 21 44l12 12M55 32l12 12-12 12M48 27l-8 34" fill="none" stroke="url(#bentoGradPython)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="bento-pill">工程地基</span>
+            </div>
 
-          <article class="wf-node wf-node--code" data-wf-node="code">
-            <div class="wf-node-head">
-              <span class="wf-node-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20">
-                  <path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 5l-4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <div class="bento-copy">
+              <h3>Python 编程与工程开发</h3>
+              <p>用可读、可复现的脚本串联 OpenCV 视觉实验、数据整理与轻量服务端原型。</p>
+            </div>
+
+            <div class="bento-foot">
+              <div class="bento-chips">
+                <span>OpenCV 视觉</span>
+                <span>工具脚本</span>
+              </div>
+              <span class="bento-action" aria-hidden="true">
+                <span>点击展开</span>
+                <svg viewBox="0 0 20 20" width="16" height="16">
+                  <path d="M6 14 14 6M8 6h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="wf-node-role">Python &amp; MCP</span>
             </div>
-            <h3>开发执行体</h3>
-            <p>编写脚本、编排自动化流并接通外部工具。</p>
-          </article>
+          </div>
+        </article>
 
-          <svg class="wf-wire" data-wf-wire="2" viewBox="0 0 64 24" aria-hidden="true" focusable="false">
-            <line class="wf-wire-track" x1="2" y1="12" x2="54" y2="12"/>
-            <line class="wf-wire-signal" x1="2" y1="12" x2="54" y2="12"/>
-            <path class="wf-wire-arrow" d="M49 6l9 6-9 6"/>
-          </svg>
+        <article class="bento-card bento-card--llm" data-bento-id="llm" data-tilt data-cursor-label="展开详情" tabindex="0" role="button" aria-haspopup="dialog" aria-controls="bentoModalOverlay">
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="bento-card-inner">
+            <div class="bento-top">
+              <div class="bento-art" aria-hidden="true">
+                <svg viewBox="0 0 88 88" width="64" height="64" focusable="false">
+                  <defs>
+                    <linearGradient id="bentoGradLlm" x1="12" y1="12" x2="76" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#976BFF"/>
+                      <stop offset="100%" stop-color="#FF5E93"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="8" y="8" width="72" height="72" rx="22" fill="url(#bentoGradLlm)" fill-opacity="0.14"/>
+                  <path d="M44 21l5.2 15.8L65 42l-15.8 5.2L44 63l-5.2-15.8L23 42l15.8-5.2Z" fill="url(#bentoGradLlm)"/>
+                  <circle cx="64" cy="24" r="4.5" fill="#2997FF"/>
+                </svg>
+              </div>
+              <span class="bento-pill">语言智能</span>
+            </div>
 
-          <article class="wf-node wf-node--ship" data-wf-node="ship">
-            <div class="wf-node-head">
-              <span class="wf-node-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20">
-                  <rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="m8.5 12.2 2.4 2.4 4.8-5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <div class="bento-copy">
+              <h3>大语言模型与生成式 AI</h3>
+              <p>探索提示工程、上下文结构化设计与多模态 API，让模型输出稳定服务于真实场景。</p>
+            </div>
+
+            <div class="bento-foot">
+              <div class="bento-chips">
+                <span>提示架构</span>
+                <span>API 应用</span>
+              </div>
+              <span class="bento-action" aria-hidden="true">
+                <span>点击展开</span>
+                <svg viewBox="0 0 20 20" width="16" height="16">
+                  <path d="M6 14 14 6M8 6h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="wf-node-role">验收交付</span>
             </div>
-            <h3>产品验证官</h3>
-            <p>检查闭环可用性、整理清单并输出可复现方案。</p>
-          </article>
-        </div>
+          </div>
+        </article>
 
-        <div class="wf-output-grid">
-          <div class="wf-log-panel">
-            <div class="wf-panel-head">
-              <h3>协同推演日志</h3>
-              <span class="wf-panel-hint">点击「运行协同推演」观察逐节点信号流转</span>
+        <article class="bento-card bento-card--workflow" data-bento-id="workflow" data-tilt data-cursor-label="展开详情" tabindex="0" role="button" aria-haspopup="dialog" aria-controls="bentoModalOverlay">
+          <span class="card-glare" aria-hidden="true"></span>
+          <div class="bento-card-inner">
+            <div class="bento-top">
+              <div class="bento-art" aria-hidden="true">
+                <svg viewBox="0 0 88 88" width="64" height="64" focusable="false">
+                  <defs>
+                    <linearGradient id="bentoGradWorkflow" x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FFB02E"/>
+                      <stop offset="100%" stop-color="#FF5E93"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="8" y="8" width="72" height="72" rx="22" fill="url(#bentoGradWorkflow)" fill-opacity="0.14"/>
+                  <path d="M21 48h10l7-17 11 26 7-15h11" fill="none" stroke="url(#bentoGradWorkflow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="bento-pill">效率飞跃</span>
             </div>
-            <ol id="wfLogList" class="wf-log-list" aria-live="polite">
-              <li><strong>任务规划师</strong><span>设定石铁大 AI Lab 招新破冰目标：兼顾零基础同学入门体验与高阶技术吸引。</span></li>
-              <li><strong>机电工程师</strong><span>对齐三部门协同节奏：人力部承接报名筛选，AI 活动部策划破冰现场，AI 媒体部制作视觉物料。</span></li>
-              <li><strong>开发执行体</strong><span>利用 Python 表格清洗脚本与 LLM 问答助手自动归档新生兴趣方向（大模型 / 视觉 / 机器人）。</span></li>
-              <li><strong>产品验证官</strong><span>完成破冰分享会流程压测，输出可复用的校园招新执行包与新生入门手册。</span></li>
-            </ol>
-          </div>
 
-          <div id="wfOutcomeCard" class="wf-outcome-card" aria-live="polite">
-            <span class="wf-outcome-kicker">默认场景预览</span>
-            <h4>石铁大 AI Lab 招新与破冰执行包</h4>
-            <p>将零基础科普体验与三条技术主线展示结合，帮助新成员在第一场线下交流就找到兴趣组与队友。</p>
-            <ul>
-              <li>人力部 + AI 活动部 + AI 媒体部三线并行排期</li>
-              <li>大模型、机器视觉、机器人三大路线上手体验台</li>
-              <li>自动化新生分组统计与首期分享会讲义模板</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
+            <div class="bento-copy">
+              <h3>自动化工作流与智能办公</h3>
+              <p>把社团运营、信息归档和日常学习中的重复步骤编排成丝滑的自动化流水线。</p>
+            </div>
 
-    <section id="explore" class="section wrap" aria-labelledby="explore-title">
-      <div class="section-head">
-        <div class="section-marker section-marker--mint" aria-hidden="true"></div>
-        <h2 id="explore-title">技术探索版图与练手目录</h2>
-        <p class="section-subtitle">从软件侧的大模型与自动化工作流，到硬件侧的机械设计、嵌入式与机器人框架，把好奇心落到具体目录里。</p>
-      </div>
-
-      <div class="explore-workbench">
-        <div id="exploreGrid" class="explore-nav" role="tablist" aria-label="五大技术探索方向">
-          <button type="button" class="pillar-tab pillar-tab--sky is-active" data-pillar="llm" role="tab" aria-selected="true">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="pillar-tab-copy">
-              <strong>大语言模型与生成式 AI</strong>
-              <span>理解模型能力边界、提示结构与 API 应用</span>
-            </span>
-          </button>
-
-          <button type="button" class="pillar-tab pillar-tab--lilac" data-pillar="agent" role="tab" aria-selected="false">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <rect x="4" y="5" width="7" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <rect x="13" y="13" width="7" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <path d="M11 8h5v5M13 16H8v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="pillar-tab-copy">
-              <strong>AI Agent 与多智能体协作</strong>
-              <span>让大模型拆解任务、调用工具并协同完成目标</span>
-            </span>
-          </button>
-
-          <button type="button" class="pillar-tab pillar-tab--mint" data-pillar="python" role="tab" aria-selected="false">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M7 8h10a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-5M17 16H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                <circle cx="9.5" cy="11.5" r="1" fill="currentColor"/>
-                <circle cx="14.5" cy="12.5" r="1" fill="currentColor"/>
-              </svg>
-            </span>
-            <span class="pillar-tab-copy">
-              <strong>Python 与软件开发</strong>
-              <span>打磨工程基础，连接数据、视觉脚本与接口服务</span>
-            </span>
-          </button>
-
-          <button type="button" class="pillar-tab pillar-tab--coral" data-pillar="automation" role="tab" aria-selected="false">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M4 12h4l2.5-5 3 10 2.5-5H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="pillar-tab-copy">
-              <strong>工作流设计与智能化办公</strong>
-              <span>消除重复劳动，把社团运营与学习流程自动化</span>
-            </span>
-          </button>
-
-          <button type="button" class="pillar-tab pillar-tab--mango" data-pillar="mechatronics" role="tab" aria-selected="false">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20">
-                <path d="M5 19V7l7-3 7 3v12M5 13h14M12 4v15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="pillar-tab-copy">
-              <strong>机械电子工程与 AI 融合</strong>
-              <span>把 SolidWorks、PLC、STM32 与 ROS 2 接入智能决策</span>
-            </span>
-          </button>
-        </div>
-
-        <article class="pillar-stage" role="tabpanel" aria-live="polite">
-          <div class="pillar-stage-top">
-            <span id="pillarDetailTag" class="pillar-detail-tag">人工智能 · 核心探索</span>
-          </div>
-          <h3 id="pillarDetailTitle" class="pillar-detail-title">大语言模型与生成式 AI</h3>
-          <p id="pillarDetailDesc" class="pillar-detail-desc">
-            持续关注大语言模型的推理机制、上下文组织方式与结构化输出能力。不仅停留在日常提问，更在学习如何通过 API 把模型接入具体场景，并在石铁大 AI Lab 的技术分享中帮助同学们跨出第一步。
-          </p>
-          <div id="pillarDetailTags" class="pillar-detail-tags">
-            <span>大语言模型</span>
-            <span>API 集成</span>
-            <span>结构化提示</span>
-            <span>校园技术科普</span>
-          </div>
-          <div class="pillar-practice-box">
-            <span class="practice-label">实践落点与仓库衔接</span>
-            <p id="pillarDetailPractice">
-              将生成式 AI 用于社团分享讲义整理、开发辅助与自动化原型验证，并为后续结合机器视觉（05-machine-vision）与机器人上层交互提供语义大脑。
-            </p>
+            <div class="bento-foot">
+              <div class="bento-chips">
+                <span>流程编排</span>
+                <span>校园提效</span>
+              </div>
+              <span class="bento-action" aria-hidden="true">
+                <span>点击展开</span>
+                <svg viewBox="0 0 20 20" width="16" height="16">
+                  <path d="M6 14 14 6M8 6h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
           </div>
         </article>
       </div>
+    </section>
 
-      <div id="skills" class="repo-index-strip" aria-label="本仓库机器人练手目录索引">
-        <div class="repo-index-head">
-          <h3>本仓库动手练手目录</h3>
-          <span>按顺序打通感知、嵌入式、通信框架、工业控制与机械结构</span>
+    <section id="beamStage" class="beam-section section-space wrap" aria-labelledby="beamHeading">
+      <header class="editorial-head">
+        <h2 id="beamHeading" class="editorial-title">多智能体光束发射台</h2>
+        <p class="editorial-subtitle">挑一个真实校园或机电场景，点击发射光束，观看四枚玻璃智能体沿弧形能量轨依次点亮并翻转交付卡片。</p>
+      </header>
+
+      <div class="beam-launchpad">
+        <div class="beam-toolbar">
+          <div class="beam-tabs" role="group" aria-label="选择协同场景">
+            <span id="beamTabGlow" class="beam-tab-glow" aria-hidden="true"></span>
+            <button type="button" class="beam-tab is-active" data-beam-scenario="lab" aria-pressed="true">石铁大 AI Lab 招新策划</button>
+            <button type="button" class="beam-tab" data-beam-scenario="car" aria-pressed="false">机器视觉自主分拣小车</button>
+            <button type="button" class="beam-tab" data-beam-scenario="auto" aria-pressed="false">校园 Python 智能工作流</button>
+          </div>
+
+          <button type="button" id="beamTriggerBtn" class="btn btn-dopamine beam-trigger-btn" data-magnetic data-cursor-label="发射光束">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+              <path d="M11.5 2.5 4.5 11h5l-1 6.5 7-8.5h-5l1-6.5Z" fill="currentColor"/>
+            </svg>
+            <span>发射协同光束</span>
+          </button>
         </div>
-        <div class="repo-index-rail">
-          <div class="repo-module">
-            <span class="repo-path">05-machine-vision</span>
-            <strong>机器视觉</strong>
-            <p>Python + OpenCV 图像测试与目标识别入门，无需额外硬件即可跑通第一关。</p>
+
+        <div class="beam-constellation">
+          <svg class="beam-svg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="beamGrad0" x1="125" y1="60" x2="375" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2997FF"/>
+                <stop offset="100%" stop-color="#FF5E93"/>
+              </linearGradient>
+              <linearGradient id="beamGrad1" x1="375" y1="60" x2="625" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF5E93"/>
+                <stop offset="100%" stop-color="#14D38B"/>
+              </linearGradient>
+              <linearGradient id="beamGrad2" x1="625" y1="60" x2="875" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#14D38B"/>
+                <stop offset="100%" stop-color="#FFB02E"/>
+              </linearGradient>
+              <filter id="beamGlowFilter" x="-15%" y="-40%" width="130%" height="180%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <path class="beam-rail" d="M 125 60 C 200 12, 300 12, 375 60"/>
+            <path class="beam-rail" d="M 375 60 C 450 108, 550 108, 625 60"/>
+            <path class="beam-rail" d="M 625 60 C 700 12, 800 12, 875 60"/>
+
+            <path class="beam-pulse" data-beam-path="0" d="M 125 60 C 200 12, 300 12, 375 60" stroke="url(#beamGrad0)" filter="url(#beamGlowFilter)"/>
+            <path class="beam-pulse" data-beam-path="1" d="M 375 60 C 450 108, 550 108, 625 60" stroke="url(#beamGrad1)" filter="url(#beamGlowFilter)"/>
+            <path class="beam-pulse" data-beam-path="2" d="M 625 60 C 700 12, 800 12, 875 60" stroke="url(#beamGrad2)" filter="url(#beamGlowFilter)"/>
+          </svg>
+
+          <div class="beam-orbs-grid">
+            <article class="beam-orb-card" data-beam-orb="0">
+              <div class="beam-orb-sphere orb-sky" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26">
+                  <circle cx="14" cy="7.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="7.5" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="20.5" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12.2 9.8 9 17.5M15.8 9.8l3.2 7.7M10.5 20h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="beam-orb-copy">
+                <h3>规划大脑</h3>
+                <p>LLM 任务拆解与目标边界设定</p>
+              </div>
+            </article>
+
+            <article class="beam-orb-card" data-beam-orb="1">
+              <div class="beam-orb-sphere orb-coral" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26">
+                  <circle cx="14" cy="14" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M14 4v3.5M14 20.5V24M4 14h3.5M20.5 14H24M6.9 6.9l2.5 2.5M18.6 18.6l2.5 2.5M21.1 6.9l-2.5 2.5M9.4 18.6l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="beam-orb-copy">
+                <h3>机电传感</h3>
+                <p>硬件选型、结构约束或部门协同</p>
+              </div>
+            </article>
+
+            <article class="beam-orb-card" data-beam-orb="2">
+              <div class="beam-orb-sphere orb-mint" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26">
+                  <path d="M9.5 8.5 4 14l5.5 5.5M18.5 8.5 24 14l-5.5 5.5M16 6l-4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="beam-orb-copy">
+                <h3>Python 执行体</h3>
+                <p>脚本编码、OpenCV 与工具链打通</p>
+              </div>
+            </article>
+
+            <article class="beam-orb-card" data-beam-orb="3">
+              <div class="beam-orb-sphere orb-mango" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26">
+                  <rect x="5" y="5" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="m9.8 14.3 2.9 2.9 5.8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="beam-orb-copy">
+                <h3>交付校验</h3>
+                <p>压测验收与可复现方案输出</p>
+              </div>
+            </article>
           </div>
-          <div class="repo-module">
-            <span class="repo-path">03-stm32-c</span>
-            <strong>STM32 / C 语言</strong>
-            <p>嵌入式最小闭环：编写、编译与仿真调试，理解定时器、串口和 PWM 控制。</p>
-          </div>
-          <div class="repo-module">
-            <span class="repo-path">04-ros2</span>
-            <strong>ROS 2 框架</strong>
-            <p>理解节点发布与订阅通信模型，为机器人上层协同控制打好工程地基。</p>
-          </div>
-          <div class="repo-module">
-            <span class="repo-path">02-plc-siemens</span>
-            <strong>西门子 PLC</strong>
-            <p>学习梯形图与工业控制思维，掌握电机起保停、互锁与自锁逻辑。</p>
-          </div>
-          <div class="repo-module">
-            <span class="repo-path">01-solidworks</span>
-            <strong>SolidWorks 机械设计</strong>
-            <p>规范绘制三维零件与装配结构，把创意从图纸尺寸变成可靠实体。</p>
+        </div>
+
+        <div class="flip-stage">
+          <div id="flipOutcomeCard" class="flip-card" data-cursor-label="翻转成果" tabindex="0" role="button" aria-label="协同推演成果卡片，点击可翻转查看正面或背面">
+            <div class="flip-face flip-front">
+              <div class="flip-front-head">
+                <span class="flip-badge">实时推演待命</span>
+                <span class="flip-tip">点击上方「发射协同光束」激活能量链</span>
+              </div>
+              <h3 class="flip-front-title">石铁大 AI Lab 招新策划 · 协同准备就绪</h3>
+              <p class="flip-front-desc">从新生零基础破冰需求出发，联动人力部、AI 活动部与 AI 媒体部三线排期，并通过 Python 整理大模型 / 机器视觉 / 机器人兴趣分组，推演完成后卡片将 3D 翻转呈现落地交付包。</p>
+              <div class="flip-front-pills">
+                <span>规划大脑 → 机电/组织 → Python → 交付</span>
+                <span>可切换 3 种场景推演</span>
+              </div>
+            </div>
+
+            <div class="flip-face flip-back">
+              <div class="flip-back-head">
+                <span class="flip-badge flip-badge--done">协同交付已完成</span>
+                <span class="flip-tip">点击卡片可翻回正面继续下一轮</span>
+              </div>
+              <h3 id="flipOutcomeTitle" class="flip-outcome-title">石铁大 AI Lab 招新与破冰执行包</h3>
+              <p id="flipOutcomeDesc" class="flip-outcome-desc">把零基础 AI 科普体验与大模型、机器视觉、机器人三大兴趣组实操串成一条轻盈链路，由人力部、AI 活动部与 AI 媒体部协同落地，让新同学第一次来就能上手做点有意思的东西。</p>
+              <div id="flipOutcomePills" class="flip-outcome-pills">
+                <span>人力部 · AI 活动部 · AI 媒体部</span>
+                <span>三大路线体验台</span>
+                <span>Python 自动分组脚本</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="roadmap" class="section wrap" aria-labelledby="roadmap-title">
-      <div class="section-head">
-        <div class="section-marker section-marker--mango" aria-hidden="true"></div>
-        <h2 id="roadmap-title">大学四年成长路线</h2>
-        <p class="section-subtitle">从大一打地基到大四走向下一站，只按真实的学习节奏推进每一步。</p>
-      </div>
-
-      <div id="roadmapTrack" class="roadmap-track" role="tablist" aria-label="大学四年成长阶段">
-        <button type="button" class="roadmap-step is-active" data-year="1" role="tab" aria-selected="true">
-          <span class="step-seq">01</span>
-          <span class="step-meta">
-            <span class="step-year-row">
-              <strong>大一</strong>
-              <span class="year-now-pill">当前</span>
-            </span>
-            <span class="step-name">打地基</span>
-          </span>
-        </button>
-
-        <button type="button" class="roadmap-step" data-year="2" role="tab" aria-selected="false">
-          <span class="step-seq">02</span>
-          <span class="step-meta">
-            <span class="step-year-row">
-              <strong>大二</strong>
-            </span>
-            <span class="step-name">机电合流</span>
-          </span>
-        </button>
-
-        <button type="button" class="roadmap-step" data-year="3" role="tab" aria-selected="false">
-          <span class="step-seq">03</span>
-          <span class="step-meta">
-            <span class="step-year-row">
-              <strong>大三</strong>
-            </span>
-            <span class="step-name">做出代表作</span>
-          </span>
-        </button>
-
-        <button type="button" class="roadmap-step" data-year="4" role="tab" aria-selected="false">
-          <span class="step-seq">04</span>
-          <span class="step-meta">
-            <span class="step-year-row">
-              <strong>大四</strong>
-            </span>
-            <span class="step-name">走向下一站</span>
-          </span>
-        </button>
-      </div>
-
-      <article class="roadmap-detail-panel" role="tabpanel" aria-live="polite">
-        <div class="roadmap-detail-head">
-          <span id="roadmapDetailStage" class="roadmap-stage-badge">大一 · 当前阶段</span>
-          <h3 id="roadmapDetailTitle" class="roadmap-detail-title">打地基：学好专业基础，同时把 AI 社团与代码习惯立起来</h3>
-        </div>
-        <p id="roadmapDetailDesc" class="roadmap-detail-desc">
-          大一的重点是稳住数学、英语与机械制图/SolidWorks 基本盘，借助 Python 与机器视觉小练习迈出动手第一步，并认真运营石铁大 AI Lab，让社团从零走上正轨。
-        </p>
-        <ul id="roadmapDetailMilestones" class="roadmap-milestones">
-          <li>扎实学好高等数学、线性代数与机械电子工程专业基础课程</li>
-          <li>练熟 SolidWorks 建模与工程图表达，跑通 Python + OpenCV 视觉入门练习</li>
-          <li>持续探索大模型、AI Agent 与自动化工作流工具链</li>
-          <li>统筹石铁大 AI Lab 招新、三大部门协作与日常技术分享活动</li>
-        </ul>
-      </article>
-    </section>
-
-    <section id="lab" class="section wrap" aria-labelledby="lab-title">
-      <div class="lab-showcase">
-        <div class="lab-intro-col">
-          <div class="lab-label">
-            <span class="lab-dot" aria-hidden="true"></span>
-            <span>校园科技实践 · 从零发起建设</span>
-          </div>
-          <h2 id="lab-title">石铁大 AI Lab：让更多同学了解 AI、用起 AI。</h2>
-          <p class="lab-desc">
-            在校期间，我从零发起并建设了校园 AI 社团「石铁大 AI Lab」，负责社团的整体规划、组织管理、团队建设、招新宣传与技术分享活动，希望在校园里推动真实可感的 AI 学习氛围，让想法不止停在讨论里。
+    <section id="labSection" class="lab-section section-space wrap" aria-labelledby="labHeading">
+      <div class="lab-spread">
+        <div class="lab-narrative">
+          <span class="lab-pill">校园科技实践 · 从零创立</span>
+          <h2 id="labHeading" class="editorial-title">石铁大 AI Lab：<br>让更多同学用起 AI。</h2>
+          <p class="lab-lead">
+            大一期间，我从零发起并建设了校园科技社团<strong>「石铁大 AI Lab」</strong>。从整体规划、组织管理、团队建设到招新宣传与技术分享，和志同道合的伙伴一起在校园里把真实可感的 AI 学习氛围点亮，让创意不止停留在聊天里，而是变成能运行的演示与作品。
           </p>
-          <div class="lab-actions">
-            <button type="button" id="celebrateLabBtn" class="btn btn-dopamine">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-                <path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M4 13h3M17 13h3M8.5 19.5l3.5-8 3.5 8-3.5-1.8-3.5 1.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>为石铁大 AI Lab 点亮创意礼花</span>
-            </button>
-          </div>
+
+          <button type="button" id="celebrateBtn" class="btn btn-dopamine btn-lg btn-celebrate" data-magnetic data-cursor-label="点亮礼花">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M4 13h3M17 13h3M8.5 19.5l3.5-8 3.5 8-3.5-1.8-3.5 1.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>为 AI Lab 点亮多巴胺礼花</span>
+          </button>
         </div>
 
-        <div class="lab-blueprint">
-          <div class="lab-metrics" aria-label="石铁大 AI Lab 核心规模">
-            <div class="lab-metric">
-              <strong class="metric-num metric-num--sky">120+</strong>
-              <span class="metric-label">位同学共同探索</span>
+        <div class="lab-sculpture-panel">
+          <div class="lab-counters" aria-label="石铁大 AI Lab 核心数据">
+            <div class="lab-counter-card counter--sky">
+              <strong class="counter-value" data-count-to="120">120+</strong>
+              <span class="counter-label">位同学一起加入探索</span>
             </div>
-            <div class="lab-metric">
-              <strong class="metric-num metric-num--coral">3</strong>
-              <span class="metric-label">个协作部门</span>
+            <div class="lab-counter-card counter--coral">
+              <strong class="counter-value" data-count-to="3" data-count-key="depts">03</strong>
+              <span class="counter-label">个协同部门并行运转</span>
             </div>
-            <div class="lab-metric">
-              <strong class="metric-num metric-num--mint">3</strong>
-              <span class="metric-label">条技术路线</span>
+            <div class="lab-counter-card counter--mint">
+              <strong class="counter-value" data-count-to="3" data-count-key="tracks">03</strong>
+              <span class="counter-label">条核心共创技术路线</span>
             </div>
           </div>
 
-          <div class="lab-structure-list">
-            <div class="lab-structure-row">
-              <span class="structure-title">组织协作部门</span>
-              <div class="structure-pills">
-                <span class="tag-pill tag-pill--coral">人力部</span>
-                <span class="tag-pill tag-pill--sky">AI 活动部</span>
-                <span class="tag-pill tag-pill--lilac">AI 媒体部</span>
+          <div class="lab-clouds">
+            <div class="cloud-group">
+              <h3 class="cloud-title">三个协同部门</h3>
+              <div class="cloud-pills">
+                <span class="cloud-pill pill-coral">人力部</span>
+                <span class="cloud-pill pill-sky">AI 活动部</span>
+                <span class="cloud-pill pill-lilac">AI 媒体部</span>
               </div>
-              <p>协同完成团队招募、技术沙龙落地与校园传播，让社团稳定运转。</p>
+              <p>分别负责招新与团队凝聚、技术分享和破冰策划、海报视频与校园传播，让社团像小型工作室一样轻快运转。</p>
             </div>
 
-            <div class="lab-structure-row">
-              <span class="structure-title">三大技术路线</span>
-              <div class="structure-pills">
-                <span class="tag-pill tag-pill--sky">大模型</span>
-                <span class="tag-pill tag-pill--mint">机器视觉</span>
-                <span class="tag-pill tag-pill--mango">机器人</span>
+            <div class="cloud-group">
+              <h3 class="cloud-title">三条技术路线</h3>
+              <div class="cloud-pills">
+                <span class="cloud-pill pill-sky">大模型</span>
+                <span class="cloud-pill pill-mint">机器视觉</span>
+                <span class="cloud-pill pill-mango">机器人</span>
               </div>
-              <p>串联从软件智能体、视觉感知到机器人实体的兴趣共创路线。</p>
+              <p>从生成式 AI 提示与智能体应用出发，衔接机器视觉感知和机器人控制实体，给不同基础的同学留出动手入口。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="contact" class="section contact-section wrap" aria-labelledby="contact-title">
-      <div class="contact-sheet">
-        <span class="crosshair crosshair--tl" aria-hidden="true"></span>
-        <span class="crosshair crosshair--tr" aria-hidden="true"></span>
-        <span class="crosshair crosshair--bl" aria-hidden="true"></span>
-        <span class="crosshair crosshair--br" aria-hidden="true"></span>
+    <section id="deckSection" class="deck-section section-space wrap" aria-labelledby="deckHeading">
+      <div class="deck-layout">
+        <div class="deck-intro">
+          <h2 id="deckHeading" class="editorial-title">大学四年成长卡组</h2>
+          <p class="editorial-subtitle">从大一稳住基础、带好石铁大 AI Lab，到一步步跑通仓库里的 05 机器视觉、03 STM32、04 ROS 2、02 西门子 PLC 与 01 SolidWorks 实践路线，点击顶部卡片或下方按钮翻看每一站。</p>
 
-        <div class="contact-copy">
-          <span class="contact-kicker">欢迎交流 · 共同建造</span>
-          <h2 id="contact-title">如果你也相信技术是创造价值的工具，欢迎一起交流。</h2>
-          <p>无论是大语言模型、AI Agent、Python 自动化工作流，还是机械电子工程与机器人学习路线，都欢迎在 GitHub 上看看我的代码与记录。</p>
+          <div class="deck-controls" aria-label="成长卡组翻页控制">
+            <div class="deck-nav-buttons">
+              <button type="button" id="deckPrevBtn" class="deck-arrow-btn" data-magnetic aria-label="上一张成长卡片">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                  <path d="M12.5 5 7.5 10l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>上一张</span>
+              </button>
+
+              <span id="deckCounter" class="deck-counter" aria-live="polite">01 / 04</span>
+
+              <button type="button" id="deckNextBtn" class="deck-arrow-btn" data-magnetic aria-label="下一张成长卡片">
+                <span>下一张</span>
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                  <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="deck-dots" role="tablist" aria-label="选择年级阶段">
+              <button type="button" class="deck-dot is-active" data-deck-dot="0" role="tab" aria-selected="true">大一</button>
+              <button type="button" class="deck-dot" data-deck-dot="1" role="tab" aria-selected="false">大二</button>
+              <button type="button" class="deck-dot" data-deck-dot="2" role="tab" aria-selected="false">大三</button>
+              <button type="button" class="deck-dot" data-deck-dot="3" role="tab" aria-selected="false">大四</button>
+            </div>
+          </div>
         </div>
+
+        <div id="deckStage" class="deck-stage" aria-label="大一至大四 3D 堆叠成长卡片组">
+          <article class="deck-card deck-card--mint is-front" data-deck-card="0" data-cursor-label="下一张" tabindex="0">
+            <div class="deck-card-head">
+              <span class="deck-stage-tag">大一 · 打地基 [当前]</span>
+              <span class="deck-step-year">第 1 站</span>
+            </div>
+            <h3>打地基：稳住专业基本盘，点亮 AI 社团火种</h3>
+            <p class="deck-card-desc">在石家庄铁道大学认真修习数学、制图与机械基础课，同时从零建立石铁大 AI Lab，跑通 Python 与机器视觉入门，画下第一批 SolidWorks 零件。</p>
+            <ul class="deck-card-list">
+              <li>跑通 <code>05-machine-vision</code> 颜色识别脚本与 Python 环境</li>
+              <li>借助 <code>01-solidworks</code> 练习标准三维支架与工程图</li>
+              <li>组织石铁大 AI Lab 招新、三部门协作与技术入门分享</li>
+            </ul>
+            <div class="deck-card-foot">
+              <span class="deck-repo-chip">05-machine-vision</span>
+              <span class="deck-repo-chip">01-solidworks</span>
+              <span class="deck-flip-hint">点击卡面翻向大二 ↗</span>
+            </div>
+          </article>
+
+          <article class="deck-card deck-card--sky" data-deck-card="1" data-cursor-label="下一张" tabindex="0">
+            <div class="deck-card-head">
+              <span class="deck-stage-tag">大二 · 机电合流</span>
+              <span class="deck-step-year">第 2 站</span>
+            </div>
+            <h3>机电合流：让代码直接驱动控制器与关节</h3>
+            <p class="deck-card-desc">深入单片机、电机控制与工业总线，将大一的软件与机械基础合并，跑通底层硬件闭环与机器人通讯框架。</p>
+            <ul class="deck-card-list">
+              <li>打通 <code>03-stm32-c</code> 串口、PWM 与外设控制闭环</li>
+              <li>学习 <code>02-plc-siemens</code> 梯形图起保停、互锁与自锁逻辑</li>
+              <li>搭建 <code>04-ros2</code> 发布/订阅节点模型，理解系统解耦</li>
+            </ul>
+            <div class="deck-card-foot">
+              <span class="deck-repo-chip">03-stm32-c</span>
+              <span class="deck-repo-chip">02-plc-siemens</span>
+              <span class="deck-repo-chip">04-ros2</span>
+            </div>
+          </article>
+
+          <article class="deck-card deck-card--coral" data-deck-card="2" data-cursor-label="下一张" tabindex="0">
+            <div class="deck-card-head">
+              <span class="deck-stage-tag">大三 · 做出代表作</span>
+              <span class="deck-step-year">第 3 站</span>
+            </div>
+            <h3>做出代表作：把多学科拼装成会思考的实体系统</h3>
+            <p class="deck-card-desc">组合视觉感知、嵌入式控制、ROS 2 调度与 AI Agent 语义决策，做出真正能感知环境、执行动作并稳定复现的机电融合作品。</p>
+            <ul class="deck-card-list">
+              <li>打通「视觉识别 + STM32 执行 + ROS 2 调度 + AI 决策」全链路</li>
+              <li>沉淀石铁大 AI Lab 跨年级共创经验与开源工程模板</li>
+              <li>围绕实际需求持续迭代原型、测试边界与文档结构</li>
+            </ul>
+            <div class="deck-card-foot">
+              <span class="deck-repo-chip">多模块组合实战</span>
+              <span class="deck-repo-chip">AI Agent × 机器人</span>
+            </div>
+          </article>
+
+          <article class="deck-card deck-card--mango" data-deck-card="3" data-cursor-label="回到大一" tabindex="0">
+            <div class="deck-card-head">
+              <span class="deck-stage-tag">大四 · 走向下一站</span>
+              <span class="deck-step-year">第 4 站</span>
+            </div>
+            <h3>走向下一站：用真实作品连接更广阔的世界</h3>
+            <p class="deck-card-desc">完成机械电子工程系统化训练，带着清晰的技术栈、开源仓库积累与带队实践，继续向更深的智能制造与人工智能工程领域出发。</p>
+            <ul class="deck-card-list">
+              <li>整理大学四年工程实验、代码记录与机械结构设计档案</li>
+              <li>将石铁大 AI Lab 的技术好奇心与协作方法传承下去</li>
+              <li>践行信念：技术不仅是知识，更是创造价值的工具</li>
+            </ul>
+            <div class="deck-card-foot">
+              <span class="deck-repo-chip">持续创造价值</span>
+              <span class="deck-repo-chip">机电 × AI 融合</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section section-space wrap" aria-labelledby="contactHeading">
+      <div class="contact-aurora-card">
+        <span class="contact-pill">保持好奇 · 一起建造</span>
+        <h2 id="contactHeading" class="contact-title">技术不仅是知识，<br>更是创造价值的工具。</h2>
+        <p class="contact-lead">
+          如果你也对大语言模型、AI Agent、Python 自动化工作流，或者机械电子工程与机器人的结合感兴趣，欢迎来 GitHub 看看我的学习记录与练手目录，也可以通过微信或电话直接交流。
+        </p>
 
         <div class="contact-actions">
-          <a class="btn btn-primary" href="https://github.com/renjiacheng524-ux" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <a class="btn btn-dopamine btn-lg" href="https://github.com/renjiacheng524-ux" target="_blank" rel="noopener noreferrer" data-magnetic data-cursor-label="访问 GitHub">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" fill="currentColor"/>
             </svg>
             <span>访问 GitHub 主页</span>
           </a>
 
-          <button type="button" id="copyGithubBtn" class="btn btn-outline">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
-              <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <button type="button" id="copyGithubBtn" class="btn btn-pearl btn-lg" data-magnetic data-cursor-label="复制链接">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
             </svg>
-            <span>复制主页链接</span>
+            <span>复制 GitHub 链接</span>
           </button>
+        </div>
+
+        <div class="contact-channels" aria-label="微信与电话联系方式">
+          <button type="button" id="copyWechatBtn" class="contact-capsule contact-capsule--wechat" data-copy-value="rjc20080525" data-magnetic data-cursor-label="复制微信号" aria-label="复制微信号 rjc20080525">
+            <span class="capsule-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+                <path d="M9.5 4.5C5.6 4.5 2.5 7.2 2.5 10.6c0 1.9 1 3.6 2.6 4.7l-.7 2.4 2.5-1.3c.8.2 1.7.4 2.6.4.4 0 .8 0 1.2-.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M15.4 9.5c3.3 0 6.1 2.3 6.1 5.1 0 1.6-.9 3-2.2 4l.6 2.1-2.2-1.1c-.7.2-1.5.3-2.3.3-3.4 0-6.1-2.3-6.1-5.1s2.7-5.3 6.1-5.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="13.4" cy="14.3" r="0.9" fill="currentColor"/>
+                <circle cx="17.3" cy="14.3" r="0.9" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="capsule-text">微信 rjc20080525</span>
+            <span class="capsule-hint">点击复制</span>
+          </button>
+
+          <div class="contact-phone-group">
+            <button type="button" id="copyPhoneBtn" class="contact-capsule contact-capsule--phone" data-copy-value="13373339072" data-magnetic data-cursor-label="复制手机号" aria-label="复制手机号 13373339072">
+              <span class="capsule-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+                  <path d="M6.6 3.8h3.1l1.4 3.8-1.9 1.6a13.4 13.4 0 0 0 5.6 5.6l1.6-1.9 3.8 1.4v3.1a1.8 1.8 0 0 1-2 1.8A15.4 15.4 0 0 1 4.8 5.8a1.8 1.8 0 0 1 1.8-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="capsule-text">手机 13373339072</span>
+              <span class="capsule-hint">点击复制</span>
+            </button>
+
+            <a class="contact-dial-chip" href="tel:13373339072" data-magnetic data-cursor-label="直接拨号" aria-label="拨打电话 13373339072">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+                <path d="M6.6 3.8h3.1l1.4 3.8-1.9 1.6a13.4 13.4 0 0 0 5.6 5.6l1.6-1.9 3.8 1.4v3.1a1.8 1.8 0 0 1-2 1.8A15.4 15.4 0 0 1 4.8 5.8a1.8 1.8 0 0 1 1.8-2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>拨号</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer wrap">
-    <div class="footer-inner">
-      <span class="footer-brand">任嘉诚 · 石家庄铁道大学 · 机械电子工程 × AI</span>
+    <div class="footer-pill">
+      <span class="footer-brand">任嘉诚 · 石家庄铁道大学机械电子工程 · 石铁大 AI Lab</span>
       <div class="footer-links">
-        <a href="#top">回到顶部</a>
+        <a href="#heroSection">回到顶部</a>
         <a href="https://github.com/renjiacheng524-ux" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span>© 2026 任嘉诚 · 技术不仅是知识，更是创造价值的工具</span>
+        <span>微信 rjc20080525</span>
+        <a href="tel:13373339072">手机 13373339072</a>
+        <span>© 2026 任嘉诚</span>
       </div>
     </div>
   </footer>
 
-  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-
-  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="bentoModalOverlay" class="bento-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bentoModalTitle" hidden>
+    <div id="bentoModalCard" class="bento-modal-card">
+      <div class="bento-modal-head">
+        <span id="bentoModalBadge" class="bento-modal-badge">核心探索</span>
+        <button type="button" id="bentoModalClose" class="bento-modal-close" aria-label="关闭详情弹窗">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>关闭</span>
+        </button>
+      </div>
+      <h3 id="bentoModalTitle" class="bento-modal-title">AI Agent 与多智能体协作</h3>
+      <p id="bentoModalLead" class="bento-modal-lead">让大语言模型学会分工、调用工具与交叉验证。</p>
+      <p id="bentoModalBody" class="bento-modal-body">通过把复杂需求拆解成明确的角色分工与可执行工具调用链，让智能体不只停留在单轮聊天，而是能真正协助完成方案规划、脚本执行与结果验收。</p>
+      <div id="bentoModalTags" class="bento-modal-tags">
+        <span>任务拆解</span>
+        <span>工具调用</span>
+        <span>多智能体协同</span>
+      </div>
+      <div id="bentoModalPractice" class="bento-modal-practice">
+        实践落点：结合石铁大 AI Lab 日常组织、校园事务脚本以及未来机电机器人上层任务规划，让智能体协同真正落地。
+      </div>
+    </div>
+  </div>
 
   <div id="cmdOverlay" class="cmd-overlay" role="dialog" aria-modal="true" aria-labelledby="cmdDialogTitle" hidden>
     <div class="cmd-dialog">
@@ -648,26 +777,24 @@
           <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
           <path d="M12.8 12.8 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <input id="cmdInput" class="cmd-input" type="search" placeholder="输入关键词跳转版块、切换机械臂模式或运行工作流…" autocomplete="off" spellcheck="false">
+        <input id="cmdInput" class="cmd-input" type="search" placeholder="搜索章节、切换多巴胺主题、控制 3D 雕塑或触发光束…" autocomplete="off" spellcheck="false">
       </div>
-      <div id="cmdList" class="cmd-list" role="listbox" aria-label="探索指令列表">
-        <button type="button" class="cmd-item" role="option" aria-selected="false">
-          <span>前往多智能体工作流沙盒</span>
-          <kbd>#sandbox</kbd>
-        </button>
-        <button type="button" class="cmd-item" role="option" aria-selected="false">
-          <span>了解石铁大 AI Lab 校园实践</span>
-          <kbd>#lab</kbd>
-        </button>
-        <button type="button" class="cmd-item" role="option" aria-selected="false">
-          <span>复制 GitHub 主页链接</span>
-          <kbd>github</kbd>
-        </button>
-      </div>
+      <div id="cmdList" class="cmd-list" role="listbox" aria-label="快速指令列表"></div>
       <div class="cmd-foot">
         <span>↑↓ 选择 · Enter 执行 · Esc 关闭</span>
       </div>
     </div>
   </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./vendor/three.min.js" defer></script>
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/Flip.min.js" defer></script>
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./vendor/confetti.browser.min.js" defer></script>
+  <script src="./three-stage.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
