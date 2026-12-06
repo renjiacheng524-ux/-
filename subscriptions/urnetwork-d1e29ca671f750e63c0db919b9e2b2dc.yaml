@@ -1,0 +1,25 @@
+# URnetwork HTTPS proxy node for Mihomo/Clash Meta
+# This profile includes the node and a selector group.
+# Default rule uses the proxy when this standalone profile is selected.
+# Treat the server hostname as a private access credential; do not share this file publicly.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+
+proxies:
+  - name: "URnetwork Singapore HTTPS"
+    type: http
+    server: "06h4n1ugaqpfoq7bm0cml0nficalii63244hiljme8b6h76k438sdadb9g.by-us-fmt-5-edge-3.bringyour.com"
+    port: 7173
+    tls: true
+
+proxy-groups:
+  - name: "Proxy"
+    type: select
+    proxies:
+      - "URnetwork Singapore HTTPS"
+      - DIRECT
+
+rules:
+  - MATCH,Proxy
