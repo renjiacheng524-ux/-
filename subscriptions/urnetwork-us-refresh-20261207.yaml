@@ -1,0 +1,25 @@
+# URnetwork HTTPS proxy node for Mihomo/Clash Meta
+# This profile includes the node and a selector group.
+# Default rule uses the proxy when this standalone profile is selected.
+# Treat the server hostname as a private access credential; do not share this file publicly.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+
+proxies:
+  - name: "URnetwork United States HTTPS"
+    type: http
+    server: "06h4rtrnr94ia7e7emo93obqpglqanrp9m6rj6u3rchrjckj945rl6999o.by-us-fmt-5-edge-4.bringyour.com"
+    port: 7119
+    tls: true
+
+proxy-groups:
+  - name: "Proxy"
+    type: select
+    proxies:
+      - "URnetwork United States HTTPS"
+      - DIRECT
+
+rules:
+  - MATCH,Proxy
