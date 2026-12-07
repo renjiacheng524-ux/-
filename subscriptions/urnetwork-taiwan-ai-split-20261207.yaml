@@ -30,6 +30,7 @@ rules:
   - DOMAIN-SUFFIX,googleusercontent.com,Proxy
   - DOMAIN-SUFFIX,gstatic.com,Proxy
   - DOMAIN-SUFFIX,googlevideo.com,Proxy
+  - DOMAIN-SUFFIX,ip125.com,Proxy
   - DOMAIN-SUFFIX,youtube.com,Proxy
   - DOMAIN-SUFFIX,youtu.be,Proxy
   - DOMAIN-SUFFIX,grok.com,Proxy
