@@ -8,9 +8,9 @@ mode: rule
 log-level: info
 
 proxies:
-  - name: "URnetwork Singapore HTTPS"
+  - name: "URnetwork Hong Kong HTTPS"
     type: http
-    server: "06h4n1ugaqpfoq7bm0cml0nficalii63244hiljme8b6h76k438sdadb9g.by-us-fmt-5-edge-3.bringyour.com"
+    server: "06h4rq80arepvbdu0cojaprml3dkghpeea38gla6esl80i3ficok7odkq8.by-us-fmt-5-edge-1.bringyour.com"
     port: 7173
     tls: true
 
@@ -18,7 +18,7 @@ proxy-groups:
   - name: "Proxy"
     type: select
     proxies:
-      - "URnetwork Singapore HTTPS"
+      - "URnetwork Hong Kong HTTPS"
       - DIRECT
 
 rules:
