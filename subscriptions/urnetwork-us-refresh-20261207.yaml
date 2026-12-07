@@ -18,6 +18,7 @@ proxy-groups:
       - "URnetwork Japan HTTPS"
 
 rules:
+  - DOMAIN,net.coffee,Proxy
   - DOMAIN-SUFFIX,net.coffee,Proxy
   - DOMAIN-SUFFIX,ipinfo.io,Proxy
   - DOMAIN-SUFFIX,chatgpt.com,Proxy
@@ -30,5 +31,4 @@ rules:
   - DOMAIN-SUFFIX,google.com,Proxy
   - DOMAIN-SUFFIX,googleapis.com,Proxy
   - GEOSITE,cn,DIRECT
-  - GEOIP,CN,DIRECT,no-resolve
   - MATCH,Proxy
