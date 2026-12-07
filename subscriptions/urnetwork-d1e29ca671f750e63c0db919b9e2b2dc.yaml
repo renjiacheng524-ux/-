@@ -8,17 +8,17 @@ mode: rule
 log-level: info
 
 proxies:
-  - name: "URnetwork Hong Kong HTTPS"
+  - name: "URnetwork United States HTTPS"
     type: http
-    server: "06h4rq80arepvbdu0cojaprml3dkghpeea38gla6esl80i3ficok7odkq8.by-us-fmt-5-edge-1.bringyour.com"
-    port: 7173
+    server: "06h4rtrnr94ia7e7emo93obqpglqanrp9m6rj6u3rchrjckj945rl6999o.by-us-fmt-5-edge-4.bringyour.com"
+    port: 7119
     tls: true
 
 proxy-groups:
   - name: "Proxy"
     type: select
     proxies:
-      - "URnetwork Hong Kong HTTPS"
+      - "URnetwork United States HTTPS"
       - DIRECT
 
 rules:
