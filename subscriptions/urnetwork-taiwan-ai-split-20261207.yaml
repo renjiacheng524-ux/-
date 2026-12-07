@@ -1,8 +1,30 @@
-# Clash/Mihomo lightweight split profile: AI and Google services via Taiwan; other traffic direct
+# Clash/Mihomo split profile: selected AI, Google, YouTube and IP-check traffic via Taiwan; other TCP traffic direct
 mixed-port: 7890
 allow-lan: false
 mode: rule
 log-level: info
+ipv6: false
+
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  default-nameserver:
+    - 1.1.1.1
+  nameserver:
+    - 'https://1.1.1.1/dns-query#Proxy'
+  proxy-server-nameserver:
+    - 1.1.1.1
 
 proxies:
   - name: "URnetwork Taiwan HTTPS"
@@ -18,6 +40,52 @@ proxy-groups:
       - "URnetwork Taiwan HTTPS"
 
 rules:
+  # Prevent common WebRTC/STUN endpoints from falling through to DIRECT
+  - DOMAIN-KEYWORD,stun,REJECT
+  # Block UDP for destinations that must use the TCP-only HTTP proxy; TCP remains routed by the domain rules below.
+  - AND,((DOMAIN-SUFFIX,chatgpt.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,openai.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,oaistatic.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,oaiusercontent.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,claude.ai),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,anthropic.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,gemini.google.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,google.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,googleapis.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,googleusercontent.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,gstatic.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,googlevideo.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,youtube.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,youtu.be),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,youtube-nocookie.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ytimg.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ggpht.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,grok.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,x.ai),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,x.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,twitter.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,twimg.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,t.co),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ip125.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ipinfo.io),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,net.coffee),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ipify.org),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ifconfig.co),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ifconfig.me),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ipleak.net),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,browserleaks.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,whatismyip.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,whatismyipaddress.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,iplocation.net),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ip-api.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ipapi.co),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ipapi.is),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,ip.sb),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,iphey.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,whoer.net),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,icanhazip.com),(NETWORK,udp)),REJECT
+  - AND,((DOMAIN-SUFFIX,checkip.amazonaws.com),(NETWORK,udp)),REJECT
+  # OpenAI, Claude, Gemini and related AI services
   - DOMAIN-SUFFIX,chatgpt.com,Proxy
   - DOMAIN-SUFFIX,openai.com,Proxy
   - DOMAIN-SUFFIX,oaistatic.com,Proxy
@@ -25,16 +93,46 @@ rules:
   - DOMAIN-SUFFIX,claude.ai,Proxy
   - DOMAIN-SUFFIX,anthropic.com,Proxy
   - DOMAIN-SUFFIX,gemini.google.com,Proxy
+  # Google, Grok/X and YouTube
   - DOMAIN-SUFFIX,google.com,Proxy
   - DOMAIN-SUFFIX,googleapis.com,Proxy
   - DOMAIN-SUFFIX,googleusercontent.com,Proxy
   - DOMAIN-SUFFIX,gstatic.com,Proxy
   - DOMAIN-SUFFIX,googlevideo.com,Proxy
-  - DOMAIN-SUFFIX,ip125.com,Proxy
   - DOMAIN-SUFFIX,youtube.com,Proxy
   - DOMAIN-SUFFIX,youtu.be,Proxy
+  - DOMAIN-SUFFIX,youtube-nocookie.com,Proxy
+  - DOMAIN-SUFFIX,ytimg.com,Proxy
+  - DOMAIN-SUFFIX,ggpht.com,Proxy
   - DOMAIN-SUFFIX,grok.com,Proxy
   - DOMAIN-SUFFIX,x.ai,Proxy
+  - DOMAIN-SUFFIX,x.com,Proxy
+  - DOMAIN-SUFFIX,twitter.com,Proxy
+  - DOMAIN-SUFFIX,twimg.com,Proxy
+  - DOMAIN-SUFFIX,t.co,Proxy
+  # IP-check and test sites through Taiwan
+  - DOMAIN-SUFFIX,ip125.com,Proxy
   - DOMAIN-SUFFIX,ipinfo.io,Proxy
   - DOMAIN-SUFFIX,net.coffee,Proxy
+  - DOMAIN-SUFFIX,ipify.org,Proxy
+  - DOMAIN-SUFFIX,ifconfig.co,Proxy
+  - DOMAIN-SUFFIX,ifconfig.me,Proxy
+  - DOMAIN-SUFFIX,ipleak.net,Proxy
+  - DOMAIN-SUFFIX,browserleaks.com,Proxy
+  - DOMAIN-SUFFIX,whatismyip.com,Proxy
+  - DOMAIN-SUFFIX,whatismyipaddress.com,Proxy
+  - DOMAIN-SUFFIX,iplocation.net,Proxy
+  - DOMAIN-SUFFIX,ip-api.com,Proxy
+  - DOMAIN-SUFFIX,ipapi.co,Proxy
+  - DOMAIN-SUFFIX,ipapi.is,Proxy
+  - DOMAIN-SUFFIX,ip.sb,Proxy
+  - DOMAIN-SUFFIX,iphey.com,Proxy
+  - DOMAIN-SUFFIX,whoer.net,Proxy
+  - DOMAIN-SUFFIX,icanhazip.com,Proxy
+  - DOMAIN-SUFFIX,checkip.amazonaws.com,Proxy
+  # HTTP proxy does not carry UDP; suppress common STUN and QUIC paths to prevent direct fallback.
+  # Other UDP ports remain governed by the remaining rules.
+  - AND,((NETWORK,udp),(DST-PORT,3478-3481)),REJECT
+  - AND,((NETWORK,udp),(DST-PORT,5349)),REJECT
+  - AND,((NETWORK,udp),(DST-PORT,19302-19309)),REJECT
   - MATCH,DIRECT
