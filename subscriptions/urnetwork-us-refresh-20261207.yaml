@@ -1,10 +1,10 @@
-# URnetwork HTTPS proxy node for Mihomo/Clash Meta
-# This profile includes the node and a selector group.
-# Default rule uses the proxy when this standalone profile is selected.
-# Treat the server hostname as a private access credential; do not share this file publicly.
+# URnetwork HTTPS proxy profile for Mihomo/Clash Meta
+# Import this file as a profile. Traffic is routed through the proxy by default.
+# No DIRECT fallback: if the proxy is unavailable, traffic will fail closed.
+# Anyone with this URL can use the proxy and consume the owner's free quota.
 mixed-port: 7890
 allow-lan: false
-mode: rule
+mode: global
 log-level: info
 
 proxies:
@@ -15,11 +15,10 @@ proxies:
     tls: true
 
 proxy-groups:
-  - name: "Proxy"
+  - name: "GLOBAL"
     type: select
     proxies:
       - "URnetwork United States HTTPS"
-      - DIRECT
 
 rules:
-  - MATCH,Proxy
+  - MATCH,GLOBAL
