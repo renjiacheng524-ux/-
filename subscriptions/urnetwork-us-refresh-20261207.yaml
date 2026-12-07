@@ -8,17 +8,17 @@ mode: global
 log-level: info
 
 proxies:
-  - name: "URnetwork United States HTTPS"
+  - name: "URnetwork Japan HTTPS"
     type: http
-    server: "06h4rtrnr94ia7e7emo93obqpglqanrp9m6rj6u3rchrjckj945rl6999o.by-us-fmt-5-edge-4.bringyour.com"
-    port: 7119
+    server: 06h4s5crie28bkrgci8554ifs490lfp0l98nas6orfllv5qcvua6nb2934.by-us-fmt-5-edge-0.bringyour.com
+    port: 7155
     tls: true
 
 proxy-groups:
   - name: "GLOBAL"
     type: select
     proxies:
-      - "URnetwork United States HTTPS"
+      - "URnetwork Japan HTTPS"
 
 rules:
   - MATCH,GLOBAL
