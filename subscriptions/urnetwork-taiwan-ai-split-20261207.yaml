@@ -22,7 +22,7 @@ dns:
   default-nameserver:
     - 1.1.1.1
   nameserver:
-    - 'https://1.1.1.1/dns-query#Proxy'
+    - 'https://1.1.1.1/dns-query'
   proxy-server-nameserver:
     - 1.1.1.1
 
