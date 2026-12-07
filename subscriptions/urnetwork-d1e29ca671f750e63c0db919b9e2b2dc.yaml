@@ -1,34 +1,24 @@
-# Clash/Mihomo rule-mode profile for the URnetwork Japan HTTPS proxy
+# URnetwork HTTPS proxy profile for Mihomo/Clash Meta
+# Import this file as a profile. Traffic is routed through the proxy by default.
+# No DIRECT fallback: if the proxy is unavailable, traffic will fail closed.
+# Anyone with this URL can use the proxy and consume the owner's free quota.
 mixed-port: 7890
 allow-lan: false
-mode: rule
+mode: global
 log-level: info
 
 proxies:
-  - name: "URnetwork Japan HTTPS"
+  - name: "URnetwork United States HTTPS"
     type: http
-    server: "06h4s5crie28bkrgci8554ifs490lfp0l98nas6orfllv5qcvua6nb2934.by-us-fmt-5-edge-0.bringyour.com"
-    port: 7155
+    server: "06h4rtrnr94ia7e7emo93obqpglqanrp9m6rj6u3rchrjckj945rl6999o.by-us-fmt-5-edge-4.bringyour.com"
+    port: 7119
     tls: true
 
 proxy-groups:
-  - name: "Proxy"
+  - name: "GLOBAL"
     type: select
     proxies:
-      - "URnetwork Japan HTTPS"
+      - "URnetwork United States HTTPS"
 
 rules:
-  - DOMAIN-SUFFIX,net.coffee,Proxy
-  - DOMAIN-SUFFIX,ipinfo.io,Proxy
-  - DOMAIN-SUFFIX,chatgpt.com,Proxy
-  - DOMAIN-SUFFIX,openai.com,Proxy
-  - DOMAIN-SUFFIX,oaistatic.com,Proxy
-  - DOMAIN-SUFFIX,oaiusercontent.com,Proxy
-  - DOMAIN-SUFFIX,claude.ai,Proxy
-  - DOMAIN-SUFFIX,anthropic.com,Proxy
-  - DOMAIN-SUFFIX,gemini.google.com,Proxy
-  - DOMAIN-SUFFIX,google.com,Proxy
-  - DOMAIN-SUFFIX,googleapis.com,Proxy
-  - GEOSITE,cn,DIRECT
-  - GEOIP,CN,DIRECT,no-resolve
-  - MATCH,Proxy
+  - MATCH,GLOBAL
