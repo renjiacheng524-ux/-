@@ -343,8 +343,9 @@
       metalness: 0.2
     });
 
-    var matEyeGlow = new THREE.MeshBasicMaterial({ color: 0xfaf7f0 });
-    var matEyeAccent = new THREE.MeshBasicMaterial({ color: 0xff5a2c });
+    var matEyeBase = new THREE.MeshBasicMaterial({ color: 0xfffdf8 });
+    var colorEyeIdle = new THREE.Color(0xfffdf8);
+    var colorEyeActive = new THREE.Color(0xff5a2c);
     var matPupil = new THREE.MeshBasicMaterial({ color: 0x111113 });
     var matCoreGlow = new THREE.MeshStandardMaterial({
       color: 0xff5a2c,
@@ -432,10 +433,10 @@
     visorRim.position.set(0, -0.02, 0.52);
     visorGroup.add(visorRim);
 
-    // 双眸 + 可动瞳孔（前置 z = 0.618 彻底清晰零遮挡）
+    // 对称双眸 + 可动瞳孔（前置 z = 0.618 彻底清晰零遮挡）
     var eyeLGroup = new THREE.Group();
     eyeLGroup.position.set(-0.18, 0.0, 0.618);
-    var eyeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.115, 10, 18), matEyeAccent);
+    var eyeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.115, 10, 18), matEyeBase);
     var pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), matPupil);
     pupilL.position.set(0, 0, 0.056);
     eyeLGroup.add(eyeL, pupilL);
@@ -443,11 +444,18 @@
 
     var eyeRGroup = new THREE.Group();
     eyeRGroup.position.set(0.18, 0.0, 0.618);
-    var eyeR = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.115, 10, 18), matEyeGlow);
+    var eyeR = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.115, 10, 18), matEyeBase);
     var pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), matPupil);
     pupilR.position.set(0, 0, 0.056);
     eyeRGroup.add(eyeR, pupilR);
     visorGroup.add(eyeRGroup);
+
+    // 开心微笑弧线（happy / playful / wave 时点亮）
+    var smileArc = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.013, 10, 24, Math.PI), matAccent);
+    smileArc.rotation.z = Math.PI;
+    smileArc.position.set(0, -0.095, 0.612);
+    smileArc.visible = false;
+    visorGroup.add(smileArc);
 
     var cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.02), matAccent);
     cheekL.position.set(-0.24, -0.145, 0.56);
@@ -586,7 +594,8 @@
       new THREE.TorusGeometry(1.16, 0.013, 12, 72),
       new THREE.MeshStandardMaterial({ color: 0x8f8a81, roughness: 0.38, metalness: 0.68 })
     );
-    orbitGimbal.rotation.set(1.15, 0.28, 0);
+    orbitGimbal.position.y = -0.36;
+    orbitGimbal.rotation.set(1.28, 0.18, 0);
     rootGroup.add(orbitGimbal);
 
     // 5. 伴飞无人机 MINI-BOT
@@ -801,6 +810,15 @@
         eyeRGroup.scale.set(1, eyeScaleY, 1);
       }
 
+      var isEyeActive =
+        state.mood === 'happy' ||
+        state.mood === 'excited' ||
+        state.waveMix > 0.4 ||
+        state.syncMix > 0.4 ||
+        state.explodeMix > 0.4;
+      matEyeBase.color.lerp(isEyeActive ? colorEyeActive : colorEyeIdle, dt * 10);
+      smileArc.visible = state.mood === 'happy' || state.mood === 'playful' || state.waveMix > 0.4;
+
       var eyeOffsetX = clamp(aim.x * 0.028, -0.032, 0.032);
       var eyeOffsetY = clamp(-aim.y * 0.022, -0.022, 0.022);
       eyeLGroup.position.x = -0.18 + eyeOffsetX;
@@ -810,7 +828,7 @@
 
       var orbitSpeed = 0.75 + state.syncMix * 2.4;
       orbitGimbal.rotation.z += dt * orbitSpeed * 0.55;
-      orbitGimbal.rotation.y = 0.28 + Math.sin(elapsed * 0.6) * 0.15;
+      orbitGimbal.rotation.y = 0.18 + Math.sin(elapsed * 0.6) * 0.12;
 
       var droneAngle = elapsed * (1.25 + state.syncMix * 2.6);
       var droneR = 1.2 + state.explodeMix * 0.22;
