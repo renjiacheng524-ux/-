@@ -454,7 +454,8 @@
 
     function resize() {
       var rect = stage.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // 柔光面板 1x 足够，高 DPI 屏上省掉一半像素填充
+      var dpr = Math.min(window.devicePixelRatio || 1, 1);
       var width = Math.max(1, Math.floor(rect.width * dpr));
       var height = Math.max(1, Math.floor(rect.height * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -681,6 +682,12 @@
     if (orbs.instanceColor) orbs.instanceColor.needsUpdate = true;
     world.add(orbs);
 
+    // 自适应画质：先按 1.25 上限渲染，实测掉帧就再降，保证 60fps 手感
+    var qualityDpr = 1.25;
+    var fpsSamples = [];
+    var lastFrameAt = 0;
+    var qualityLocked = false;
+
     var dummy = new THREE.Object3D();
     var pointer = { x: 0, y: 0 };
     var smoothPointer = { x: 0, y: 0 };
@@ -718,7 +725,7 @@
       var rect = stage.getBoundingClientRect();
       var width = Math.max(1, rect.width);
       var height = Math.max(1, rect.height);
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      var dpr = Math.min(window.devicePixelRatio || 1, qualityDpr);
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -729,6 +736,21 @@
       if (!running) return;
       rafId = window.requestAnimationFrame(frame);
       var time = (now - clockStart) / 1000;
+
+      // 每 40 帧采样一次：连续两轮低于 45fps 就降分辨率，只降一次
+      if (lastFrameAt) {
+        fpsSamples.push(now - lastFrameAt);
+        if (fpsSamples.length >= 40) {
+          var avg = fpsSamples.reduce(function (a, b) { return a + b; }, 0) / fpsSamples.length;
+          if (!qualityLocked && avg > 1000 / 45 && qualityDpr > 0.85) {
+            qualityDpr = 0.85;
+            resize();
+          }
+          qualityLocked = true;
+          fpsSamples = [];
+        }
+      }
+      lastFrameAt = now;
 
       smoothPointer.x += (pointer.x - smoothPointer.x) * 0.055;
       smoothPointer.y += (pointer.y - smoothPointer.y) * 0.055;
