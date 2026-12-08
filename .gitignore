@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 test_image.png
 result.png
+site-src/node_modules/
+site-src/dist/

@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from 'react';
+import { Application } from '@splinetool/runtime';
+import { cn } from '@/lib/utils';
+
+interface SplineSceneProps {
+  scene: string;
+  className?: string;
+  onLoad?: () => void;
+}
+
+/**
+ * 21st.dev `serafim/splite` 真实 Spline 3D 场景播放器（直接运行本地打包的 .splinecode，零 Next.js 限制）
+ */
+export function SplineScene({ scene, className, onLoad }: SplineSceneProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let disposed = false;
+    let app: Application | null = null;
+
+    try {
+      app = new Application(canvas);
+      app
+        .load(scene)
+        .then(() => {
+          if (disposed) return;
+          setReady(true);
+          onLoad?.();
+        })
+        .catch((err) => {
+          console.warn('[SplineScene] failed to load scene:', err);
+          if (!disposed) setFailed(true);
+        });
+    } catch (err) {
+      console.warn('[SplineScene] WebGL init failed:', err);
+      setFailed(true);
+    }
+
+    return () => {
+      disposed = true;
+      try {
+        app?.dispose();
+      } catch {
+        /* noop */
+      }
+    };
+  }, [scene, onLoad]);
+
+  return (
+    <div className={cn('relative w-full h-full overflow-hidden', className)}>
+      {!ready && !failed && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="h-9 w-9 rounded-full border-2 border-[#FF5A26]/30 border-t-[#FF5A26] animate-spin" />
+        </div>
+      )}
+      {failed && (
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_45%,rgba(255,90,38,0.16),transparent_55%)] pointer-events-none" />
+      )}
+      <canvas
+        ref={canvasRef}
+        className={cn(
+          'block w-full h-full transition-opacity duration-700',
+          ready ? 'opacity-100' : 'opacity-0',
+        )}
+      />
+    </div>
+  );
+}
