@@ -216,9 +216,11 @@
   font-size: 11.5px;
   line-height: 1.78;
   color: var(--ink-muted);
-  overflow-x: auto;
-  white-space: pre;
-  -webkit-overflow-scrolling: touch;
+  /* 小屏自动换行，大屏保持原样换行点 */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .ok-code b {
@@ -796,6 +798,12 @@
 }
 
 @media (max-width: 719px) {
+  .ok-code {
+    font-size: 10.5px;
+    line-height: 1.72;
+    padding: 12px 13px;
+  }
+
   .ok-spotlight-grid {
     grid-template-columns: minmax(0, 1fr);
   }
