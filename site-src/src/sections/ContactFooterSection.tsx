@@ -144,7 +144,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                   石家庄铁道大学 · 机械电子工程 <span className="mx-1 text-[#FF8C5A]">×</span> 石铁大 AI Lab
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
-                  开源组件实装：21st.dev Spline 3D 机器人、Three.js RobotExpressive.glb、Aceternity UI（Spotlight / 3D Card / Timeline / BackgroundBeams / FloatingDock）、Magic UI（AnimatedBeam / BorderBeam / ShimmerButton / MagicCard / NumberTicker / Marquee）、Scrolltide WebGL2 &amp; Fontshare。
+                  开源组件实装：Three.js 物理折射核心（MeshTransmissionMaterial）、21st.dev Spline 3D、RobotExpressive.glb、Aceternity UI（Spotlight / 3D Card / Timeline / BackgroundBeams / FloatingDock）、Magic UI（AnimatedBeam / BorderBeam / ShimmerButton / MagicCard / NumberTicker / Marquee）、Scrolltide WebGL2（ORBS &amp; CONTOURS）与 Fontshare。
                 </p>
               </div>
             </div>
@@ -159,10 +159,10 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
             <div>
               <h3 className="font-mono text-[11px] tracking-[0.16em] text-neutral-500 uppercase">网站章节</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-neutral-300">
-                <li><a href="#hero" className="hover:text-[#FF8C5A] transition-colors">00 · 全屏 3D 开幕舞台</a></li>
-                <li><a href="#manifesto" className="hover:text-[#FF8C5A] transition-colors">01 · 工程信念宣言</a></li>
-                <li><a href="#robot-lab" className="hover:text-[#FF8C5A] transition-colors">02 · 3D 骨骼小人与光束中枢</a></li>
-                <li><a href="#pavilions" className="hover:text-[#FF8C5A] transition-colors">03 · 五大探索展馆</a></li>
+                <li><a href="#hero" className="hover:text-[#FF8C5A] transition-colors">00 · 物理折射 3D 开幕舞台</a></li>
+                <li><a href="#manifesto" className="hover:text-[#FF8C5A] transition-colors">01 · 暖白画廊工程宣言</a></li>
+                <li><a href="#pavilions" className="hover:text-[#FF8C5A] transition-colors">02 · 探索展馆与光学画作</a></li>
+                <li><a href="#robot-lab" className="hover:text-[#FF8C5A] transition-colors">03 · 双引擎 3D 实验室</a></li>
                 <li><a href="#ai-lab" className="hover:text-[#FF8C5A] transition-colors">04 · 石铁大 AI Lab</a></li>
                 <li><a href="#roadmap" className="hover:text-[#FF8C5A] transition-colors">05 · 成长时间轴</a></li>
               </ul>
@@ -184,11 +184,11 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
             <div>
               <h3 className="font-mono text-[11px] tracking-[0.16em] text-neutral-500 uppercase">生态组件溯源</h3>
               <p className="mt-4 text-xs leading-6 text-neutral-400">
-                3D 资产：21st.dev (serafim/splite)、Three.js (RobotExpressive.glb)。
+                3D 引擎：Three.js MeshTransmissionMaterial 折射核心、21st.dev (serafim/splite)、RobotExpressive.glb。
                 <br />
                 UI 组件：Aceternity UI、Magic UI 官方源码注册表直接安装。
                 <br />
-                着色器与排版：Scrolltide WebGL2 整数哈希框架、Fontshare (Clash Display / Satoshi / Cabinet Grotesk)。
+                着色器与排版：Scrolltide WebGL2（ORBS &amp; CONTOURS）、Fontshare (Clash Display / Satoshi / Cabinet Grotesk)。
               </p>
             </div>
           </div>

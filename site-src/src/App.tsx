@@ -4,6 +4,8 @@ import Lenis from 'lenis';
 import { Bot, Compass, Cpu, Flame, Home, Layers, Mail, Terminal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FloatingDock } from '@/components/ui/floating-dock';
+import { ScrollCinemaRail } from '@/components/ScrollCinemaRail';
+import { MagneticCursor } from '@/components/MagneticCursor';
 import { HeroCinema } from '@/sections/HeroCinema';
 import { ManifestoSection } from '@/sections/ManifestoSection';
 import { RobotLabSection } from '@/sections/RobotLabSection';
@@ -94,8 +96,8 @@ export function App() {
   const dockItems = [
     { title: '首页 3D', icon: <Home className="h-full w-full" />, href: '#hero' },
     { title: '工程宣言', icon: <Compass className="h-full w-full" />, href: '#manifesto' },
-    { title: '骨骼机器人', icon: <Bot className="h-full w-full text-[#FF8C5A]" />, href: '#robot-lab' },
-    { title: '探索展馆', icon: <Layers className="h-full w-full" />, href: '#pavilions' },
+    { title: '视觉展馆', icon: <Layers className="h-full w-full" />, href: '#pavilions' },
+    { title: '3D 实验室', icon: <Bot className="h-full w-full text-[#FF8C5A]" />, href: '#robot-lab' },
     { title: 'AI Lab', icon: <Flame className="h-full w-full" />, href: '#ai-lab' },
     { title: '成长路线', icon: <Cpu className="h-full w-full" />, href: '#roadmap' },
     { title: '联系我', icon: <Mail className="h-full w-full" />, href: '#contact' },
@@ -110,9 +112,12 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#050507] text-[#F5F5F7]">
+      <ScrollCinemaRail />
+      <MagneticCursor />
       <main>
         <HeroCinema onOpenCmd={() => setCmdOpen(true)} />
         <ManifestoSection />
+        <PavilionsSection />
         <RobotLabSection
           robotAction={robotAction}
           robotMood={robotMood}
@@ -120,7 +125,6 @@ export function App() {
           onMoodChange={setRobotMood}
           onNotify={notify}
         />
-        <PavilionsSection />
         <AILabSection onCelebrate={() => notify('石铁大 AI Lab，一起把想法做成真实的作品！')} />
         <RoadmapSection />
         <ContactFooterSection onNotify={notify} />

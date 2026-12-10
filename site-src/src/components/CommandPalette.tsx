@@ -34,7 +34,13 @@ export function CommandPalette({
 
   const jump = (id: string) => {
     onClose();
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 80);
+    window.setTimeout(() => {
+      const dest = document.getElementById(id);
+      if (!dest) return;
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (el: HTMLElement, opts: { offset: number }) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(dest, { offset: -72 });
+      else dest.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
   };
 
   const copy = (val: string, label: string) => {
@@ -46,7 +52,7 @@ export function CommandPalette({
   };
 
   const commands: CmdAction[] = [
-    { title: '跳转：全屏 3D 机器人首屏', hint: '#hero', run: () => jump('hero') },
+    { title: '跳转：物理折射 3D 机械核心首屏', hint: '#hero', run: () => jump('hero') },
     { title: '跳转：Three.js 骨骼小人与光束', hint: '#robot-lab', run: () => jump('robot-lab') },
     { title: '3D 骨骼小人：跳舞 (Dance)', hint: 'Three.js', run: () => { jump('robot-lab'); onRobotAction('Dance'); } },
     { title: '3D 骨骼小人：挥手 (Wave)', hint: 'Three.js', run: () => { jump('robot-lab'); onRobotAction('Wave'); } },

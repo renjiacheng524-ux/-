@@ -1,12 +1,15 @@
 import { forwardRef, useRef, useState } from 'react';
-import { Bot, CheckCircle2, Code2, Cpu, Sparkles, Zap } from 'lucide-react';
+import { Bot, CheckCircle2, Code2, Cpu, Layers, Sparkles, Zap } from 'lucide-react';
 import { AnimatedBeam } from '@/components/ui/animated-beam';
 import { BorderBeam } from '@/components/ui/border-beam';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { ShimmerButton } from '@/components/ui/shimmer-button';
+import { SplineScene } from '@/components/ui/splite';
 import { RobotExpressiveStage, type RobotAction, type RobotMood } from '@/components/RobotExpressiveStage';
 import { SQUAD_SCENARIOS, type SquadScenario } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
+
+type LabEngine = 'spline' | 'three';
 
 const NodeBox = forwardRef<
   HTMLButtonElement,
@@ -22,6 +25,7 @@ const NodeBox = forwardRef<
   <button
     ref={ref}
     type="button"
+    data-cursor="触发动作"
     onClick={onClick}
     className={cn(
       'relative z-10 flex flex-col items-center gap-1.5 rounded-2xl border px-3.5 py-3 text-center transition-all cursor-pointer',
@@ -53,6 +57,7 @@ export function RobotLabSection({
   onMoodChange: (m: RobotMood) => void;
   onNotify: (msg: string) => void;
 }) {
+  const [engine, setEngine] = useState<LabEngine>('spline');
   const [scenarioId, setScenarioId] = useState<SquadScenario['id']>('lab');
   const [focusedStep, setFocusedStep] = useState<number>(0);
   const [pulseCount, setPulseCount] = useState(0);
@@ -69,21 +74,29 @@ export function RobotLabSection({
   const handleSelectScenario = (next: SquadScenario) => {
     setScenarioId(next.id);
     setFocusedStep(0);
+    setEngine('three');
     onActionChange(next.robotAction);
-    onNotify(`已切换场景「${next.label}」，3D 机器人同步动作：${next.robotAction}`);
+    onNotify(`已切换场景「${next.label}」，骨骼小人同步动作：${next.robotAction}`);
   };
 
   const handleTriggerSynergy = () => {
     setPulseCount((c) => c + 1);
+    setEngine('three');
     onActionChange('Dance');
     onMoodChange('Surprised');
     onNotify(`协同推演已触发：${scenario.outcome.title}`);
   };
 
+  const triggerNodeAction = (stepIndex: number, action: RobotAction) => {
+    setFocusedStep(stepIndex);
+    setEngine('three');
+    onActionChange(action);
+  };
+
   return (
     <section
       id="robot-lab"
-      className="relative bg-[#050507] py-24 sm:py-32 border-b border-white/10"
+      className="relative bg-[#050507] py-20 sm:py-28 border-b border-white/10"
       aria-labelledby="robotLabHeading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -92,30 +105,114 @@ export function RobotLabSection({
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#FF5A26] uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF5A26]" />
-                <span>02 / THREE.JS ROBOT &amp; ANIMATED BEAM</span>
+                <span>03 / INTERACTIVE 3D LAB · SPLINE × THREE.JS</span>
               </div>
-              <h2 id="robotLabHeading" className="mt-3 font-display text-3xl font-bold leading-[1.16] tracking-[-0.015em] text-white sm:text-4xl lg:text-[42px]">
-                可动骨骼<span className="mx-1.5 text-[#FF8C5A]">3D</span>小人与
+              <h2
+                id="robotLabHeading"
+                className="mt-3 font-display text-3xl font-bold leading-[1.16] tracking-[-0.015em] text-white sm:text-4xl lg:text-[42px]"
+              >
+                双引擎<span className="mx-1.5 text-[#FF8C5A]">3D</span>互动人与
                 <br className="hidden sm:block" />
                 多智能体光束中枢
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-neutral-400 sm:text-base">
-              左侧直连 Three.js 官方 CC0 骨骼模型 <code className="font-mono text-neutral-200">RobotExpressive.glb</code>
-              ；右侧使用 Magic UI 官方 <code className="font-mono text-neutral-200">AnimatedBeam</code> 连接四枚智能体节点，协同状态实时驱动机器人动作。
+              左侧支持实时切换 <code className="font-mono text-neutral-200">21st.dev Spline 3D</code> 雕塑追视与 <code className="font-mono text-neutral-200">Three.js RobotExpressive.glb</code> 可动骨骼小人；点击右侧任意智能体节点或「启动协同推演」即可直接驱动动作。
             </p>
           </div>
         </BlurFade>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-          {/* 左：Three.js 官方可动骨骼 3D 小人舞台 */}
-          <div className="lg:col-span-6">
-            <RobotExpressiveStage
-              action={robotAction}
-              mood={robotMood}
-              onActionChange={onActionChange}
-              onMoodChange={onMoodChange}
-            />
+          {/* 左：双引擎切换胶囊 + 3D 互动舞台 */}
+          <div className="lg:col-span-6 flex flex-col gap-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0A0A0E] p-2">
+              <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:items-center" role="group" aria-label="切换左侧 3D 引擎">
+                <button
+                  type="button"
+                  data-engine="spline"
+                  data-cursor="雕塑追视"
+                  onClick={() => setEngine('spline')}
+                  className={cn(
+                    'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer',
+                    engine === 'spline'
+                      ? 'bg-white text-black font-semibold shadow-sm'
+                      : 'text-neutral-400 hover:bg-white/5 hover:text-white',
+                  )}
+                >
+                  <Layers className="h-3.5 w-3.5 shrink-0" />
+                  <span>Spline 3D 雕塑</span>
+                </button>
+                <button
+                  type="button"
+                  data-engine="three"
+                  data-cursor="骨骼动作"
+                  onClick={() => setEngine('three')}
+                  className={cn(
+                    'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer',
+                    engine === 'three'
+                      ? 'bg-[#FF5A26] text-white font-semibold shadow-[0_0_20px_rgba(255,90,38,0.4)]'
+                      : 'text-neutral-400 hover:bg-white/5 hover:text-white',
+                  )}
+                >
+                  <Bot className="h-3.5 w-3.5 shrink-0" />
+                  <span>Three.js 骨骼人</span>
+                </button>
+              </div>
+              <span className="hidden sm:inline font-mono text-[10px] tracking-[0.12em] text-neutral-500 pr-2">
+                {engine === 'spline' ? 'CURSOR TRACKING' : '14 CLIPS · 3 MORPHS'}
+              </span>
+            </div>
+
+            {engine === 'spline' ? (
+              <div
+                data-cursor="移动鼠标追视"
+                className="relative flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0A0A0E] p-4 sm:p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                  <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-neutral-400 uppercase">
+                    <span className="h-2 w-2 rounded-full bg-[#FF5A26] shadow-[0_0_10px_#FF5A26]" />
+                    <span>21ST.DEV // SERAFIM SPLINEBOT</span>
+                  </div>
+                  <span className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-neutral-300">
+                    移动鼠标实时转头 · 单 WebGL 独占
+                  </span>
+                </div>
+
+                <div className="relative h-[400px] sm:h-[440px] w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_62%_64%_at_50%_46%,rgba(255,90,38,0.22),rgba(125,211,252,0.06)_52%,#0A0A0E_82%)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(circle, rgba(255,255,255,0.22) 1px, transparent 1px)',
+                      backgroundSize: '26px 26px',
+                    }}
+                  />
+                  <SplineScene scene="./models/robot.splinecode" className="relative z-10 h-full w-full" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10 font-mono text-[11px] text-neutral-400">
+                  <span>实时加载自 ./models/robot.splinecode</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEngine('three');
+                      onActionChange('Wave');
+                    }}
+                    className="text-[#FF8C5A] hover:underline cursor-pointer"
+                  >
+                    切换为 Three.js 骨骼编排 →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <RobotExpressiveStage
+                action={robotAction}
+                mood={robotMood}
+                onActionChange={onActionChange}
+                onMoodChange={onMoodChange}
+              />
+            )}
           </div>
 
           {/* 右：Magic UI AnimatedBeam + BorderBeam 协同蓝图 */}
@@ -130,7 +227,7 @@ export function RobotLabSection({
                       type="button"
                       onClick={() => handleSelectScenario(item)}
                       className={cn(
-                        'rounded-xl px-3.5 py-2 text-xs font-medium transition-all',
+                        'rounded-xl px-3.5 py-2 text-xs font-medium transition-all cursor-pointer',
                         active
                           ? 'bg-white text-black font-semibold'
                           : 'text-neutral-400 hover:bg-white/5 hover:text-white',
@@ -144,6 +241,7 @@ export function RobotLabSection({
 
               <ShimmerButton
                 type="button"
+                data-cursor="触发协作"
                 onClick={handleTriggerSynergy}
                 shimmerColor="#FFB347"
                 background="#FF5A26"
@@ -159,7 +257,7 @@ export function RobotLabSection({
             {/* Magic UI AnimatedBeam 节点网络图 */}
             <div
               ref={containerRef}
-              className="relative flex min-h-[290px] w-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0A0A0E] p-6 sm:p-8 overflow-hidden"
+              className="relative flex min-h-[300px] w-full flex-col justify-between rounded-3xl border border-white/10 bg-[#0A0A0E] p-6 sm:p-8 overflow-hidden"
             >
               <div className="relative z-10 flex items-center justify-between gap-4">
                 <NodeBox
@@ -168,10 +266,7 @@ export function RobotLabSection({
                   label={scenario.steps[0].role}
                   sub="LLM 任务拆解"
                   icon={<Sparkles className="h-5 w-5 text-[#FFB347]" />}
-                  onClick={() => {
-                    setFocusedStep(0);
-                    onActionChange('Yes');
-                  }}
+                  onClick={() => triggerNodeAction(0, 'Yes')}
                 />
                 <NodeBox
                   ref={mechaRef}
@@ -179,14 +274,10 @@ export function RobotLabSection({
                   label={scenario.steps[1].role}
                   sub="SolidWorks / STM32"
                   icon={<Cpu className="h-5 w-5 text-[#FF5A26]" />}
-                  onClick={() => {
-                    setFocusedStep(1);
-                    onActionChange('Walking');
-                  }}
+                  onClick={() => triggerNodeAction(1, 'Walking')}
                 />
               </div>
 
-              {/* 中心 AI Agent Core */}
               <div className="relative z-10 my-5 flex justify-center">
                 <div
                   ref={centerRef}
@@ -203,10 +294,7 @@ export function RobotLabSection({
                   label={scenario.steps[2].role}
                   sub="脚本与视觉识别"
                   icon={<Code2 className="h-5 w-5 text-sky-400" />}
-                  onClick={() => {
-                    setFocusedStep(2);
-                    onActionChange('Wave');
-                  }}
+                  onClick={() => triggerNodeAction(2, 'Wave')}
                 />
                 <NodeBox
                   ref={qaRef}
@@ -214,10 +302,7 @@ export function RobotLabSection({
                   label={scenario.steps[3].role}
                   sub="压测与验收交付"
                   icon={<CheckCircle2 className="h-5 w-5 text-emerald-400" />}
-                  onClick={() => {
-                    setFocusedStep(3);
-                    onActionChange('ThumbsUp');
-                  }}
+                  onClick={() => triggerNodeAction(3, 'ThumbsUp')}
                 />
               </div>
 
@@ -280,7 +365,7 @@ export function RobotLabSection({
                 <span className="rounded-md border border-[#FF5A26]/40 bg-[#FF5A26]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#FF8C5A]">
                   {pulseCount > 0 ? `协同推演完成 · #0${pulseCount}` : `节点聚焦 · ${scenario.steps[focusedStep].role}`}
                 </span>
-                <span className="font-mono text-[11px] text-neutral-500">点击上方 4 个节点可联动 3D 机器人</span>
+                <span className="font-mono text-[11px] text-neutral-500">点击节点可自动切换骨骼动作联动</span>
               </div>
 
               <h3 className="mt-3 font-display text-lg font-bold text-white">{scenario.outcome.title}</h3>
