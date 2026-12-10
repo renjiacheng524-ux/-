@@ -146,39 +146,6 @@ html[data-xray="on"] footer {
   border-color: rgba(232, 93, 42, 0.24) !important;
 }
 
-/* 暖石画廊区（工程宣言与成长路线）在 X-Ray 下反转成高对比深石墨工程图纸 */
-html[data-xray="on"] [data-travertine],
-html[data-xray="on"] [data-travertine] > div {
-  background-color: transparent !important;
-  color: #f3f0ea !important;
-}
-
-html[data-xray="on"] [data-travertine] h2,
-html[data-xray="on"] [data-travertine] h3,
-html[data-xray="on"] [data-travertine] h4,
-html[data-xray="on"] [data-travertine] p,
-html[data-xray="on"] [data-travertine] strong,
-html[data-xray="on"] [data-travertine] figcaption,
-html[data-xray="on"] [data-travertine] code {
-  color: #f3f0ea !important;
-}
-
-html[data-xray="on"] [data-travertine] [data-cad-box] {
-  background-color: rgba(12, 15, 22, 0.88) !important;
-  color: #f3f0ea !important;
-  border-color: rgba(232, 93, 42, 0.42) !important;
-}
-
-html[data-xray="on"] [data-travertine] [data-cad-box] * {
-  color: #e8e6e1 !important;
-}
-
-html[data-xray="on"] [data-travertine] [data-cad-box] svg circle,
-html[data-xray="on"] [data-travertine] [data-cad-box] svg line,
-html[data-xray="on"] [data-travertine] [data-cad-box] svg rect {
-  stroke: rgba(243, 240, 234, 0.65);
-}
-
 html[data-xray="on"] [data-cad-box] {
   outline: 1px dashed rgba(232, 93, 42, 0.56) !important;
   outline-offset: -1px;

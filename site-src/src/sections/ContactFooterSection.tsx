@@ -247,7 +247,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
               <h3 className="font-mono text-[11px] tracking-[0.18em] text-[#5C5B57] uppercase">01 / 网站章节</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-[#9A9893]">
                 <li><a href="#hero" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">00 · Spline 3D 追视取景控制台</a></li>
-                <li><a href="#manifesto" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">01 · 暖石画廊工程宣言与齿轮仪</a></li>
+                <li><a href="#manifesto" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">01 · 黑曜工程宣言与谐波齿轮仪</a></li>
                 <li><a href="#pavilions" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">02 · 黑曜线稿展馆与 CV 锁定</a></li>
                 <li><a href="#robot-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">03 · 黑曜 3D 骨骼与热敏实验室</a></li>
                 <li><a href="#ai-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">04 · 石铁大 AI Lab 地形特展</a></li>

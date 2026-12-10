@@ -55,20 +55,20 @@ export function PrecisionCadInstrument() {
         onPointerEnter={() => setHovering(true)}
         onPointerLeave={() => setHovering(false)}
         onPointerMove={handlePointerMove}
-        className="relative overflow-hidden rounded-3xl border border-black/12 bg-[#FAF8F4] p-6 sm:p-7 shadow-[0_24px_60px_rgba(20,20,22,0.08)] select-none"
+        className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#111114] p-6 sm:p-7 shadow-[0_24px_65px_rgba(0,0,0,0.55)] select-none"
       >
         {/* 建筑制图角标星 */}
-        <span aria-hidden="true" className="absolute left-4 top-4 font-mono text-xs text-black/30">+</span>
-        <span aria-hidden="true" className="absolute right-4 top-4 font-mono text-xs text-black/30">+</span>
+        <span aria-hidden="true" className="absolute left-4 top-4 font-mono text-xs text-white/25">+</span>
+        <span aria-hidden="true" className="absolute right-4 top-4 font-mono text-xs text-white/25">+</span>
 
-        <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-black/55 uppercase">
+        <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-[#9A9893] uppercase">
           <span>HARMONIC ACTUATOR // SPEC-01</span>
-          <span className="rounded-full border border-[#E85D2A]/35 bg-[#E85D2A]/10 px-2.5 py-0.5 text-[#E85D2A] font-semibold tabular-nums">
+          <span className="rounded-full border border-[#E85D2A]/45 bg-[#E85D2A]/15 px-2.5 py-0.5 text-[#E85D2A] font-semibold tabular-nums">
             θ {formattedDeg}°
           </span>
         </div>
 
-        {/* 高精度 Dieter Rams / CAD 机械齿轮工程矢量装置（纯炭黑 + 信号铜橙） */}
+        {/* 高精度黑曜发光谐波齿轮工程矢量仪表（钛白 × 信号铜橙） */}
         <div className="relative mx-auto aspect-square w-full max-w-[300px]">
           <svg
             viewBox="0 0 360 360"
@@ -78,21 +78,21 @@ export function PrecisionCadInstrument() {
           >
             <defs>
               <radialGradient id="cadSurface" cx="50%" cy="46%" r="54%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="68%" stopColor="#F3F0EA" />
-                <stop offset="100%" stopColor="#E7E3D8" />
+                <stop offset="0%" stopColor="#1C1C22" />
+                <stop offset="68%" stopColor="#121216" />
+                <stop offset="100%" stopColor="#0A0A0D" />
               </radialGradient>
               <linearGradient id="copperArc" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#E85D2A" />
-                <stop offset="100%" stopColor="#141416" />
+                <stop offset="100%" stopColor="#E8E6E1" />
               </linearGradient>
             </defs>
 
-            <circle cx="180" cy="180" r="164" fill="url(#cadSurface)" stroke="#141416" strokeOpacity="0.14" strokeWidth="1" />
-            <circle cx="180" cy="180" r="154" fill="none" stroke="#141416" strokeOpacity="0.08" strokeDasharray="3 4" strokeWidth="1" />
+            <circle cx="180" cy="180" r="164" fill="url(#cadSurface)" stroke="#E8E6E1" strokeOpacity="0.14" strokeWidth="1" />
+            <circle cx="180" cy="180" r="154" fill="none" stroke="#E8E6E1" strokeOpacity="0.1" strokeDasharray="3 4" strokeWidth="1" />
 
-            <line x1="12" y1="180" x2="348" y2="180" stroke="#141416" strokeOpacity="0.12" strokeWidth="1" />
-            <line x1="180" y1="12" x2="180" y2="348" stroke="#141416" strokeOpacity="0.12" strokeWidth="1" />
+            <line x1="12" y1="180" x2="348" y2="180" stroke="#E8E6E1" strokeOpacity="0.12" strokeWidth="1" />
+            <line x1="180" y1="12" x2="180" y2="348" stroke="#E8E6E1" strokeOpacity="0.12" strokeWidth="1" />
 
             {OUTER_TICKS.map((deg) => {
               const major = deg % 30 === 0;
@@ -106,8 +106,8 @@ export function PrecisionCadInstrument() {
                   y1={180 + Math.sin(rad) * r1}
                   x2={180 + Math.cos(rad) * r2}
                   y2={180 + Math.sin(rad) * r2}
-                  stroke={major ? '#E85D2A' : '#141416'}
-                  strokeOpacity={major ? 0.8 : 0.25}
+                  stroke={major ? '#E85D2A' : '#E8E6E1'}
+                  strokeOpacity={major ? 0.9 : 0.25}
                   strokeWidth={major ? 1.6 : 0.9}
                 />
               );
@@ -115,8 +115,8 @@ export function PrecisionCadInstrument() {
 
             {/* 外环 24 齿主动传动齿轮 */}
             <g transform={`rotate(${angleDeg} 180 180)`}>
-              <circle cx="180" cy="180" r="118" fill="none" stroke="#141416" strokeOpacity="0.22" strokeWidth="1.2" />
-              <circle cx="180" cy="180" r="102" fill="none" stroke="#141416" strokeOpacity="0.58" strokeWidth="2.2" />
+              <circle cx="180" cy="180" r="118" fill="none" stroke="#E8E6E1" strokeOpacity="0.22" strokeWidth="1.2" />
+              <circle cx="180" cy="180" r="102" fill="none" stroke="#E8E6E1" strokeOpacity="0.58" strokeWidth="2.2" />
               {GEAR_TEETH.map((deg) => (
                 <rect
                   key={deg}
@@ -125,8 +125,8 @@ export function PrecisionCadInstrument() {
                   width={8}
                   height={14}
                   rx={1.5}
-                  fill="#141416"
-                  fillOpacity="0.86"
+                  fill="#E8E6E1"
+                  fillOpacity="0.85"
                   transform={`rotate(${deg} 180 180)`}
                 />
               ))}
@@ -146,7 +146,7 @@ export function PrecisionCadInstrument() {
 
             {/* 内圈反向啮合 12 齿行星芯 */}
             <g transform={`rotate(${counterDeg} 180 180)`}>
-              <circle cx="180" cy="180" r="64" fill="#FAF8F4" stroke="#141416" strokeOpacity="0.72" strokeWidth="2" />
+              <circle cx="180" cy="180" r="64" fill="#111114" stroke="#E8E6E1" strokeOpacity="0.65" strokeWidth="2" />
               {INNER_TEETH.map((deg) => (
                 <rect
                   key={deg}
@@ -166,29 +166,29 @@ export function PrecisionCadInstrument() {
                   y1="180"
                   x2="180"
                   y2="122"
-                  stroke="#141416"
-                  strokeOpacity="0.4"
+                  stroke="#E8E6E1"
+                  strokeOpacity="0.35"
                   strokeWidth="3"
                   transform={`rotate(${deg} 180 180)`}
                 />
               ))}
-              <circle cx="180" cy="180" r="24" fill="#141416" />
+              <circle cx="180" cy="180" r="24" fill="#18181C" stroke="#E8E6E1" strokeOpacity="0.25" strokeWidth="1" />
               <circle cx="180" cy="180" r="10" fill="#E85D2A" />
-              <circle cx="180" cy="180" r="3.5" fill="#FAF8F4" />
+              <circle cx="180" cy="180" r="3.5" fill="#F3F0EA" />
             </g>
           </svg>
         </div>
 
         {/* 实体谐波齿比 × 转速交互调校盘 */}
         <div
-          className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-black/10 bg-[#F3F0EA]/85 p-3"
+          className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-[#0C0C10]/90 p-3"
           onPointerEnter={(e) => {
             e.stopPropagation();
             setHovering(false);
           }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] tracking-[0.12em] text-black/55 uppercase">GEAR RATIO</span>
+            <span className="font-mono text-[10px] tracking-[0.12em] text-[#9A9893] uppercase">GEAR RATIO</span>
             <div className="flex items-center gap-1" role="group" aria-label="选择谐波减速齿比">
               {RATIOS.map((r) => (
                 <button
@@ -201,8 +201,8 @@ export function PrecisionCadInstrument() {
                   className={cn(
                     'rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer',
                     ratio === r
-                      ? 'bg-[#141416] text-[#FAF8F4]'
-                      : 'border border-black/10 bg-white text-black/65 hover:text-[#141416]',
+                      ? 'bg-[#E85D2A] text-white'
+                      : 'border border-white/10 bg-[#18181C] text-[#9A9893] hover:text-[#E8E6E1]',
                   )}
                 >
                   1:{r.toFixed(2)}
@@ -212,7 +212,7 @@ export function PrecisionCadInstrument() {
           </div>
 
           <div className="flex items-center gap-3">
-            <label htmlFor="cad-rpm-slider" className="font-mono text-[10px] tracking-[0.12em] text-black/55 uppercase shrink-0">
+            <label htmlFor="cad-rpm-slider" className="font-mono text-[10px] tracking-[0.12em] text-[#9A9893] uppercase shrink-0">
               DRIVE RPM
             </label>
             <input
@@ -236,23 +236,23 @@ export function PrecisionCadInstrument() {
         </div>
 
         {/* 底部实时公差与扭矩元数据栏 */}
-        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-black/10 pt-3 font-mono text-[10px]">
+        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-3 font-mono text-[10px]">
           <div>
-            <span className="block text-black/45">TORQUE</span>
-            <span className="font-semibold text-[#141416] tabular-nums">{torqueNm} N·m</span>
+            <span className="block text-[#5C5B57]">TORQUE</span>
+            <span className="font-semibold text-[#E8E6E1] tabular-nums">{torqueNm} N·m</span>
           </div>
           <div>
-            <span className="block text-black/45">RATIO</span>
-            <span className="font-semibold text-[#141416] tabular-nums">1 : {ratio.toFixed(2)} SYNC</span>
+            <span className="block text-[#5C5B57]">RATIO</span>
+            <span className="font-semibold text-[#E8E6E1] tabular-nums">1 : {ratio.toFixed(2)} SYNC</span>
           </div>
           <div className="text-right">
-            <span className="block text-black/45">TOLERANCE</span>
+            <span className="block text-[#5C5B57]">TOLERANCE</span>
             <span className="font-semibold text-[#E85D2A]">±0.02mm</span>
           </div>
         </div>
       </div>
 
-      <figcaption className="flex items-center justify-between px-1 font-mono text-[11px] text-black/55">
+      <figcaption className="flex items-center justify-between px-1 font-mono text-[11px] text-[#5C5B57]">
         <span>FIG. 01 — HARMONIC DRIVE CALIBRATION</span>
         <span>拨动齿比与转速调校啮合</span>
       </figcaption>

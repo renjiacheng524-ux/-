@@ -331,11 +331,11 @@ export function RobotLabSection({
               />
             </div>
 
-            {/* Teenage Engineering 档案风实时热敏打印工程交付回执单 */}
-            <div className="relative overflow-hidden rounded-2xl border border-black/15 bg-[#FAF8F4] text-[#141416] shadow-[0_18px_46px_rgba(0,0,0,0.45)]">
-              <BorderBeam size={110} duration={7} colorFrom="#E85D2A" colorTo="#141416" />
+            {/* 黑曜碳感实时热敏打印工程交付回执单 */}
+            <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#111114] text-[#E8E6E1] shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+              <BorderBeam size={110} duration={7} colorFrom="#E85D2A" colorTo="#9A9893" />
               <div className="p-5 font-mono">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-black/20 pb-2.5 text-[10px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-white/15 pb-2.5 text-[10px]">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#E85D2A]">
                     <Printer className="h-3.5 w-3.5" />
                     <span>THERMAL SLIP // #RJC-{String(Math.max(1, pulseCount)).padStart(3, '0')}</span>
@@ -344,21 +344,21 @@ export function RobotLabSection({
                     type="button"
                     data-cursor="盖章复制"
                     onClick={handleCopySlip}
-                    className="inline-flex items-center gap-1 rounded border border-black/15 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#141416] hover:border-[#E85D2A] hover:text-[#E85D2A] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border border-white/15 bg-[#18181C] px-2.5 py-0.5 text-[10px] font-semibold text-[#E8E6E1] hover:border-[#E85D2A] hover:text-[#E85D2A] transition-colors cursor-pointer"
                   >
                     {receiptCopied ? <Check className="h-3 w-3 text-[#E85D2A]" /> : null}
                     <span>{receiptCopied ? 'STAMPED' : '撕下 / 复制回执'}</span>
                   </button>
                 </div>
 
-                <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-[#2C2A27]">
+                <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-[#9A9893]">
                   {slipLines.map((line, i) => (
                     <div
                       key={`${scenario.id}-${i}`}
                       className={cn(
                         'transition-opacity duration-200',
                         i < visibleLines ? 'opacity-100' : 'opacity-15',
-                        focusedStep + 1 === i && 'bg-[#E85D2A]/12 px-1.5 py-0.5 rounded text-[#141416] font-semibold',
+                        focusedStep + 1 === i && 'bg-[#E85D2A]/16 px-1.5 py-0.5 rounded text-[#F3F0EA] font-semibold',
                       )}
                     >
                       {line}
@@ -366,10 +366,10 @@ export function RobotLabSection({
                   ))}
                 </div>
 
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-black/20 pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-white/15 pt-3">
                   <div className="flex flex-wrap gap-1.5">
                     {scenario.outcome.tags.map((tag) => (
-                      <span key={tag} className="rounded bg-[#F3F0EA] border border-black/10 px-2 py-0.5 text-[10px] text-[#4F4D48]">
+                      <span key={tag} className="rounded bg-[#18181C] border border-white/10 px-2 py-0.5 text-[10px] text-[#D4D2CD]">
                         {tag}
                       </span>
                     ))}
@@ -377,7 +377,7 @@ export function RobotLabSection({
                   {/* 精密模拟热敏回执条形码 */}
                   <div aria-hidden="true" className="flex h-4 items-stretch gap-[1.5px] opacity-65">
                     {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2].map((w, idx) => (
-                      <span key={idx} style={{ width: `${w}px` }} className="bg-[#141416]" />
+                      <span key={idx} style={{ width: `${w}px` }} className="bg-[#E8E6E1]/70" />
                     ))}
                   </div>
                 </div>

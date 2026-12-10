@@ -19,11 +19,35 @@ function ExpressiveRobotModel({ action, mood }: RobotModelProps) {
 
   const headMeshes = useMemo(() => {
     const found: THREE.Mesh[] = [];
+    const styled = new Set<THREE.Material>();
     scene.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((m) => {
+          if (!m || styled.has(m)) return;
+          styled.add(m);
+          const std = m as THREE.MeshStandardMaterial;
+          if (!std.color) return;
+          if (std.name === 'Main') {
+            std.color.set('#9E9A92');
+            std.metalness = 0.62;
+            std.roughness = 0.28;
+            std.needsUpdate = true;
+          } else if (std.name === 'Grey') {
+            std.color.set('#E85D2A');
+            std.metalness = 0.52;
+            std.roughness = 0.28;
+            std.needsUpdate = true;
+          } else if (std.name === 'Black') {
+            std.color.set('#0B0B0F');
+            std.metalness = 0.85;
+            std.roughness = 0.14;
+            std.needsUpdate = true;
+          }
+        });
         if (mesh.morphTargetDictionary && mesh.morphTargetInfluences) {
           found.push(mesh);
         }
