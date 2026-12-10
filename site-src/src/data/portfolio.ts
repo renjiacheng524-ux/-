@@ -31,7 +31,7 @@ export interface SquadScenario {
 export const PROFILE = {
   name: '任嘉诚',
   englishName: 'REN JIACHENG',
-  handle: 'rjcdw666.is-a.dev',
+  handle: 'rjcdw666.cc.cd',
   school: '石家庄铁道大学',
   major: '机械电子工程 · 大一',
   role: '石铁大 AI Lab 创始人兼社长',
