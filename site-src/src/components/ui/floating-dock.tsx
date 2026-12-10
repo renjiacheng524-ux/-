@@ -85,7 +85,7 @@ const FloatingDockMobile = ({
                     }
                     setOpen(false);
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121218]/90 text-neutral-200 backdrop-blur-md"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/95 text-[#1C1B1A] shadow-md backdrop-blur-md"
                 >
                   <div className="h-4 w-4">{item.icon}</div>
                 </a>
@@ -96,9 +96,9 @@ const FloatingDockMobile = ({
       </AnimatePresence>
       <button
         onClick={() => setOpen(!open)}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-neutral-800"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/95 shadow-lg backdrop-blur-md"
       >
-        <IconLayoutNavbarCollapse className="h-5 w-5 text-neutral-500 dark:text-neutral-400" />
+        <IconLayoutNavbarCollapse className="h-5 w-5 text-[#141418]" />
       </button>
     </div>
   );
@@ -198,7 +198,7 @@ function IconContainer({
         style={{ width, height }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative flex aspect-square items-center justify-center rounded-full border border-white/10 bg-[#16161D] text-neutral-200 hover:border-[#FF5A26]/50 hover:text-white transition-colors"
+        className="relative flex aspect-square items-center justify-center rounded-full border border-black/[0.08] bg-[#F5F3EE] text-[#1C1B1A] hover:border-[#FF5A36]/55 hover:bg-white transition-colors"
       >
         <AnimatePresence>
           {hovered && (
@@ -206,7 +206,7 @@ function IconContainer({
               initial={{ opacity: 0, y: -6, x: "-50%" }}
               animate={{ opacity: 1, y: 0, x: "-50%" }}
               exit={{ opacity: 0, y: -2, x: "-50%" }}
-              className="absolute -bottom-9 left-1/2 w-fit rounded-md border border-gray-200 bg-gray-100 px-2 py-0.5 text-xs whitespace-pre text-neutral-700 dark:border-white/15 dark:bg-[#121218] dark:text-white"
+              className="absolute -bottom-9 left-1/2 w-fit rounded-md border border-black/10 bg-[#141418] px-2.5 py-0.5 text-xs whitespace-pre text-white shadow-md"
             >
               {title}
             </motion.div>

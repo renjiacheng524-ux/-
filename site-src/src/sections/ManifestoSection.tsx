@@ -7,7 +7,7 @@ export function ManifestoSection() {
   return (
     <section
       id="manifesto"
-      className="relative border-y border-black/10 bg-[#F4F1EA] text-[#141416] py-24 sm:py-32"
+      className="relative border-y border-black/[0.08] bg-[#F2EFE8] text-[#141418] py-24 sm:py-32"
       aria-label="关于我与工程信念"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 items-center">

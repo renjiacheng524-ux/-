@@ -9,8 +9,8 @@
   --font-serif-italic: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-background: #0b0b10;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-background: #ffffff;
+  --color-border: rgba(20, 20, 24, 0.09);
 
   --animate-spotlight: spotlight 2s ease 0.45s 1 forwards;
   --animate-marquee: marquee var(--duration, 36s) infinite linear;
@@ -73,16 +73,16 @@
 
 @layer base {
   html {
-    background-color: #050507;
-    color: #f5f5f7;
+    background-color: #faf8f4;
+    color: #141418;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   body {
     margin: 0;
-    background-color: #050507;
-    color: #f5f5f7;
+    background-color: #faf8f4;
+    color: #141418;
     overflow-x: clip;
   }
 }

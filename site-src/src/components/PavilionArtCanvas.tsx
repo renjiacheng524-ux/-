@@ -40,32 +40,39 @@ export function PavilionArtCanvas({
       if (w <= 0 || h <= 0) return;
       ctx.clearRect(0, 0, w, h);
 
-      // 深邃微暖渐变基底
-      const base = ctx.createRadialGradient(w * 0.65, h * 0.35, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-      base.addColorStop(0, '#17131A');
-      base.addColorStop(0.55, '#0B0B10');
-      base.addColorStop(1, '#060609');
+      // 洁净珍珠白画廊基底 + 各展馆专属多巴胺柔彩光学雾气
+      const tintMap: Record<PavilionVisualId, [string, string]> = {
+        agent: ['#FFF5EF', '#FAF8F4'],
+        mech: ['#EFF7FF', '#F8FAFC'],
+        python: ['#EDF9FD', '#F4FBF8'],
+        llm: ['#FBF3FE', '#FFF5F8'],
+        workflow: ['#EEFBF5', '#FAF9F4'],
+      };
+      const [c0, c1] = tintMap[variant];
+      const base = ctx.createRadialGradient(w * 0.65, h * 0.34, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+      base.addColorStop(0, c0);
+      base.addColorStop(0.58, c1);
+      base.addColorStop(1, '#FFFFFF');
       ctx.fillStyle = base;
       ctx.fillRect(0, 0, w, h);
 
       if (variant === 'agent') {
-        // 多智能体光学星团与贝塞尔信号脉冲
+        // 多智能体珊瑚×晴空×薄荷×芒果光学星团与丝滑脉冲轨迹
         const cx = w * 0.64;
-        const cy = h * 0.38;
+        const cy = h * 0.36;
         const nodes = [
-          { x: cx - w * 0.22, y: cy - h * 0.14, r: 8, c: '#FFB347' },
-          { x: cx + w * 0.18, y: cy - h * 0.18, r: 7, c: '#7DD3FC' },
-          { x: cx, y: cy, r: 14, c: '#FF5A26' },
-          { x: cx - w * 0.16, y: cy + h * 0.18, r: 7, c: '#FF8C5A' },
-          { x: cx + w * 0.22, y: cy + h * 0.14, r: 8, c: '#34D399' },
+          { x: cx - w * 0.22, y: cy - h * 0.14, r: 8, c: '#F59E0B' },
+          { x: cx + w * 0.18, y: cy - h * 0.18, r: 7, c: '#0EA5E9' },
+          { x: cx, y: cy, r: 14, c: '#FF5A36' },
+          { x: cx - w * 0.16, y: cy + h * 0.18, r: 7, c: '#8B5CF6' },
+          { x: cx + w * 0.22, y: cy + h * 0.14, r: 8, c: '#10B981' },
         ];
-        // 光圈涟漪
         for (let k = 0; k < 3; k++) {
-          const rr = 46 + k * 42 + Math.sin(time * 0.9 + k) * 4;
+          const rr = 44 + k * 42 + Math.sin(time * 0.9 + k) * 4;
           ctx.beginPath();
           ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255, 90, 38, ${0.22 - k * 0.055})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(255, 90, 54, ${0.34 - k * 0.08})`;
+          ctx.lineWidth = 1.3;
           ctx.stroke();
         }
         nodes.forEach((n, idx) => {
@@ -75,23 +82,22 @@ export function PavilionArtCanvas({
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.quadraticCurveTo(midX, midY, cx, cy);
-          ctx.strokeStyle = 'rgba(255, 179, 71, 0.32)';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(20, 20, 24, 0.2)';
+          ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          // 移动光包
-          const u = ((time * 0.42 + idx * 0.27) % 1);
+          const u = (time * 0.42 + idx * 0.27) % 1;
           const px = (1 - u) * (1 - u) * n.x + 2 * (1 - u) * u * midX + u * u * cx;
           const py = (1 - u) * (1 - u) * n.y + 2 * (1 - u) * u * midY + u * u * cy;
           ctx.beginPath();
-          ctx.arc(px, py, 3, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFF4E6';
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#FF5A36';
           ctx.fill();
         });
         nodes.forEach((n, idx) => {
           const aura = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, n.r * 3.8);
-          aura.addColorStop(0, idx === 2 ? 'rgba(255, 90, 38, 0.55)' : 'rgba(255, 179, 71, 0.25)');
-          aura.addColorStop(1, 'rgba(0,0,0,0)');
+          aura.addColorStop(0, idx === 2 ? 'rgba(255, 90, 54, 0.34)' : 'rgba(14, 165, 233, 0.22)');
+          aura.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.fillStyle = aura;
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r * 3.8, 0, Math.PI * 2);
@@ -101,23 +107,22 @@ export function PavilionArtCanvas({
           ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
           ctx.fillStyle = n.c;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
           ctx.stroke();
         });
       } else if (variant === 'mech') {
-        // 精密多环行星机械截面 + 暖橙激光 LiDAR 扫描扇区
+        // 淡冰白精密行星齿圈 + 晴空蓝 LiDAR 扫描扇区 + 珊瑚游标刻度
         const cx = w * 0.68;
-        const cy = h * 0.4;
+        const cy = h * 0.38;
         const maxR = Math.min(w, h) * 0.44;
-        // 扫描扇区
         const sweep = time * 0.7;
         const sector = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.15);
-        sector.addColorStop(0, 'rgba(255, 90, 38, 0.42)');
-        sector.addColorStop(1, 'rgba(255, 90, 38, 0)');
+        sector.addColorStop(0, 'rgba(14, 165, 233, 0.28)');
+        sector.addColorStop(1, 'rgba(14, 165, 233, 0)');
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, maxR * 1.15, sweep, sweep + 0.68);
+        ctx.arc(cx, cy, maxR * 1.15, sweep, sweep + 0.72);
         ctx.closePath();
         ctx.fillStyle = sector;
         ctx.fill();
@@ -125,7 +130,7 @@ export function PavilionArtCanvas({
         [maxR, maxR * 0.74, maxR * 0.46, maxR * 0.22].forEach((r, idx) => {
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = idx === 1 ? 'rgba(255, 140, 90, 0.72)' : 'rgba(255, 255, 255, 0.24)';
+          ctx.strokeStyle = idx === 1 ? 'rgba(14, 165, 233, 0.55)' : 'rgba(20, 20, 24, 0.16)';
           ctx.lineWidth = idx === 0 ? 2 : 1.1;
           ctx.stroke();
         });
@@ -136,7 +141,7 @@ export function PavilionArtCanvas({
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
           ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-          ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 90, 38, 0.85)' : 'rgba(255, 255, 255, 0.26)';
+          ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 90, 54, 0.85)' : 'rgba(20, 20, 24, 0.24)';
           ctx.lineWidth = i % 3 === 0 ? 1.8 : 1;
           ctx.stroke();
         }
@@ -146,11 +151,11 @@ export function PavilionArtCanvas({
           const ry = cy + Math.sin(a) * maxR * 0.74;
           ctx.beginPath();
           ctx.arc(rx, ry, i % 3 === 0 ? 3.2 : 2, 0, Math.PI * 2);
-          ctx.fillStyle = i % 3 === 0 ? '#FFB347' : 'rgba(255,255,255,0.52)';
+          ctx.fillStyle = i % 3 === 0 ? '#FF5A36' : 'rgba(20, 20, 24, 0.32)';
           ctx.fill();
         }
       } else if (variant === 'python') {
-        // 多镀膜机器视觉镜头校准圈 + 动态目标锁定十字
+        // 光学蓝宝石机器视觉镜头校准环 + 薄荷绿/晴空目标追踪准星
         const cx = w * 0.5;
         const cy = h * 0.5;
         const baseR = Math.min(w, h) * 0.36;
@@ -159,17 +164,17 @@ export function PavilionArtCanvas({
           ctx.arc(cx, cy, baseR * m, 0, Math.PI * 2);
           ctx.strokeStyle =
             idx === 1
-              ? 'rgba(56, 189, 248, 0.55)'
+              ? 'rgba(14, 165, 233, 0.65)'
               : idx === 2
-                ? 'rgba(255, 90, 38, 0.62)'
-                : 'rgba(255, 255, 255, 0.18)';
-          ctx.lineWidth = idx === 2 ? 1.8 : 1;
+                ? 'rgba(16, 185, 129, 0.68)'
+                : 'rgba(20, 20, 24, 0.16)';
+          ctx.lineWidth = idx === 1 || idx === 2 ? 1.8 : 1;
           ctx.stroke();
         });
         const tx = cx + Math.cos(time * 0.85) * baseR * 0.42;
         const ty = cy + Math.sin(time * 1.1) * baseR * 0.32;
-        ctx.strokeStyle = 'rgba(255, 179, 71, 0.7)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#FF5A36';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(tx - 16, ty);
         ctx.lineTo(tx + 16, ty);
@@ -178,17 +183,17 @@ export function PavilionArtCanvas({
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(tx, ty, 6, 0, Math.PI * 2);
-        ctx.strokeStyle = '#FF5A26';
+        ctx.strokeStyle = '#0EA5E9';
         ctx.stroke();
       } else if (variant === 'llm') {
-        // 棱柱谐波干涉光幕
+        // 柔润粉白上的丁香紫 × 珊瑚粉 × 晴空蓝丝绸谐波干涉波浪
         for (let band = 0; band < 7; band++) {
           ctx.beginPath();
           for (let x = 0; x <= w; x += 8) {
             const nx = x / w;
             const amp = h * (0.14 + band * 0.015);
             const y =
-              h * 0.52 +
+              h * 0.5 +
               Math.sin(nx * 5.2 + time * 0.8 + band * 0.55) * amp * 0.55 +
               Math.cos(nx * 2.8 - time * 0.45 + band * 0.3) * amp * 0.35;
             if (x === 0) ctx.moveTo(x, y);
@@ -196,15 +201,15 @@ export function PavilionArtCanvas({
           }
           ctx.strokeStyle =
             band % 3 === 0
-              ? 'rgba(255, 90, 38, 0.58)'
+              ? 'rgba(139, 92, 246, 0.68)'
               : band % 3 === 1
-                ? 'rgba(255, 179, 71, 0.42)'
-                : 'rgba(125, 211, 252, 0.36)';
-          ctx.lineWidth = 1.6;
+                ? 'rgba(244, 63, 94, 0.56)'
+                : 'rgba(14, 165, 233, 0.5)';
+          ctx.lineWidth = 1.9;
           ctx.stroke();
         }
       } else {
-        // 自动化继电器精密矩阵列阵（Braun / Teenage Engineering）
+        // Teenage Engineering 白瓷精密继电器矩阵：薄荷绿与芒果黄波浪脉冲
         const cols = 8;
         const rows = 4;
         const gapX = w / (cols + 1);
@@ -214,13 +219,14 @@ export function PavilionArtCanvas({
             const x = gapX * (c + 1);
             const y = gapY * (r + 1);
             const phase = Math.sin(time * 2.2 - c * 0.55 - r * 0.7);
-            const hot = phase > 0.58;
+            const hot = phase > 0.55;
+            const accent = (r + c) % 2 === 0 ? '#10B981' : '#F59E0B';
             ctx.beginPath();
             ctx.roundRect(x - 10, y - 6, 20, 12, 4);
-            ctx.fillStyle = hot ? 'rgba(255, 90, 38, 0.82)' : 'rgba(255, 255, 255, 0.05)';
+            ctx.fillStyle = hot ? accent : 'rgba(20, 20, 24, 0.04)';
             ctx.fill();
-            ctx.strokeStyle = hot ? '#FFB347' : 'rgba(255, 255, 255, 0.14)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = hot ? accent : 'rgba(20, 20, 24, 0.14)';
+            ctx.lineWidth = 1.1;
             ctx.stroke();
           }
         }

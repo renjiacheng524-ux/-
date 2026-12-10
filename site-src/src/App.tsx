@@ -95,15 +95,15 @@ export function App() {
 
   const dockItems = [
     { title: '首页 3D', icon: <Home className="h-full w-full" />, href: '#hero' },
-    { title: '工程宣言', icon: <Compass className="h-full w-full" />, href: '#manifesto' },
-    { title: '视觉展馆', icon: <Layers className="h-full w-full" />, href: '#pavilions' },
-    { title: '3D 实验室', icon: <Bot className="h-full w-full text-[#FF8C5A]" />, href: '#robot-lab' },
-    { title: 'AI Lab', icon: <Flame className="h-full w-full" />, href: '#ai-lab' },
-    { title: '成长路线', icon: <Cpu className="h-full w-full" />, href: '#roadmap' },
+    { title: '工程宣言', icon: <Compass className="h-full w-full text-[#FF5A36]" />, href: '#manifesto' },
+    { title: '视觉展馆', icon: <Layers className="h-full w-full text-[#0EA5E9]" />, href: '#pavilions' },
+    { title: '3D 实验室', icon: <Bot className="h-full w-full text-[#10B981]" />, href: '#robot-lab' },
+    { title: 'AI Lab', icon: <Flame className="h-full w-full text-[#8B5CF6]" />, href: '#ai-lab' },
+    { title: '成长路线', icon: <Cpu className="h-full w-full text-[#F59E0B]" />, href: '#roadmap' },
     { title: '联系我', icon: <Mail className="h-full w-full" />, href: '#contact' },
     {
       title: '指令 ⌘K',
-      icon: <Terminal className="h-full w-full text-[#FFB347]" />,
+      icon: <Terminal className="h-full w-full text-[#FF5A36]" />,
       href: '#cmd',
       onClick: () => setCmdOpen(true),
     },
@@ -111,7 +111,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#050507] text-[#F5F5F7]">
+    <div className="min-h-screen bg-[#FAF8F4] text-[#141418]">
       <ScrollCinemaRail />
       <MagneticCursor />
       <main>
@@ -140,7 +140,7 @@ export function App() {
         <div className={showDock ? 'pointer-events-auto' : 'pointer-events-none'}>
           <FloatingDock
             items={dockItems}
-            desktopClassName="border border-white/15 bg-[#0C0C12]/85 backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.65)]"
+            desktopClassName="border border-black/10 bg-white/88 backdrop-blur-xl shadow-[0_14px_42px_rgba(15,23,42,0.09)]"
             mobileClassName="hidden"
           />
         </div>
@@ -170,7 +170,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-5 z-50 max-w-sm rounded-xl border border-[#FF5A26]/40 bg-[#0E0E14]/95 px-4 py-3 text-xs text-white shadow-2xl backdrop-blur-md"
+          className="fixed top-20 right-5 z-50 max-w-sm rounded-xl border border-[#FF5A36]/30 bg-white/95 px-4 py-3 text-xs text-[#141418] shadow-xl backdrop-blur-md"
         >
           {toastMsg}
         </div>

@@ -72,7 +72,7 @@ export function MagneticCursor() {
           initial={{ scale: 0.85, opacity: 0.7 }}
           animate={{ scale: pressed ? 0.92 : 1, opacity: 1 }}
           transition={{ duration: 0.16 }}
-          className="rounded-full border border-[#FF8C5A]/55 bg-[#0A0A0F]/82 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#FFF1E6] shadow-[0_8px_28px_rgba(255,90,38,0.28)] backdrop-blur-md whitespace-nowrap uppercase"
+          className="rounded-full border border-[#FF5A36]/45 bg-[#141418]/92 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-white shadow-[0_10px_28px_rgba(20,20,24,0.18)] backdrop-blur-md whitespace-nowrap uppercase"
         >
           {label}
         </motion.div>
@@ -80,9 +80,9 @@ export function MagneticCursor() {
         <motion.div
           animate={{ scale: pressed ? 0.78 : 1 }}
           transition={{ duration: 0.14 }}
-          className="h-5 w-5 rounded-full border border-white/40 bg-white/[0.04] backdrop-blur-[1px]"
+          className="h-5 w-5 rounded-full border border-[#141418]/35 bg-white/60 backdrop-blur-[2px]"
         >
-          <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF5A26]" />
+          <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF5A36]" />
         </motion.div>
       )}
     </motion.div>

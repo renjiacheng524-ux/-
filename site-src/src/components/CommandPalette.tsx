@@ -70,39 +70,39 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="探索指令面板"
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-[#0D0D12] shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-black/10 bg-white/95 text-[#141418] shadow-[0_24px_70px_rgba(20,20,24,0.16)] backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <div className="flex items-center gap-2 font-mono text-xs text-neutral-400">
-            <Command className="h-3.5 w-3.5 text-[#FF5A26]" />
+        <div className="flex items-center justify-between border-b border-black/[0.08] px-4 py-3">
+          <div className="flex items-center gap-2 font-mono text-xs text-neutral-500">
+            <Command className="h-3.5 w-3.5 text-[#FF5A36]" />
             <span>COMMAND PALETTE</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 font-mono text-[11px] text-neutral-300 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-[#FAF8F4] px-2 py-1 font-mono text-[11px] text-neutral-600 hover:text-[#141418] cursor-pointer"
           >
             <X className="h-3 w-3" /> Esc
           </button>
         </div>
 
-        <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
-          <Search className="h-4 w-4 text-neutral-500" />
+        <div className="flex items-center gap-2.5 border-b border-black/[0.08] px-4 py-3">
+          <Search className="h-4 w-4 text-neutral-400" />
           <input
             autoFocus
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索章节、触发 3D 小人动作或复制联系方式..."
-            className="w-full bg-transparent text-sm text-white placeholder-neutral-500 outline-none"
+            className="w-full bg-transparent text-sm text-[#141418] placeholder-neutral-400 outline-none"
           />
         </div>
 
@@ -112,10 +112,10 @@ export function CommandPalette({
               key={cmd.title}
               type="button"
               onClick={cmd.run}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-neutral-200 hover:bg-white/[0.06] hover:text-white transition-colors"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-[#27272A] hover:bg-[#FAF8F4] hover:text-[#141418] transition-colors cursor-pointer"
             >
               <span>{cmd.title}</span>
-              <span className="font-mono text-[11px] text-neutral-500">{cmd.hint}</span>
+              <span className="font-mono text-[11px] text-neutral-400">{cmd.hint}</span>
             </button>
           ))}
           {filtered.length === 0 && (

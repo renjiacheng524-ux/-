@@ -61,7 +61,7 @@ export function PrecisionCadInstrument() {
           </span>
         </div>
 
-        {/* 高精度 Dieter Rams / CAD 机械齿轮工程矢量装置 */}
+      {/* 高精度 Dieter Rams / CAD 机械齿轮工程矢量装置 */}
         <div className="relative mx-auto aspect-square w-full max-w-[320px]">
           <svg
             viewBox="0 0 360 360"
@@ -72,12 +72,13 @@ export function PrecisionCadInstrument() {
             <defs>
               <radialGradient id="cadSurface" cx="50%" cy="46%" r="54%">
                 <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="68%" stopColor="#F0ECE3" />
-                <stop offset="100%" stopColor="#E4DFD3" />
+                <stop offset="68%" stopColor="#F3F0EA" />
+                <stop offset="100%" stopColor="#E7E3D8" />
               </radialGradient>
               <linearGradient id="copperArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#D9481E" />
-                <stop offset="100%" stopColor="#F59E0B" />
+                <stop offset="0%" stopColor="#FF5A36" />
+                <stop offset="50%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#0EA5E9" />
               </linearGradient>
             </defs>
 
@@ -129,7 +130,7 @@ export function PrecisionCadInstrument() {
                   />
                 );
               })}
-              {/* 烧铜色激光传感扇弧 */}
+              {/* 多巴胺双色激光传感扇弧 */}
               <circle
                 cx="180"
                 cy="180"
@@ -138,6 +139,17 @@ export function PrecisionCadInstrument() {
                 stroke="url(#copperArc)"
                 strokeWidth="3.5"
                 strokeDasharray="130 680"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="180"
+                cy="180"
+                r="128"
+                fill="none"
+                stroke="#0EA5E9"
+                strokeWidth="2.8"
+                strokeDasharray="70 740"
+                strokeDashoffset="-260"
                 strokeLinecap="round"
               />
               {/* 方向指针红点 */}
