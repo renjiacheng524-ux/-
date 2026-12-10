@@ -1,29 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { soundEngine } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 
 const OUTER_TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 const GEAR_TEETH = Array.from({ length: 24 }, (_, i) => (i / 24) * 360);
 const INNER_TEETH = Array.from({ length: 12 }, (_, i) => (i / 12) * 360);
+const RATIOS = [1.5, 2.4, 3.6] as const;
 
 export function PrecisionCadInstrument() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [angleDeg, setAngleDeg] = useState(28.4);
   const [hovering, setHovering] = useState(false);
+  const [ratio, setRatio] = useState<(typeof RATIOS)[number]>(1.5);
+  const [rpm, setRpm] = useState(36);
 
-  // 空闲时温和均匀步进，移动鼠标时跟随指针平滑联动齿轮啮合角度
+  // 空闲时按真实 RPM 驱动主从齿轮啮合转速，指针滑入后实时校准角度
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     if (hovering) return;
     let raf = 0;
     let last = performance.now();
+    const degPerSec = (rpm / 36) * 14.5;
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) * 0.001);
       last = now;
-      setAngleDeg((prev) => (prev + dt * 11.5) % 360);
+      setAngleDeg((prev) => (prev + dt * degPerSec) % 360);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [hovering]);
+  }, [hovering, rpm]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = wrapRef.current?.getBoundingClientRect();
@@ -36,33 +42,34 @@ export function PrecisionCadInstrument() {
   };
 
   const formattedDeg = useMemo(() => angleDeg.toFixed(1).padStart(5, '0'), [angleDeg]);
-  const counterDeg = -angleDeg * 1.5;
+  const counterDeg = -angleDeg * ratio;
+  const torqueNm = (ratio * 12.4 * (rpm / 36) ** 0.3).toFixed(1);
 
   return (
     <figure className="group flex flex-col gap-3">
       <div
         ref={wrapRef}
-        data-cursor="交互校准"
+        data-cad-box=""
+        data-cad-tag="CAD // SPEC-01 ±0.02MM"
+        data-cursor="旋转调校齿轮"
         onPointerEnter={() => setHovering(true)}
         onPointerLeave={() => setHovering(false)}
         onPointerMove={handlePointerMove}
-        className="relative overflow-hidden rounded-3xl border border-black/12 bg-[#FAF8F4] p-6 sm:p-8 shadow-[0_24px_60px_rgba(20,20,22,0.08)] select-none"
+        className="relative overflow-hidden rounded-3xl border border-black/12 bg-[#FAF8F4] p-6 sm:p-7 shadow-[0_24px_60px_rgba(20,20,22,0.08)] select-none"
       >
-        {/* 建筑制图角标准星 */}
+        {/* 建筑制图角标星 */}
         <span aria-hidden="true" className="absolute left-4 top-4 font-mono text-xs text-black/30">+</span>
         <span aria-hidden="true" className="absolute right-4 top-4 font-mono text-xs text-black/30">+</span>
-        <span aria-hidden="true" className="absolute left-4 bottom-4 font-mono text-xs text-black/30">+</span>
-        <span aria-hidden="true" className="absolute right-4 bottom-4 font-mono text-xs text-black/30">+</span>
 
-        <div className="mb-4 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-black/55 uppercase">
+        <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-black/55 uppercase">
           <span>HARMONIC ACTUATOR // SPEC-01</span>
-          <span className="rounded-full border border-[#D9481E]/30 bg-[#D9481E]/10 px-2.5 py-0.5 text-[#D9481E] font-semibold tabular-nums">
+          <span className="rounded-full border border-[#E85D2A]/35 bg-[#E85D2A]/10 px-2.5 py-0.5 text-[#E85D2A] font-semibold tabular-nums">
             θ {formattedDeg}°
           </span>
         </div>
 
-      {/* 高精度 Dieter Rams / CAD 机械齿轮工程矢量装置 */}
-        <div className="relative mx-auto aspect-square w-full max-w-[320px]">
+        {/* 高精度 Dieter Rams / CAD 机械齿轮工程矢量装置（纯炭黑 + 信号铜橙） */}
+        <div className="relative mx-auto aspect-square w-full max-w-[300px]">
           <svg
             viewBox="0 0 360 360"
             className="h-full w-full overflow-visible"
@@ -76,21 +83,17 @@ export function PrecisionCadInstrument() {
                 <stop offset="100%" stopColor="#E7E3D8" />
               </radialGradient>
               <linearGradient id="copperArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FF5A36" />
-                <stop offset="50%" stopColor="#F59E0B" />
-                <stop offset="100%" stopColor="#0EA5E9" />
+                <stop offset="0%" stopColor="#E85D2A" />
+                <stop offset="100%" stopColor="#141416" />
               </linearGradient>
             </defs>
 
-            {/* 底层制图圆盘 */}
             <circle cx="180" cy="180" r="164" fill="url(#cadSurface)" stroke="#141416" strokeOpacity="0.14" strokeWidth="1" />
             <circle cx="180" cy="180" r="154" fill="none" stroke="#141416" strokeOpacity="0.08" strokeDasharray="3 4" strokeWidth="1" />
 
-            {/* 正交坐标准线 */}
             <line x1="12" y1="180" x2="348" y2="180" stroke="#141416" strokeOpacity="0.12" strokeWidth="1" />
             <line x1="180" y1="12" x2="180" y2="348" stroke="#141416" strokeOpacity="0.12" strokeWidth="1" />
 
-            {/* 72 道精密游标刻度 */}
             {OUTER_TICKS.map((deg) => {
               const major = deg % 30 === 0;
               const rad = (deg * Math.PI) / 180;
@@ -103,60 +106,45 @@ export function PrecisionCadInstrument() {
                   y1={180 + Math.sin(rad) * r1}
                   x2={180 + Math.cos(rad) * r2}
                   y2={180 + Math.sin(rad) * r2}
-                  stroke={major ? '#D9481E' : '#141416'}
-                  strokeOpacity={major ? 0.78 : 0.25}
+                  stroke={major ? '#E85D2A' : '#141416'}
+                  strokeOpacity={major ? 0.8 : 0.25}
                   strokeWidth={major ? 1.6 : 0.9}
                 />
               );
             })}
 
-            {/* 外环 24 齿主动传动齿轮（随指针旋转） */}
+            {/* 外环 24 齿主动传动齿轮 */}
             <g transform={`rotate(${angleDeg} 180 180)`}>
               <circle cx="180" cy="180" r="118" fill="none" stroke="#141416" strokeOpacity="0.22" strokeWidth="1.2" />
-              <circle cx="180" cy="180" r="102" fill="none" stroke="#141416" strokeOpacity="0.55" strokeWidth="2.2" />
-              {GEAR_TEETH.map((deg) => {
-                const rad = (deg * Math.PI) / 180;
-                return (
-                  <rect
-                    key={deg}
-                    x={176}
-                    y={58}
-                    width={8}
-                    height={14}
-                    rx={1.5}
-                    fill="#1C1B1A"
-                    fillOpacity="0.82"
-                    transform={`rotate(${deg} 180 180)`}
-                  />
-                );
-              })}
-              {/* 多巴胺双色激光传感扇弧 */}
+              <circle cx="180" cy="180" r="102" fill="none" stroke="#141416" strokeOpacity="0.58" strokeWidth="2.2" />
+              {GEAR_TEETH.map((deg) => (
+                <rect
+                  key={deg}
+                  x={176}
+                  y={58}
+                  width={8}
+                  height={14}
+                  rx={1.5}
+                  fill="#141416"
+                  fillOpacity="0.86"
+                  transform={`rotate(${deg} 180 180)`}
+                />
+              ))}
+              {/* 铜橙传感弧段 */}
               <circle
                 cx="180"
                 cy="180"
                 r="128"
                 fill="none"
                 stroke="url(#copperArc)"
-                strokeWidth="3.5"
+                strokeWidth="3.2"
                 strokeDasharray="130 680"
                 strokeLinecap="round"
               />
-              <circle
-                cx="180"
-                cy="180"
-                r="128"
-                fill="none"
-                stroke="#0EA5E9"
-                strokeWidth="2.8"
-                strokeDasharray="70 740"
-                strokeDashoffset="-260"
-                strokeLinecap="round"
-              />
-              {/* 方向指针红点 */}
-              <circle cx="298" cy="180" r="4.5" fill="#D9481E" />
+              <circle cx="298" cy="180" r="4.5" fill="#E85D2A" />
             </g>
 
-            {/* 内圈反向啮合 12 齿行星芯（1.5x 逆向转速） */}
+            {/* 内圈反向啮合 12 齿行星芯 */}
             <g transform={`rotate(${counterDeg} 180 180)`}>
               <circle cx="180" cy="180" r="64" fill="#FAF8F4" stroke="#141416" strokeOpacity="0.72" strokeWidth="2" />
               {INNER_TEETH.map((deg) => (
@@ -167,11 +155,10 @@ export function PrecisionCadInstrument() {
                   width={6}
                   height={11}
                   rx={1}
-                  fill="#D9481E"
+                  fill="#E85D2A"
                   transform={`rotate(${deg} 180 180)`}
                 />
               ))}
-              {/* 4 根精密减重辐条 */}
               {[0, 90, 180, 270].map((deg) => (
                 <line
                   key={deg}
@@ -186,32 +173,88 @@ export function PrecisionCadInstrument() {
                 />
               ))}
               <circle cx="180" cy="180" r="24" fill="#141416" />
-              <circle cx="180" cy="180" r="10" fill="#D9481E" />
+              <circle cx="180" cy="180" r="10" fill="#E85D2A" />
               <circle cx="180" cy="180" r="3.5" fill="#FAF8F4" />
             </g>
           </svg>
         </div>
 
-        {/* 底部精密公差元数据栏 */}
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-black/10 pt-3.5 font-mono text-[10px]">
+        {/* 实体谐波齿比 × 转速交互调校盘 */}
+        <div
+          className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-black/10 bg-[#F3F0EA]/85 p-3"
+          onPointerEnter={(e) => {
+            e.stopPropagation();
+            setHovering(false);
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] tracking-[0.12em] text-black/55 uppercase">GEAR RATIO</span>
+            <div className="flex items-center gap-1" role="group" aria-label="选择谐波减速齿比">
+              {RATIOS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.click();
+                    setRatio(r);
+                  }}
+                  className={cn(
+                    'rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer',
+                    ratio === r
+                      ? 'bg-[#141416] text-[#FAF8F4]'
+                      : 'border border-black/10 bg-white text-black/65 hover:text-[#141416]',
+                  )}
+                >
+                  1:{r.toFixed(2)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <label htmlFor="cad-rpm-slider" className="font-mono text-[10px] tracking-[0.12em] text-black/55 uppercase shrink-0">
+              DRIVE RPM
+            </label>
+            <input
+              id="cad-rpm-slider"
+              type="range"
+              min={12}
+              max={96}
+              step={6}
+              value={rpm}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setRpm(v);
+                soundEngine.ratchet(v / 6);
+              }}
+              className="h-1.5 w-full cursor-pointer accent-[#E85D2A]"
+            />
+            <span className="w-12 text-right font-mono text-[10px] font-bold text-[#E85D2A] tabular-nums">
+              {rpm} RPM
+            </span>
+          </div>
+        </div>
+
+        {/* 底部实时公差与扭矩元数据栏 */}
+        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-black/10 pt-3 font-mono text-[10px]">
           <div>
-            <span className="block text-black/45">TOLERANCE</span>
-            <span className="font-semibold text-[#141416]">Ø100 ±0.02mm</span>
+            <span className="block text-black/45">TORQUE</span>
+            <span className="font-semibold text-[#141416] tabular-nums">{torqueNm} N·m</span>
           </div>
           <div>
             <span className="block text-black/45">RATIO</span>
-            <span className="font-semibold text-[#141416]">1 : 1.50 SYNC</span>
+            <span className="font-semibold text-[#141416] tabular-nums">1 : {ratio.toFixed(2)} SYNC</span>
           </div>
           <div className="text-right">
-            <span className="block text-black/45">CONTROL</span>
-            <span className="font-semibold text-[#D9481E]">STM32 · ROS 2</span>
+            <span className="block text-black/45">TOLERANCE</span>
+            <span className="font-semibold text-[#E85D2A]">±0.02mm</span>
           </div>
         </div>
       </div>
 
       <figcaption className="flex items-center justify-between px-1 font-mono text-[11px] text-black/55">
         <span>FIG. 01 — HARMONIC DRIVE CALIBRATION</span>
-        <span>移动鼠标驱动齿轮啮合</span>
+        <span>拨动齿比与转速调校啮合</span>
       </figcaption>
     </figure>
   );

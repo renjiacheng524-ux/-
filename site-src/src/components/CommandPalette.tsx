@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Command, Search, X } from 'lucide-react';
+import { Command, Search, Terminal, X } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
+import { soundEngine } from '@/lib/sound';
 import type { RobotAction } from '@/components/RobotExpressiveStage';
 
 interface CmdAction {
@@ -14,13 +15,26 @@ export function CommandPalette({
   onClose,
   onRobotAction,
   onNotify,
+  xrayMode,
+  onToggleXray,
+  muted,
+  onToggleMute,
+  onOverrideScan,
 }: {
   open: boolean;
   onClose: () => void;
   onRobotAction: (a: RobotAction) => void;
   onNotify: (msg: string) => void;
+  xrayMode: boolean;
+  onToggleXray: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
+  onOverrideScan: () => void;
 }) {
   const [query, setQuery] = useState('');
+  const [terminalLog, setTerminalLog] = useState<string[]>([
+    'RJC-OS v5.0 // READY. 输入 help / whoami / blueprint / sound / override 或直接点选下方模块。',
+  ]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,7 +46,12 @@ export function CommandPalette({
 
   if (!open) return null;
 
+  const pushLog = (line: string) => {
+    setTerminalLog((prev) => [...prev.slice(-4), line]);
+  };
+
   const jump = (id: string) => {
+    soundEngine.click();
     onClose();
     window.setTimeout(() => {
       const dest = document.getElementById(id);
@@ -44,25 +63,119 @@ export function CommandPalette({
   };
 
   const copy = (val: string, label: string) => {
+    soundEngine.stamp();
     onClose();
     navigator.clipboard?.writeText(val).then(
-      () => onNotify(`已复制${label}：${val}`),
+      () => onNotify(`已盖章复制${label}：${val}`),
       () => onNotify(`请手动复制：${val}`),
     );
   };
 
+  const execCommand = (raw: string) => {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    soundEngine.click();
+    setQuery('');
+
+    if (cmd === 'help') {
+      pushLog('COMMANDS: whoami | blueprint | xray | sound | lab | dance | wave | contact | override | clear');
+      return;
+    }
+    if (cmd === 'clear') {
+      setTerminalLog(['RJC-OS CONSOLE CLEARED.']);
+      return;
+    }
+    if (cmd === 'whoami') {
+      pushLog(`ID: ${PROFILE.name} | ${PROFILE.school} ${PROFILE.major} | ${PROFILE.role}`);
+      return;
+    }
+    if (cmd === 'blueprint' || cmd === 'xray') {
+      onToggleXray();
+      pushLog(`X-RAY CAD BLUEPRINT => ${!xrayMode ? 'ACTIVE' : 'OFF'}`);
+      return;
+    }
+    if (cmd === 'sound' || cmd === 'mute') {
+      onToggleMute();
+      pushLog(`HARDWARE SFX => ${!muted ? 'MUTED' : 'ENABLED'}`);
+      return;
+    }
+    if (cmd === 'lab') {
+      jump('robot-lab');
+      return;
+    }
+    if (cmd === 'dance') {
+      onRobotAction('Dance');
+      jump('robot-lab');
+      return;
+    }
+    if (cmd === 'wave') {
+      onRobotAction('Wave');
+      jump('robot-lab');
+      return;
+    }
+    if (cmd === 'contact') {
+      jump('contact');
+      return;
+    }
+    if (cmd === 'override') {
+      onOverrideScan();
+      pushLog('[OVERRIDE ACCEPTED] STUDIO COPPER LASER ARMED.');
+      return;
+    }
+
+    pushLog(`UNKNOWN CMD "${cmd}" — 输入 help 查看可执行指令。`);
+  };
+
   const commands: CmdAction[] = [
-    { title: '跳转：物理折射 3D 机械核心首屏', hint: '#hero', run: () => jump('hero') },
-    { title: '跳转：Three.js 骨骼小人与光束', hint: '#robot-lab', run: () => jump('robot-lab') },
-    { title: '3D 骨骼小人：跳舞 (Dance)', hint: 'Three.js', run: () => { jump('robot-lab'); onRobotAction('Dance'); } },
-    { title: '3D 骨骼小人：挥手 (Wave)', hint: 'Three.js', run: () => { jump('robot-lab'); onRobotAction('Wave'); } },
-    { title: '3D 骨骼小人：点赞 (ThumbsUp)', hint: 'Three.js', run: () => { jump('robot-lab'); onRobotAction('ThumbsUp'); } },
-    { title: '跳转：五大探索展馆', hint: '#pavilions', run: () => jump('pavilions') },
+    { title: '跳转：3D 追视机器人首屏', hint: '#hero', run: () => jump('hero') },
+    {
+      title: `切换：X-Ray 工程蓝图透视（当前：${xrayMode ? '开启' : '关闭'}）`,
+      hint: 'hotkey X',
+      run: () => {
+        onToggleXray();
+        onClose();
+      },
+    },
+    {
+      title: `指令：OVERRIDE 全视口光学校准扫描`,
+      hint: 'override',
+      run: () => {
+        onOverrideScan();
+        pushLog('[OVERRIDE ACCEPTED] STUDIO COPPER LASER ARMED.');
+        onClose();
+      },
+    },
+    { title: '跳转：黑曜转台 3D 骨骼与热敏实验室', hint: '#robot-lab', run: () => jump('robot-lab') },
+    {
+      title: '3D 骨骼小人：舞动 (Dance)',
+      hint: 'Three.js',
+      run: () => {
+        jump('robot-lab');
+        onRobotAction('Dance');
+      },
+    },
+    {
+      title: '3D 骨骼小人：挥手 (Wave)',
+      hint: 'Three.js',
+      run: () => {
+        jump('robot-lab');
+        onRobotAction('Wave');
+      },
+    },
+    { title: '跳转：五大探索展馆（CV 目标锁定）', hint: '#pavilions', run: () => jump('pavilions') },
     { title: '跳转：石铁大 AI Lab', hint: '#ai-lab', run: () => jump('ai-lab') },
-    { title: '跳转：大学四年成长时间轴', hint: '#roadmap', run: () => jump('roadmap') },
-    { title: `复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },
-    { title: `复制手机号 (${PROFILE.phone})`, hint: 'Mobile', run: () => copy(PROFILE.phone, '手机号') },
-    { title: '打开 GitHub 仓库', hint: 'GitHub', run: () => { onClose(); window.open(PROFILE.repoUrl, '_blank', 'noopener,noreferrer'); } },
+    { title: '跳转：大学四年成长路线', hint: '#roadmap', run: () => jump('roadmap') },
+    { title: `盖章复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },
+    { title: `盖章复制手机号 (${PROFILE.phone})`, hint: 'Mobile', run: () => copy(PROFILE.phone, '手机号') },
+    {
+      title: '打开 GitHub 仓库',
+      hint: 'GitHub',
+      run: () => {
+        soundEngine.click();
+        onClose();
+        window.open(PROFILE.repoUrl, '_blank', 'noopener,noreferrer');
+      },
+    },
   ];
 
   const q = query.trim().toLowerCase();
@@ -70,56 +183,78 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/68 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="探索指令面板"
+      aria-label="RJC-OS 交互控制台"
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-black/10 bg-white/95 text-[#141418] shadow-[0_24px_70px_rgba(20,20,24,0.16)] backdrop-blur-xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/12 bg-[#111114]/96 text-[#E8E6E1] shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-black/[0.08] px-4 py-3">
-          <div className="flex items-center gap-2 font-mono text-xs text-neutral-500">
-            <Command className="h-3.5 w-3.5 text-[#FF5A36]" />
-            <span>COMMAND PALETTE</span>
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
+          <div className="flex items-center gap-2 font-mono text-xs text-[#9A9893]">
+            <Terminal className="h-3.5 w-3.5 text-[#E85D2A]" />
+            <span>RJC-OS INTERACTIVE CONSOLE</span>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-[#FAF8F4] px-2 py-1 font-mono text-[11px] text-neutral-600 hover:text-[#141418] cursor-pointer"
+            onClick={() => {
+              soundEngine.click();
+              onClose();
+            }}
+            className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#18181C] px-2 py-1 font-mono text-[11px] text-[#9A9893] hover:text-[#E8E6E1] cursor-pointer"
           >
             <X className="h-3 w-3" /> Esc
           </button>
         </div>
 
-        <div className="flex items-center gap-2.5 border-b border-black/[0.08] px-4 py-3">
-          <Search className="h-4 w-4 text-neutral-400" />
+        {/* 终端交互回显区 */}
+        <div className="border-b border-white/[0.08] bg-[#09090B]/90 px-4 py-2.5 font-mono text-[11px] text-[#D4D2CD] space-y-1">
+          {terminalLog.map((line, i) => (
+            <div key={i} className="truncate">
+              <span className="text-[#E85D2A] mr-2">&gt;</span>
+              <span>{line}</span>
+            </div>
+          ))}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            execCommand(query);
+          }}
+          className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3"
+        >
+          <Search className="h-4 w-4 text-[#E85D2A]" />
           <input
             autoFocus
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索章节、触发 3D 小人动作或复制联系方式..."
-            className="w-full bg-transparent text-sm text-[#141418] placeholder-neutral-400 outline-none"
+            placeholder="敲入指令（whoami / blueprint / sound / override）后回车，或过滤模块..."
+            className="w-full bg-transparent font-mono text-xs sm:text-sm text-[#E8E6E1] placeholder-[#5C5B57] outline-none"
           />
-        </div>
+          <span className="hidden sm:inline-flex items-center gap-1 rounded border border-white/10 bg-[#18181C] px-1.5 py-0.5 font-mono text-[10px] text-[#9A9893]">
+            <Command className="h-2.5 w-2.5" /> ENTER
+          </span>
+        </form>
 
-        <div className="max-h-72 overflow-y-auto p-2 space-y-1">
+        <div className="max-h-64 overflow-y-auto p-2 space-y-1">
           {filtered.map((cmd) => (
             <button
               key={cmd.title}
               type="button"
               onClick={cmd.run}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm text-[#27272A] hover:bg-[#FAF8F4] hover:text-[#141418] transition-colors cursor-pointer"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm text-[#D4D2CD] hover:bg-white/[0.06] hover:text-[#E8E6E1] transition-colors cursor-pointer"
             >
               <span>{cmd.title}</span>
-              <span className="font-mono text-[11px] text-neutral-400">{cmd.hint}</span>
+              <span className="font-mono text-[10px] text-[#5C5B57]">{cmd.hint}</span>
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="py-6 text-center text-xs text-neutral-500">没有匹配的指令</p>
+            <p className="py-5 text-center font-mono text-xs text-[#9A9893]">按 Enter 尝试作为系统命令执行「{query}」</p>
           )}
         </div>
       </div>

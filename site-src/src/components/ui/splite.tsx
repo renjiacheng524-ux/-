@@ -28,6 +28,11 @@ export function SplineScene({ scene, className, onLoad }: SplineSceneProps) {
         .load(scene)
         .then(() => {
           if (disposed) return;
+          try {
+            app?.setGlobalEvents(true);
+          } catch {
+            /* noop */
+          }
           setReady(true);
           onLoad?.();
         })
@@ -54,11 +59,11 @@ export function SplineScene({ scene, className, onLoad }: SplineSceneProps) {
     <div className={cn('relative w-full h-full overflow-hidden', className)}>
       {!ready && !failed && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="h-9 w-9 rounded-full border-2 border-[#FF5A26]/30 border-t-[#FF5A26] animate-spin" />
+          <div className="h-9 w-9 rounded-full border-2 border-[#E85D2A]/30 border-t-[#E85D2A] animate-spin" />
         </div>
       )}
       {failed && (
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_45%,rgba(255,90,38,0.16),transparent_55%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(232,93,42,0.18),transparent_58%)] pointer-events-none" />
       )}
       <canvas
         ref={canvasRef}

@@ -9,8 +9,8 @@
   --font-serif-italic: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-background: #ffffff;
-  --color-border: rgba(20, 20, 24, 0.09);
+  --color-background: #111114;
+  --color-border: rgba(243, 240, 234, 0.09);
 
   --animate-spotlight: spotlight 2s ease 0.45s 1 forwards;
   --animate-marquee: marquee var(--duration, 36s) infinite linear;
@@ -73,16 +73,16 @@
 
 @layer base {
   html {
-    background-color: #faf8f4;
-    color: #141418;
+    background-color: #09090b;
+    color: #e8e6e1;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   body {
     margin: 0;
-    background-color: #faf8f4;
-    color: #141418;
+    background-color: #09090b;
+    color: #e8e6e1;
     overflow-x: clip;
   }
 }
@@ -95,4 +95,118 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ============================================================================
+   X-RAY CAD 工程蓝图透视模式 (html[data-xray="on"])
+   保持工业黑曜石 + 钛白 + 信号铜橙高对比制图美学，显露全站公差框与网格标尺
+============================================================================ */
+@keyframes laserSweep {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(112vh);
+    opacity: 0;
+  }
+}
+
+.animate-laser-sweep {
+  animation: laserSweep 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-laser-sweep {
+    animation: none;
+    display: none;
+  }
+}
+
+html[data-xray="on"] body {
+  background-color: #07090d;
+  color: #f3f0ea;
+}
+
+html[data-xray="on"] section,
+html[data-xray="on"] footer {
+  background-color: #07090d !important;
+  background-image:
+    linear-gradient(to right, rgba(232, 93, 42, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 93, 42, 0.13) 1px, transparent 1px),
+    linear-gradient(to right, rgba(243, 240, 234, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 240, 234, 0.045) 1px, transparent 1px) !important;
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px !important;
+  border-color: rgba(232, 93, 42, 0.24) !important;
+}
+
+/* 暖石画廊区（工程宣言与成长路线）在 X-Ray 下反转成高对比深石墨工程图纸 */
+html[data-xray="on"] [data-travertine],
+html[data-xray="on"] [data-travertine] > div {
+  background-color: transparent !important;
+  color: #f3f0ea !important;
+}
+
+html[data-xray="on"] [data-travertine] h2,
+html[data-xray="on"] [data-travertine] h3,
+html[data-xray="on"] [data-travertine] h4,
+html[data-xray="on"] [data-travertine] p,
+html[data-xray="on"] [data-travertine] strong,
+html[data-xray="on"] [data-travertine] figcaption,
+html[data-xray="on"] [data-travertine] code {
+  color: #f3f0ea !important;
+}
+
+html[data-xray="on"] [data-travertine] [data-cad-box] {
+  background-color: rgba(12, 15, 22, 0.88) !important;
+  color: #f3f0ea !important;
+  border-color: rgba(232, 93, 42, 0.42) !important;
+}
+
+html[data-xray="on"] [data-travertine] [data-cad-box] * {
+  color: #e8e6e1 !important;
+}
+
+html[data-xray="on"] [data-travertine] [data-cad-box] svg circle,
+html[data-xray="on"] [data-travertine] [data-cad-box] svg line,
+html[data-xray="on"] [data-travertine] [data-cad-box] svg rect {
+  stroke: rgba(243, 240, 234, 0.65);
+}
+
+html[data-xray="on"] [data-cad-box] {
+  outline: 1px dashed rgba(232, 93, 42, 0.56) !important;
+  outline-offset: -1px;
+  box-shadow: none !important;
+}
+
+html[data-xray="on"] [data-cad-box]:not(.absolute):not(.fixed) {
+  position: relative;
+}
+
+html[data-xray="on"] [data-cad-tag]::after {
+  content: attr(data-cad-tag);
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 40;
+  pointer-events: none;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(232, 93, 42, 0.6);
+  background: rgba(7, 9, 13, 0.92);
+  color: #e85d2a;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+}
+
+html[data-xray="on"] canvas {
+  filter: contrast(1.22) saturate(0.75);
 }

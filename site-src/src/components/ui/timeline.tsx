@@ -67,17 +67,17 @@ export const Timeline = ({
             key={index}
             className="flex justify-start pt-10 md:pt-20 md:gap-10"
           >
-            <div className="sticky flex flex-col md:flex-row z-40 items-center top-36 self-start max-w-xs lg:max-w-sm md:w-full">
-              <div className="h-10 absolute left-3 md:left-3 w-10 rounded-full bg-[#F3F0E8] flex items-center justify-center">
-                <div className="h-4 w-4 rounded-full bg-white border-2 border-[#FF5A36] p-2 shadow-xs" />
+            <div className="sticky flex flex-col md:flex-row z-20 items-center top-36 self-start max-w-xs lg:max-w-sm md:w-full">
+              <div className="h-10 absolute left-3 md:left-3 w-10 rounded-full bg-[#F3F0EA] flex items-center justify-center">
+                <div className="h-4 w-4 rounded-full bg-[#FAF8F4] border-2 border-[#E85D2A] p-2 shadow-xs" />
               </div>
-              <h3 className="hidden md:block text-xl md:pl-20 md:text-4xl font-display font-bold text-[#27272A]">
+              <h3 className="hidden md:block text-xl md:pl-20 md:text-4xl font-display font-bold text-[#141416]">
                 {item.title}
               </h3>
             </div>
 
             <div className="relative pl-20 pr-4 md:pl-4 w-full">
-              <h3 className="md:hidden block text-2xl mb-4 text-left font-display font-bold text-[#27272A]">
+              <h3 className="md:hidden block text-2xl mb-4 text-left font-display font-bold text-[#141416]">
                 {item.title}
               </h3>
               {item.content}
@@ -95,7 +95,7 @@ export const Timeline = ({
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-t from-[#8B5CF6] via-[#0EA5E9] to-[#FF5A36] from-[0%] via-[45%] rounded-full"
+            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-t from-[#141416] via-[#6B6963] to-[#E85D2A] from-[0%] via-[45%] rounded-full"
           />
         </div>
       </div>

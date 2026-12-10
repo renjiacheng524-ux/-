@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, OrbitControls, useAnimations, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { soundEngine } from '@/lib/sound';
 
 export type RobotAction = 'Idle' | 'Wave' | 'Dance' | 'Jump' | 'ThumbsUp' | 'Walking' | 'Yes';
 export type RobotMood = 'Neutral' | 'Angry' | 'Surprised' | 'Sad';
@@ -122,21 +123,25 @@ export function RobotExpressiveStage({
   ];
 
   return (
-    <div className="relative flex flex-col justify-between rounded-3xl border border-black/[0.08] bg-white p-4 sm:p-5 shadow-[0_22px_60px_rgba(15,23,42,0.06)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/[0.07]">
-        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-neutral-500 uppercase">
-          <span className="h-2 w-2 rounded-full bg-[#FF5A36] shadow-[0_0_8px_rgba(255,90,54,0.55)]" />
+    <div
+      data-cad-box=""
+      data-cad-tag="RIG // THREE-R3F.GLB"
+      className="relative flex flex-col justify-between rounded-3xl border border-white/[0.09] bg-[#111114] p-4 sm:p-5 shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#9A9893] uppercase">
+          <span className="h-2 w-2 rounded-full bg-[#E85D2A] shadow-[0_0_8px_rgba(232,93,42,0.75)]" />
           <span>THREE.JS // ROBOTEXPRESSIVE.GLB (CC0)</span>
         </div>
-        <span className="rounded-md border border-black/[0.08] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#27272A]">
+        <span className="rounded-md border border-white/10 bg-[#18181C] px-2.5 py-1 font-mono text-[11px] text-[#E8E6E1]">
           拖拽旋转 · 动作 {action}
         </span>
       </div>
 
-      {/* 明亮珍珠白摄影棚无影台：芒果黄手办质感小人配柔和地面阴影 */}
+      {/* 黑曜工业摄影转台：暖白顶箱柔光 + 铜橙侧逆光 */}
       <div
         data-cursor="拖拽旋转 3D"
-        className="relative h-[340px] sm:h-[400px] w-full rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#FFFFFF_0%,#F4F7FC_66%,#E9F0FA_100%)]"
+        className="relative h-[340px] sm:h-[400px] w-full rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#282830_0%,#15151A_56%,#0B0B0E_100%)]"
       >
         {webglOk ? (
           <Canvas
@@ -145,28 +150,28 @@ export function RobotExpressiveStage({
             camera={{ position: [0.35, 0.88, 6.05], fov: 35 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           >
-            <ambientLight intensity={0.75} />
-            <directionalLight position={[4, 6, 5]} intensity={2.1} color="#ffffff" castShadow />
-            <directionalLight position={[-4, 3, -3]} intensity={0.9} color="#38bdf8" />
+            <ambientLight intensity={0.72} />
+            <directionalLight position={[4, 6, 5]} intensity={2.2} color="#ffffff" castShadow />
+            <directionalLight position={[-4, 3, -3]} intensity={1.15} color="#E85D2A" />
             <Environment resolution={256} frames={1}>
-              <Lightformer form="rect" intensity={2.8} color="#ffffff" scale={[8, 4, 1]} position={[0, 5, 2]} rotation={[Math.PI / 2, 0, 0]} />
-              <Lightformer form="rect" intensity={1.8} color="#ffaa80" scale={[5, 5, 1]} position={[-5, 2, 3]} target={[0, 0, 0]} />
-              <Lightformer form="rect" intensity={1.6} color="#bae6fd" scale={[5, 5, 1]} position={[5, 2, 2]} target={[0, 0, 0]} />
+              <Lightformer form="rect" intensity={2.8} color="#F3F0EA" scale={[8, 4, 1]} position={[0, 5, 2]} rotation={[Math.PI / 2, 0, 0]} />
+              <Lightformer form="rect" intensity={2.1} color="#E85D2A" scale={[5, 5, 1]} position={[-5, 2, 3]} target={[0, 0, 0]} />
+              <Lightformer form="rect" intensity={1.5} color="#E8E6E1" scale={[5, 5, 1]} position={[5, 2, 2]} target={[0, 0, 0]} />
             </Environment>
             <Suspense fallback={null}>
               <ExpressiveRobotModel action={action} mood={mood} />
             </Suspense>
-            <ContactShadows position={[0, -1.27, 0]} opacity={0.38} scale={5.8} blur={2.2} far={3.2} color="#1e293b" />
+            <ContactShadows position={[0, -1.27, 0]} opacity={0.55} scale={5.8} blur={2.1} far={3.2} color="#000000" />
             <OrbitControls target={[0, -0.22, 0]} enableZoom={false} enablePan={false} minPolarAngle={Math.PI / 3.2} maxPolarAngle={Math.PI / 1.95} />
           </Canvas>
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-neutral-500 font-mono">
+          <div className="flex h-full items-center justify-center text-sm text-[#9A9893] font-mono">
             WebGL 不可用 · 已保留协同交互面板
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-2.5 pt-3 border-t border-black/[0.07]">
+      <div className="flex flex-col gap-2.5 pt-3 border-t border-white/[0.08]">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="切换 3D 骨骼小人动作">
           {actionList.map((item) => {
             const active = action === item.key;
@@ -174,11 +179,14 @@ export function RobotExpressiveStage({
               <button
                 key={item.key}
                 type="button"
-                onClick={() => onActionChange(item.key)}
+                onClick={() => {
+                  soundEngine.click();
+                  onActionChange(item.key);
+                }}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#FF5A36] text-white shadow-[0_6px_18px_rgba(255,90,54,0.34)]'
-                    : 'border border-black/[0.08] bg-[#FAF8F4] text-[#3F3F46] hover:border-black/20 hover:text-[#141418]'
+                    ? 'bg-[#E85D2A] text-white shadow-[0_6px_18px_rgba(232,93,42,0.34)]'
+                    : 'border border-white/10 bg-[#18181C] text-[#9A9893] hover:border-white/25 hover:text-[#E8E6E1]'
                 }`}
               >
                 {item.label}
@@ -189,16 +197,19 @@ export function RobotExpressiveStage({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5" role="group" aria-label="切换面部表情">
-            <span className="font-mono text-[11px] text-neutral-500 mr-1">表情</span>
+            <span className="font-mono text-[11px] text-[#5C5B57] mr-1">表情</span>
             {moodList.map((m) => {
               const active = mood === m.key;
               return (
                 <button
                   key={m.key}
                   type="button"
-                  onClick={() => onMoodChange(m.key)}
+                  onClick={() => {
+                    soundEngine.click();
+                    onMoodChange(m.key);
+                  }}
                   className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
-                    active ? 'bg-[#141418] text-white font-semibold' : 'bg-[#FAF8F4] text-neutral-500 hover:text-[#141418]'
+                    active ? 'bg-[#E8E6E1] text-[#09090B] font-semibold' : 'bg-[#18181C] text-[#9A9893] hover:text-[#E8E6E1]'
                   }`}
                 >
                   {m.label}
@@ -206,7 +217,7 @@ export function RobotExpressiveStage({
               );
             })}
           </div>
-          <span className="font-mono text-[11px] text-neutral-400">mrdoob/three.js 官方可动骨骼模型</span>
+          <span className="font-mono text-[11px] text-[#5C5B57]">mrdoob/three.js 可动骨骼控制台</span>
         </div>
       </div>
     </div>
