@@ -1,0 +1,116 @@
+.edition-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 13px;
+  border-radius: 24px;
+  font:
+    600 13px/1 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.edition-link.to-express {
+  height: 32px;
+  color: #ffad80;
+  background: #271a15;
+  border: 1px solid #e85d2a99;
+}
+.edition-link.to-classic {
+  height: 42px;
+  color: #ffde98;
+  background: #091934b8;
+  border: 1px solid #ffda888a;
+}
+.edition-link.to-express:hover {
+  background: #ff9964;
+  color: #17110f;
+}
+.edition-link.to-classic:hover {
+  background: #ffda88;
+  color: #071632;
+}
+.edition-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.edition-floating {
+  position: fixed;
+  z-index: 41;
+  right: 24px;
+  top: 32px;
+  box-shadow: 0 3px 14px #0005;
+}
+@media (max-width: 1100px) {
+  .edition-verb {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .edition-floating {
+    top: auto;
+    bottom: 20px;
+    right: auto;
+    left: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .edition-link {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 9px;
+  }
+  .edition-link.to-classic {
+    height: 36px;
+  }
+  .classic-header a[href='#hero'] > div > span:last-child {
+    display: none;
+  }
+  .classic-header button {
+    min-height: 32px;
+    padding-inline: 9px;
+  }
+  .classic-header > div {
+    padding-inline: 12px;
+  }
+  .rail-tools .show-pass small {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .classic-header button:last-child span {
+    display: none;
+  }
+  .rail-tools .show-pass {
+    padding-inline: 8px;
+  }
+  .rail-tools {
+    gap: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .classic-header [data-xray-toggle] span,
+  .rail-tools .show-pass span {
+    display: none;
+  }
+  .rail-tools .show-pass small {
+    display: block;
+  }
+  .rail-tools .show-pass {
+    gap: 4px;
+  }
+  .station-brand img {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .classic-header a[href='#hero'] > div,
+  .rail-tools .show-pass small {
+    display: none;
+  }
+}

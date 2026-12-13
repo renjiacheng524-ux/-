@@ -24,8 +24,8 @@ for (const dir of managedDirs) {
   }
 }
 
-// 2. 同步 index.html 与 favicon.svg
-for (const file of ['index.html', 'favicon.svg']) {
+// 2. 同步两个入口与图标
+for (const file of ['index.html', 'favicon.svg', 'express.html', 'express.svg']) {
   const src = path.join(distDir, file);
   const target = path.join(rootDir, file);
   if (fs.existsSync(src)) {

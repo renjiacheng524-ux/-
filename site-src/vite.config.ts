@@ -14,6 +14,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'site-assets',
+    rollupOptions: { input: ['index.html', 'express.html'] },
     emptyOutDir: true,
     chunkSizeWarningLimit: 1800,
   },

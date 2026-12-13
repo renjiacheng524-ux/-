@@ -17,6 +17,7 @@ import mobile from '../rail/vertical.webp';
 import theme from '../rail/express.mp3';
 import { soundEngine } from '@/lib/sound';
 import '../rail/rail.css';
+import { EditionLink } from '@/components/EditionLink';
 
 const KEY = 'rjc-express-v1';
 function storedStamps(): number[] {
@@ -153,13 +154,14 @@ export function HeroCinema({ onOpenCmd, muted, onToggleMute, onNotify }: Props) 
       <header className={'station-head' + (away ? ' away' : '')}>
         <div className="station-brand">
           <a href="#hero" aria-label="嘉诚号始发站">
-            <img src="./favicon.svg" alt="" />
+            <img src="./express.svg" alt="" />
             嘉诚号
           </a>
           <span>RJC EXPRESS</span>
         </div>
         <div className="rail-tools">
           <Clock />
+          <EditionLink to="classic" />
           <audio ref={audio} preload="none" src={theme} loop />
           <button
             onClick={onToggleMute}
@@ -178,7 +180,7 @@ export function HeroCinema({ onOpenCmd, muted, onToggleMute, onNotify }: Props) 
               </span>
             )}
           </button>
-          <button className="show-pass" onClick={() => ticket(true)}>
+          <button aria-label="我的车票" className="show-pass" onClick={() => ticket(true)}>
             <Ticket size={18} />
             <span>我的车票</span>
             <small key={visited.length}>{visited.length}/6</small>
