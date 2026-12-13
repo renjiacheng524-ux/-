@@ -33,7 +33,7 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [terminalLog, setTerminalLog] = useState<string[]>([
-    'RJC-OS v6.0 // READY. 输入 help / whoami / blueprint / sound / override 或直接点选下方模块。',
+    '嘉诚号控制室 · 输入 help / whoami / blueprint / sound / override 或直接点选下方模块。',
   ]);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function CommandPalette({
   };
 
   const jump = (id: string) => {
-    if(id==='robot-lab') window.dispatchEvent(new Event('rjc:robot'));
+    if (id === 'robot-lab') window.dispatchEvent(new Event('rjc:robot'));
     soundEngine.click();
     onClose();
     window.setTimeout(() => {
@@ -102,7 +102,7 @@ export function CommandPalette({
     }
     if (cmd === 'sound' || cmd === 'mute') {
       onToggleMute();
-      pushLog(`HARDWARE SFX => ${!muted ? 'MUTED' : 'ENABLED'}`);
+      pushLog(`MUSIC / SFX => ${!muted ? 'MUTED' : 'ENABLED'}`);
       return;
     }
     if (cmd === 'lab') {
@@ -133,7 +133,29 @@ export function CommandPalette({
   };
 
   const commands: CmdAction[] = [
-    { title: '跳转：个人主页', hint: '#hero', run: () => jump('hero') },
+    { title: '跳转：始发站', hint: '#hero', run: () => jump('hero') },
+    { title: '跳转：机器人舱', hint: '#robot-lab', run: () => jump('robot-lab') },
+    { title: '跳转：机电实验台', hint: '#pavilions', run: () => jump('pavilions') },
+    { title: '跳转：石铁大 AI Lab', hint: '#ai-lab', run: () => jump('ai-lab') },
+    { title: '跳转：大学四年成长路线', hint: '#roadmap', run: () => jump('roadmap') },
+    { title: '跳转：随身笔记', hint: '#manifesto', run: () => jump('manifesto') },
+    { title: '跳转：来信', hint: '#contact', run: () => jump('contact') },
+    {
+      title: '机器人：舞动 (Dance)',
+      hint: 'Three.js',
+      run: () => {
+        jump('robot-lab');
+        onRobotAction('Dance');
+      },
+    },
+    {
+      title: '机器人：挥手 (Wave)',
+      hint: 'Three.js',
+      run: () => {
+        jump('robot-lab');
+        onRobotAction('Wave');
+      },
+    },
     {
       title: `切换：X-Ray 工程蓝图透视（当前：${xrayMode ? '开启' : '关闭'}）`,
       hint: 'hotkey X',
@@ -151,26 +173,6 @@ export function CommandPalette({
         onClose();
       },
     },
-    { title: '跳转：机器人游乐场', hint: '#robot-lab', run: () => jump('robot-lab') },
-    {
-      title: '3D 骨骼小人：舞动 (Dance)',
-      hint: 'Three.js',
-      run: () => {
-        jump('robot-lab');
-        onRobotAction('Dance');
-      },
-    },
-    {
-      title: '3D 骨骼小人：挥手 (Wave)',
-      hint: 'Three.js',
-      run: () => {
-        jump('robot-lab');
-        onRobotAction('Wave');
-      },
-    },
-    { title: '跳转：互动实验台', hint: '#pavilions', run: () => jump('pavilions') },
-    { title: '跳转：石铁大 AI Lab', hint: '#ai-lab', run: () => jump('ai-lab') },
-    { title: '跳转：大学四年成长路线', hint: '#roadmap', run: () => jump('roadmap') },
     { title: `复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },
     { title: `复制手机号 (${PROFILE.phone})`, hint: 'Mobile', run: () => copy(PROFILE.phone, '手机号') },
     {
@@ -207,16 +209,16 @@ export function CommandPalette({
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="RJC-OS 交互控制台"
+      aria-label="嘉诚号控制室"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/12 bg-[#111114]/96 text-[#E8E6E1] shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/12 bg-[#081B38]/96 text-[#E8E6E1] shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
-          <div className="flex items-center gap-2 font-mono text-xs text-[#9A9893]">
-            <Terminal className="h-3.5 w-3.5 text-[#E85D2A]" />
-            <span>RJC-OS INTERACTIVE CONSOLE</span>
+          <div className="flex items-center gap-2 font-mono text-xs text-[#B8C7DC]">
+            <Terminal className="h-3.5 w-3.5 text-[#FFDA88]" />
+            <span>RJC EXPRESS / CONTROL</span>
           </div>
           <button
             type="button"
@@ -224,17 +226,17 @@ export function CommandPalette({
               soundEngine.click();
               onClose();
             }}
-            className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#18181C] px-2 py-1 font-mono text-[11px] text-[#9A9893] hover:text-[#E8E6E1] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#152D4C] px-2 py-1 font-mono text-[11px] text-[#B8C7DC] hover:text-[#E8E6E1] cursor-pointer"
           >
             <X className="h-3 w-3" /> Esc
           </button>
         </div>
 
         {/* 终端交互回显区 */}
-        <div className="border-b border-white/[0.08] bg-[#09090B]/90 px-4 py-2.5 font-mono text-[11px] text-[#D4D2CD] space-y-1">
+        <div className="border-b border-white/[0.08] bg-[#051227]/90 px-4 py-2.5 font-mono text-[11px] text-[#D4D2CD] space-y-1">
           {terminalLog.map((line, i) => (
             <div key={i} className="truncate">
-              <span className="text-[#E85D2A] mr-2">&gt;</span>
+              <span className="text-[#FFDA88] mr-2">&gt;</span>
               <span>{line}</span>
             </div>
           ))}
@@ -247,16 +249,16 @@ export function CommandPalette({
           }}
           className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3"
         >
-          <Search className="h-4 w-4 text-[#E85D2A]" />
+          <Search className="h-4 w-4 text-[#FFDA88]" />
           <input
             autoFocus
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="敲入指令（whoami / blueprint / sound / override）后回车，或过滤模块..."
-            className="w-full bg-transparent font-mono text-xs sm:text-sm text-[#E8E6E1] placeholder-[#5C5B57] outline-none"
+            className="w-full bg-transparent font-mono text-xs sm:text-sm text-[#E8E6E1] placeholder-[#93A2B7] outline-none"
           />
-          <span className="hidden sm:inline-flex items-center gap-1 rounded border border-white/10 bg-[#18181C] px-1.5 py-0.5 font-mono text-[10px] text-[#9A9893]">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded border border-white/10 bg-[#152D4C] px-1.5 py-0.5 font-mono text-[10px] text-[#B8C7DC]">
             <Command className="h-2.5 w-2.5" /> ENTER
           </span>
         </form>
@@ -270,11 +272,11 @@ export function CommandPalette({
               className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs sm:text-sm text-[#D4D2CD] hover:bg-white/[0.06] hover:text-[#E8E6E1] transition-colors cursor-pointer"
             >
               <span>{cmd.title}</span>
-              <span className="font-mono text-[10px] text-[#5C5B57]">{cmd.hint}</span>
+              <span className="font-mono text-[10px] text-[#93A2B7]">{cmd.hint}</span>
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="py-5 text-center font-mono text-xs text-[#9A9893]">
+            <p className="py-5 text-center font-mono text-xs text-[#B8C7DC]">
               按 Enter 尝试作为系统命令执行「{query}」
             </p>
           )}

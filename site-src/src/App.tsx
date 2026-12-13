@@ -1,7 +1,7 @@
 import { HeroCinema } from '@/sections/HeroCinema';
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { ScrollCinemaRail } from '@/components/ScrollCinemaRail';
+
 import { BlueprintHudOverlay } from '@/components/BlueprintHudOverlay';
 import { Profile, Campus, Footer } from './sections/Journal';
 import { RobotLabSection } from '@/sections/RobotLabSection';
@@ -36,13 +36,13 @@ export function App() {
   const triggerOverrideScan = useCallback(() => {
     soundEngine.scan();
     setScanPulseId((id) => id + 1);
-    setToastMsg('OVERRIDE ACCEPTED · 全视口激光校准扫描已激活');
+    setToastMsg('蓝图扫描已启动');
   }, []);
 
   const handleToggleMute = useCallback(() => {
     const nextMuted = soundEngine.toggleMute();
     setMuted(nextMuted);
-    setToastMsg(nextMuted ? '音效已关闭' : '音效已开启');
+    setToastMsg(nextMuted ? '配乐与音效已关闭' : '正在播放 · 嘉诚号夜曲');
   }, []);
 
   useEffect(() => {
@@ -88,14 +88,12 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="folio">
-        <ScrollCinemaRail />
         <BlueprintHudOverlay xrayMode={xrayMode} scanPulseId={scanPulseId} onExitXray={toggleXray} />
 
         <main>
           <HeroCinema
             onOpenCmd={() => setCmdOpen(true)}
-            xrayMode={xrayMode}
-            onToggleXray={toggleXray}
+            onNotify={notify}
             muted={muted}
             onToggleMute={handleToggleMute}
           />
@@ -128,7 +126,7 @@ export function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed top-20 right-5 z-50 max-w-sm rounded-xl border border-[#E85D2A]/45 bg-[#111114]/95 px-4 py-3 font-mono text-xs text-[#F3F0EA] shadow-[0_14px_38px_rgba(0,0,0,0.6)] backdrop-blur-md"
+            className="fixed top-20 right-5 z-50 max-w-sm rounded-xl border pointer-events-none border-[#FFDA88]/45 bg-[#081B38]/95 px-4 py-3 font-mono text-xs text-[#F3F0EA] shadow-[0_14px_38px_rgba(0,0,0,0.6)] backdrop-blur-md"
           >
             {toastMsg}
           </div>

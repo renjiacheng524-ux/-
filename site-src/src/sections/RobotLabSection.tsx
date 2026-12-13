@@ -26,7 +26,7 @@ function LazyStage(props: React.ComponentProps<typeof RobotExpressiveStage>) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={ref} className="min-h-[580px]">
+    <div ref={ref} className="min-h-[500px]">
       {loaded && (
         <StageBoundary>
           <Suspense fallback={<p className="pt-24 text-center">加载机器人模型中…</p>}>
@@ -106,12 +106,10 @@ export function RobotLabSection({
     <section className="chapter ink playground" id="robot-lab">
       <div className="spread">
         <div className="slug">
-          03 / INTERACTION <span>机器人游乐场</span>
+          03　/　ROBOTICS <span>交互模型</span>
         </div>
         <div className="play-title">
-          <h2 className="display">
-            PLAYGROUND<span>.</span>
-          </h2>
+          <h2 className="display">机器人舱</h2>
           <div className="modes">
             {modes.map((m, i) => (
               <button

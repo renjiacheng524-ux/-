@@ -1,194 +1,221 @@
-import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Menu, X, Command, ScanLine, Github, Plus } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import {
+  Ticket,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Github,
+  Menu,
+  MapPin,
+  VolumeX,
+} from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
-import cover from '../art/cover.webp';
+import { TicketDialog, stops } from '@/rail/Ticket';
+import train from '../rail/train.webp';
+import mobile from '../rail/vertical.webp';
+import theme from '../rail/express.mp3';
+import { soundEngine } from '@/lib/sound';
+import '../rail/rail.css';
 
-const links = [
-  ['hero', '首页'],
-  ['pavilions', '实验台'],
-  ['ai-lab', 'AI Lab'],
-  ['robot-lab', '游乐场'],
-  ['manifesto', '关于我'],
-];
-export function Star() {
+const KEY = 'rjc-express-v1';
+function storedStamps(): number[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (Array.isArray(saved)) return [0, ...[1, 2, 3, 4, 5].filter((i) => saved.includes(i))];
+  } catch {}
+  return [0];
+}
+function Clock() {
+  const now = () =>
+    new Date().toLocaleTimeString('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+  const [time, update] = useState(now);
+  useEffect(() => {
+    const id = setInterval(() => update(now()), 10000);
+    return () => clearInterval(id);
+  }, []);
   return (
-    <svg className="star" viewBox="0 0 100 100" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <path
-          key={i}
-          d="M50 1V99"
-          stroke="currentColor"
-          strokeWidth="12.5"
-          transform={'rotate(' + i * 30 + ' 50 50)'}
-        />
-      ))}
-    </svg>
+    <span className="time">
+      <MapPin size={15} />
+      石家庄 <time>{time}</time>
+    </span>
   );
 }
-interface Props {
+function Starfield() {
+  return (
+    <div className="starfield" aria-hidden="true">
+      {Array.from({ length: 64 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: (((i + 7) * 61.28) % 99) + '%',
+            top: ((i * i * 13.58 + 1) % 71) + '%',
+            animationDelay: -(i % 13) * 0.46 + 's',
+            animationDuration: 3 + (i % 5) + 's',
+          }}
+        />
+      ))}
+      <b />
+      <b />
+    </div>
+  );
+}
+
+function Route({ index, visited }: { index: number; visited: number[] }) {
+  return (
+    <nav className="journey" aria-label="沿途车站">
+      <a className="hop" aria-label="上一站" href={'#' + stops[(index + 5) % 6][0]}>
+        <ChevronLeft size={21} />
+      </a>
+      <div className="line">
+        <div className="track">
+          <i style={{ width: index * 20 + '%' }} />
+        </div>
+        {stops.map(([id, label], i) => (
+          <a
+            href={'#' + id}
+            key={id}
+            className={visited.includes(i) ? 'punched' : ''}
+            aria-current={index === i ? 'location' : undefined}
+          >
+            <i />
+            {label}
+          </a>
+        ))}
+      </div>
+      <a className="hop" aria-label="下一站" href={'#' + stops[(index + 1) % 6][0]}>
+        <ChevronRight size={21} />
+      </a>
+    </nav>
+  );
+}
+type Props = {
   onOpenCmd: () => void;
   muted: boolean;
   onToggleMute: () => void;
-  xrayMode: boolean;
-  onToggleXray: () => void;
-}
-export function HeroCinema({ onOpenCmd, muted, onToggleMute, xrayMode, onToggleXray }: Props) {
-  const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState('hero');
+  onNotify: (text: string) => void;
+};
+export function HeroCinema({ onOpenCmd, muted, onToggleMute, onNotify }: Props) {
+  const [current, pick] = useState(0),
+    [visited, remember] = useState(storedStamps);
+  const [pass, ticket] = useState(false),
+    [away, setAway] = useState(false);
+  const audio = useRef<HTMLAudioElement>(null);
   useEffect(() => {
-    const chapters = Array.from(document.querySelectorAll('main > section[id]'));
-    function update() {
-      const active = chapters.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.35).pop();
-      setCurrent(active?.id ?? 'hero');
-    }
-    function close(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
-    }
+    const positions = stops.map(([id]) => document.getElementById(id)!);
+    const update = () => {
+      const active = positions.reduce(
+        (active, el, i) => (el.getBoundingClientRect().top <= innerHeight * 0.4 ? i : active),
+        0,
+      );
+      pick(active);
+      setAway(scrollY > 70);
+    };
+    const open = () => ticket(true);
     update();
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('keydown', close);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('rjc:ticket', open);
     return () => {
-      removeEventListener('scroll', update);
-      removeEventListener('keydown', close);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('rjc:ticket', open);
     };
   }, []);
+  useEffect(() => {
+    if (visited.includes(current)) return;
+    const id = setTimeout(() => {
+      const next = [...visited, current];
+      remember(next);
+      soundEngine.stamp();
+      try {
+        localStorage.setItem(KEY, JSON.stringify(next));
+      } catch {}
+    }, 500);
+    return () => clearTimeout(id);
+  }, [current, visited]);
+  useEffect(() => {
+    const el = audio.current!;
+    el.volume = 0.55;
+    if (muted) el.pause();
+    else
+      void el.play().catch(() => {
+        if (!el.paused || !soundEngine.isMuted()) onNotify('配乐暂时无法播放，可重新打开声音');
+      });
+  }, [muted, onNotify]);
   return (
     <>
-      <header className="mast">
-        <div className="mast-inner spread">
-          <a href="#hero" className="brand" onClick={() => setOpen(false)} aria-label="任嘉诚 首页">
-            <img src="./favicon.svg" width="39" height="34" alt="" />
-            RJC
+      <header className={'station-head' + (away ? ' away' : '')}>
+        <div className="station-brand">
+          <a href="#hero" aria-label="嘉诚号始发站">
+            <img src="./favicon.svg" alt="" />
+            嘉诚号
           </a>
-          <nav className={open ? 'opened' : ''} id="nav" aria-label="主要导航">
-            {links.map(([key, name]) => (
-              <a
-                key={key}
-                href={'#' + key}
-                onClick={() => setOpen(false)}
-                aria-current={key === current ? 'location' : undefined}
-              >
-                {name}
-              </a>
-            ))}
-            <button
-              onClick={() => {
-                setOpen(false);
-                onOpenCmd();
-              }}
-            >
-              命令面板
-            </button>
-            <button
-              onClick={() => {
-                setOpen(false);
-                onToggleXray();
-              }}
-            >
-              蓝图模式
-            </button>
-          </nav>
-          <div className="tools">
-            <button
-              className="utilities"
-              title="命令面板 Ctrl / ⌘ K"
-              aria-label="命令面板"
-              onClick={onOpenCmd}
-            >
-              <Command size={18} />
-            </button>
-            <button
-              className="utilities"
-              title="蓝图模式 X"
-              aria-label="蓝图模式"
-              onClick={onToggleXray}
-              aria-pressed={xrayMode}
-            >
-              <ScanLine size={19} />
-            </button>
-            <button
-              className="audio"
-              aria-label={muted ? '打开声音' : '关闭声音'}
-              aria-pressed={!muted}
-              onClick={onToggleMute}
-            >
-              {[8, 16, 22, 12, 19, 8].map((v, i) => (
-                <i key={i} style={{ height: v, animationDelay: -i * 0.17 + 's' }} />
-              ))}
-            </button>
-            <a href="#contact" onClick={() => setOpen(false)}>
-              联系我 <ArrowUpRight size={17} />
-            </a>
-            <button
-              aria-label="导航菜单"
-              aria-controls="nav"
-              className="toggle"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              {open ? <X /> : <Menu />}
-            </button>
-          </div>
+          <span>RJC EXPRESS</span>
+        </div>
+        <div className="rail-tools">
+          <Clock />
+          <audio ref={audio} preload="none" src={theme} loop />
+          <button
+            onClick={onToggleMute}
+            className="rail-sound"
+            aria-label={muted ? '播放配乐' : '暂停配乐'}
+            aria-pressed={!muted}
+            title={muted ? '播放配乐' : '暂停配乐'}
+          >
+            {muted ? (
+              <VolumeX size={21} />
+            ) : (
+              <span>
+                {[8, 16, 22, 13, 19, 8].map((h, i) => (
+                  <i key={i} style={{ height: h, animationDelay: -i * 0.13 + 's' }} />
+                ))}
+              </span>
+            )}
+          </button>
+          <button className="show-pass" onClick={() => ticket(true)}>
+            <Ticket size={18} />
+            <span>我的车票</span>
+            <small key={visited.length}>{visited.length}/6</small>
+          </button>
+          <button title="命令菜单 · Ctrl / ⌘ K" aria-label="命令菜单" onClick={onOpenCmd}>
+            <Menu size={22} />
+          </button>
         </div>
       </header>
-      <section id="hero" className="cover" aria-label="任嘉诚个人主页">
-        <div className="art">
-          <img fetchPriority="high" alt="橙红装甲的机械人侧像" src={cover} width={1672} height={941} />
-        </div>
-        <div className="spread cover-page">
-          <div className="cover-type">
-            <div className="edition">
-              <i /> PERSONAL PORTFOLIO <span>/</span> 2026
-            </div>
-            <h1 className="display">
-              <span>
-                REN <Star />
-              </span>
-              <br />
-              JIACHENG
-            </h1>
-            <div className="identity">
-              <b>{PROFILE.name}</b>
-              <i />
-              机械电子工程 <span>×</span> AI
-            </div>
-            <p>
-              {PROFILE.school} · {PROFILE.role}
-            </p>
-            <div className="primary">
-              <a className="solid" href="#pavilions">
-                进入实验台 <ArrowDownRight size={21} />
-              </a>
-              <a className="github" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
-                <Github size={20} />
-                GitHub
-                <ArrowUpRight size={15} />
-              </a>
-            </div>
+      <section className="departure" id="hero" aria-label="嘉诚号始发站">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcSet={mobile} />
+          <img src={train} alt="橘红色列车驶过暮色中的山城，一头鲸游过云海" fetchPriority="high" />
+        </picture>
+        <Starfield />
+        <div className="departure-copy">
+          <div className="roman">
+            <i /> REN JIACHENG{' '}
           </div>
-          <div className="coordinates">
-            <div className="barcode" />
-            38.07° N　114.51° E <span> / </span> SHIJIAZHUANG, CN
+          <h1>任嘉诚</h1>
+          <p>
+            {PROFILE.school} · 机械电子工程
+            <br />
+            {PROFILE.role}
+          </p>
+          <div className="entry-actions">
+            <a className="boarding" href="#pavilions" onClick={() => soundEngine.click()}>
+              开始旅程 <ArrowRight size={20} />
+            </a>
+            <a className="git-rail" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
+              <Github size={19} /> GitHub <ArrowUpRight size={15} />
+            </a>
           </div>
         </div>
-        <a className="hotspot" href="#robot-lab" aria-label="进入机器人游乐场">
-          <Plus />
-          <span>3D PLAYGROUND ↗</span>
-        </a>
       </section>
-      <div className="tape" aria-hidden="true">
-        {[1, 2, 3].map((i) => (
-          <div key={i}>
-            {['MECHATRONICS', 'AI AGENTS', 'ROBOTICS', 'MACHINE VISION', 'SOLIDWORKS', 'ROS 2', 'STM32'].map(
-              (v) => (
-                <span key={v}>
-                  {v} <Star />
-                </span>
-              ),
-            )}
-          </div>
-        ))}
-      </div>
+      <Route index={current} visited={visited} />
+      {pass && <TicketDialog close={() => ticket(false)} visited={visited} />}
     </>
   );
 }

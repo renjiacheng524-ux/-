@@ -88,7 +88,7 @@ export function BlueprintHudOverlay({ xrayMode, scanPulseId, onExitXray }: Bluep
           )}
 
           {/* 底部 X-Ray 状态条 */}
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-3 rounded-full border border-[#E85D2A]/55 bg-[#07090D]/92 px-4 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#F3F0EA] shadow-[0_12px_34px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="fixed bottom-[var(--dock)] left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-3 rounded-full border border-[#E85D2A]/55 bg-[#07090D]/92 px-4 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#F3F0EA] shadow-[0_12px_34px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A] animate-pulse" />
             <span className="whitespace-nowrap">
               X:{String(cursor.x).padStart(4, '0')} Y:{String(cursor.y).padStart(4, '0')}

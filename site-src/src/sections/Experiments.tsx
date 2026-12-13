@@ -302,13 +302,11 @@ export function Experiments() {
     <section className="ink chapter" id="pavilions">
       <div className="spread">
         <div className="slug">
-          01 / FIELD TESTS <span>互动练习</span>
+          01　/　TEST BENCH <span>互动练习</span>
         </div>
         <div className="tests">
           <div className="test-list">
-            <h2 className="display">
-              TEST BENCH<span>.</span>
-            </h2>
+            <h2 className="display">机电实验台</h2>
             {experiments.map(([title, lang], i) => (
               <button
                 key={title}

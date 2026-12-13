@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { ArrowUp, ArrowUpRight, Plus, Copy, Phone, PartyPopper } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Plus, Copy, Phone, PartyPopper, Ticket } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PROFILE, PAVILIONS } from '@/data/portfolio';
-import { Star } from './HeroCinema';
+import arrival from '../rail/letter.webp';
 import room from '../art/campus.webp';
 import { soundEngine } from '@/lib/sound';
 
@@ -13,7 +13,7 @@ export function Campus() {
     soundEngine.stamp();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       void confetti({
-        colors: ['#ff4511', '#111111', '#f7f0df'],
+        colors: ['#fdb459', '#345888', '#d5724b'],
         particleCount: 110,
         spread: 100,
         origin: { y: 0.68 },
@@ -23,16 +23,14 @@ export function Campus() {
     <section className="chapter campus" id="ai-lab">
       <div className="spread">
         <div className="slug">
-          02 / CAMPUS <span>校园社团</span>
+          02　/　CAMPUS <span>石铁大 AI Lab</span>
         </div>
         <div className="campus-grid">
           <div className="campus-title">
-            <h2 className="display">
-              AI LAB<span>.</span>
-            </h2>
+            <h2 className="display">同路人</h2>
             <h3>石铁大 AI Lab</h3>
             <p>
-              大一那年，我在石家庄铁道大学发起了 AI
+              大一开学后，我在石家庄铁道大学发起了 AI
               Lab。有人想试试大模型，有人想自己装一辆小车。我们把大家叫到一起，办技术分享，也一起动手做实验。
             </p>
             <button className="under" onClick={celebrate}>
@@ -103,13 +101,11 @@ export function Profile() {
     <section className="chapter profile" id="manifesto">
       <div className="spread">
         <div className="slug">
-          04 / FIELD NOTES <span>关于我</span>
+          04　/　JOURNAL <span>关于我</span>
         </div>
         <div className="bio">
           <div>
-            <h2 className="display">
-              ABOUT ME<span>.</span>
-            </h2>
+            <h2 className="display">随身笔记</h2>
             <h3>你好，我是任嘉诚。</h3>
             <p>
               我在石家庄铁道大学读机械电子工程，现在大一。画图时，我会琢磨一个孔该开在哪里。写代码时，我想知道摄像头看到的那个点，怎么才能让机械臂准确地停在那里。
@@ -191,13 +187,14 @@ export function Footer({ onNotify }: { onNotify: (v: string) => void }) {
   }
   return (
     <section id="contact" className="contact chapter">
+      <img className="letter-art" src={arrival} loading="lazy" alt="晚霞下的站台和一只红色邮筒" />
       <div className="spread">
         <div className="slug">
-          05 / CONTACT <span>联系我</span>
+          05　/　LAST STOP <span>终点站</span>
         </div>
         <div className="talk">
-          <h2 className="display">LET’S TALK</h2>
-          <Star />
+          <h2 className="display">下一站，见面。</h2>
+          <p>想一起做点什么，或是聊聊这趟旅程？</p>
         </div>
         <div className="connections">
           <button onClick={() => copy(PROFILE.wechat)}>
@@ -222,6 +219,10 @@ export function Footer({ onNotify }: { onNotify: (v: string) => void }) {
             </button>
           </div>
         </div>
+        <button className="boarding" onClick={() => window.dispatchEvent(new Event('rjc:ticket'))}>
+          <Ticket size={19} />
+          领取纪念车票
+        </button>
         <footer>
           <span>© 2026 REN JIACHENG</span>
           <Time />

@@ -153,11 +153,11 @@ export function RobotExpressiveStage({
       className="relative flex flex-col justify-between rounded-3xl border border-white/[0.09] bg-[#111114] p-4 sm:p-5 shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
-        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#9A9893] uppercase">
+        <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#BDCBDD] uppercase">
           <span className="h-2 w-2 rounded-full bg-[#E85D2A] shadow-[0_0_8px_rgba(232,93,42,0.75)]" />
           <span>ROBOT EXPRESSIVE</span>
         </div>
-        <span className="rounded-md border border-white/10 bg-[#18181C] px-2.5 py-1 font-mono text-[11px] text-[#E8E6E1]">
+        <span className="rounded-md border border-white/10 bg-[#0B1A34] px-2.5 py-1 font-mono text-[11px] text-[#E8E6E1]">
           拖拽旋转 · 动作 {action}
         </span>
       </div>
@@ -165,7 +165,7 @@ export function RobotExpressiveStage({
       {/* 黑曜工业摄影转台：暖白顶箱柔光 + 铜橙侧逆光 */}
       <div
         data-cursor="拖拽旋转 3D"
-        className="relative h-[340px] sm:h-[400px] w-full rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#282830_0%,#15151A_56%,#0B0B0E_100%)]"
+        className="relative h-[340px] sm:h-[clamp(300px,38vh,400px)] w-full rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#385778_0%,#142A49_56%,#09162C_100%)]"
       >
         {webglOk ? (
           <Canvas
@@ -190,7 +190,7 @@ export function RobotExpressiveStage({
             <OrbitControls target={[0, -0.22, 0]} enableZoom={false} enablePan={false} minPolarAngle={Math.PI / 3.2} maxPolarAngle={Math.PI / 1.95} />
           </Canvas>
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-[#9A9893] font-mono">
+          <div className="flex h-full items-center justify-center text-sm text-[#BDCBDD] font-mono">
             WebGL 不可用 · 已保留协同交互面板
           </div>
         )}
@@ -210,8 +210,8 @@ export function RobotExpressiveStage({
                 }}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#E85D2A] text-white shadow-[0_6px_18px_rgba(232,93,42,0.34)]'
-                    : 'border border-white/10 bg-[#18181C] text-[#9A9893] hover:border-white/25 hover:text-[#E8E6E1]'
+                    ? 'bg-[#FFDA88] text-[#071632] shadow-[0_6px_18px_rgba(232,93,42,0.34)]'
+                    : 'border border-white/10 bg-[#0B1A34] text-[#BDCBDD] hover:border-white/25 hover:text-[#E8E6E1]'
                 }`}
               >
                 {item.label}
@@ -234,7 +234,7 @@ export function RobotExpressiveStage({
                     onMoodChange(m.key);
                   }}
                   className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
-                    active ? 'bg-[#E8E6E1] text-[#09090B] font-semibold' : 'bg-[#18181C] text-[#9A9893] hover:text-[#E8E6E1]'
+                    active ? 'bg-[#E8E6E1] text-[#09090B] font-semibold' : 'bg-[#0B1A34] text-[#BDCBDD] hover:text-[#E8E6E1]'
                   }`}
                 >
                   {m.label}
