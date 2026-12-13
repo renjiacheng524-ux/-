@@ -63,7 +63,7 @@ export function SplineScene({ scene, className, onLoad }: SplineSceneProps) {
         </div>
       )}
       {failed && (
-        <div role="status" className="absolute inset-0 grid place-items-center text-sm text-zinc-300">模型加载失败，请切回实体视图</div>
+        <div role="status" className="absolute inset-0 grid place-items-center text-sm text-zinc-300">模型暂不可用，请切换至机械核心</div>
       )}
       <canvas
         ref={canvasRef}

@@ -3,12 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ScrollCinemaRail } from '@/components/ScrollCinemaRail';
 import { BlueprintHudOverlay } from '@/components/BlueprintHudOverlay';
-import { ManifestoSection } from '@/sections/ManifestoSection';
+import { Profile, Campus, Footer } from './sections/Journal';
 import { RobotLabSection } from '@/sections/RobotLabSection';
-import { PavilionsSection } from '@/sections/PavilionsSection';
-import { AILabSection } from '@/sections/AILabSection';
-import { RoadmapSection } from '@/sections/RoadmapSection';
-import { ContactFooterSection } from '@/sections/ContactFooterSection';
+import { Experiments } from './sections/Experiments';
 import { CommandPalette } from '@/components/CommandPalette';
 import type { RobotAction, RobotMood } from '@/components/RobotExpressiveStage';
 import { soundEngine } from '@/lib/sound';
@@ -68,7 +65,7 @@ export function App() {
   // 全局 ⌘K / Ctrl+K 打开终端 + 单键 X 切换 X-Ray CAD 蓝图
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('#pavilions [role=dialog]')) return;
+      if (document.querySelector('dialog[open]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         soundEngine.click();
@@ -90,7 +87,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#09090B] text-[#E8E6E1]">
+      <div className="folio">
         <ScrollCinemaRail />
         <BlueprintHudOverlay xrayMode={xrayMode} scanPulseId={scanPulseId} onExitXray={toggleXray} />
 
@@ -102,8 +99,8 @@ export function App() {
             muted={muted}
             onToggleMute={handleToggleMute}
           />
-          <ManifestoSection />
-          <PavilionsSection />
+          <Experiments />
+          <Campus />
           <RobotLabSection
             robotAction={robotAction}
             robotMood={robotMood}
@@ -111,9 +108,8 @@ export function App() {
             onMoodChange={setRobotMood}
             onNotify={notify}
           />
-          <AILabSection onCelebrate={() => notify('石铁大 AI Lab，一起把想法做成真实的作品！')} />
-          <RoadmapSection />
-          <ContactFooterSection onNotify={notify} />
+          <Profile />
+          <Footer onNotify={notify} />
         </main>
 
         <CommandPalette

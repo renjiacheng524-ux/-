@@ -33,7 +33,7 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [terminalLog, setTerminalLog] = useState<string[]>([
-    'RJC-OS v5.0 // READY. 输入 help / whoami / blueprint / sound / override 或直接点选下方模块。',
+    'RJC-OS v6.0 // READY. 输入 help / whoami / blueprint / sound / override 或直接点选下方模块。',
   ]);
 
   useEffect(() => {
@@ -51,6 +51,7 @@ export function CommandPalette({
   };
 
   const jump = (id: string) => {
+    if(id==='robot-lab') window.dispatchEvent(new Event('rjc:robot'));
     soundEngine.click();
     onClose();
     window.setTimeout(() => {
@@ -150,7 +151,7 @@ export function CommandPalette({
         onClose();
       },
     },
-    { title: '跳转：互动实验室', hint: '#robot-lab', run: () => jump('robot-lab') },
+    { title: '跳转：机器人游乐场', hint: '#robot-lab', run: () => jump('robot-lab') },
     {
       title: '3D 骨骼小人：舞动 (Dance)',
       hint: 'Three.js',
@@ -167,7 +168,7 @@ export function CommandPalette({
         onRobotAction('Wave');
       },
     },
-    { title: '跳转：探索方向', hint: '#pavilions', run: () => jump('pavilions') },
+    { title: '跳转：互动实验台', hint: '#pavilions', run: () => jump('pavilions') },
     { title: '跳转：石铁大 AI Lab', hint: '#ai-lab', run: () => jump('ai-lab') },
     { title: '跳转：大学四年成长路线', hint: '#roadmap', run: () => jump('roadmap') },
     { title: `复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },

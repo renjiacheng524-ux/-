@@ -91,7 +91,7 @@ export function BlueprintHudOverlay({ xrayMode, scanPulseId, onExitXray }: Bluep
           <div className="fixed bottom-4 left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-3 rounded-full border border-[#E85D2A]/55 bg-[#07090D]/92 px-4 py-1.5 font-mono text-[10px] tracking-[0.12em] text-[#F3F0EA] shadow-[0_12px_34px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A] animate-pulse" />
             <span className="whitespace-nowrap">
-              X-RAY CAD BLUEPRINT ACTIVE · X:{String(cursor.x).padStart(4, '0')} Y:{String(cursor.y).padStart(4, '0')}
+              X:{String(cursor.x).padStart(4, '0')} Y:{String(cursor.y).padStart(4, '0')}
             </span>
             {onExitXray && (
               <button
@@ -99,7 +99,7 @@ export function BlueprintHudOverlay({ xrayMode, scanPulseId, onExitXray }: Bluep
                 onClick={onExitXray}
                 className="rounded border border-[#E85D2A]/50 bg-[#E85D2A]/15 px-2 py-0.5 text-[10px] text-[#E85D2A] hover:bg-[#E85D2A] hover:text-white transition-colors cursor-pointer"
               >
-                [X] EXIT
+                退出
               </button>
             )}
           </div>

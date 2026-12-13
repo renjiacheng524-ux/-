@@ -1,168 +1,129 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Box,
-  Command,
-  Github,
-  Layers,
-  MapPin,
-  Menu,
-  Mouse,
-  Orbit,
-  ScanLine,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, Menu, X, Command, ScanLine, Github, Plus } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
-import { StageBoundary } from '@/components/StageBoundary';
-import './workbench.css';
+import cover from '../art/cover.webp';
 
-const SplineScene = lazy(() => import('@/components/ui/splite').then((m) => ({ default: m.SplineScene })));
 const links = [
   ['hero', '首页'],
-  ['manifesto', '关于我'],
-  ['pavilions', '探索方向'],
-  ['robot-lab', '互动实验室'],
+  ['pavilions', '实验台'],
   ['ai-lab', 'AI Lab'],
-  ['roadmap', '成长路线'],
+  ['robot-lab', '游乐场'],
+  ['manifesto', '关于我'],
 ];
-const modes = [
-  { title: '实体', icon: Box, caption: 'CORE / 01' },
-  { title: '拆解', icon: Layers, caption: 'PARTS / 02' },
-  { title: '交互', icon: Orbit, caption: 'SPLINE / 03' },
-];
-const clock = new Intl.DateTimeFormat('zh-CN', {
-  timeZone: 'Asia/Shanghai',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-});
-function LocalTime() {
-  const [time, setTime] = useState(() => clock.format(new Date()));
-  useEffect(() => {
-    const timer = setInterval(() => setTime(clock.format(new Date())), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return <time>{time}</time>;
-}
-function Viewer() {
-  const [mode, setMode] = useState(0);
+export function Star() {
   return (
-    <div className="rjc-view">
-      <div className="instrument">
-        <div className="orbit-ring" aria-hidden="true" />
-        <div className="hairline" aria-hidden="true" />
-        {mode < 2 ? (
-          <img
-            className="core-img"
-            key={mode}
-            fetchPriority="high"
-            src={mode === 0 ? './models/core.webp' : './models/parts.webp'}
-            alt={mode === 0 ? '机械视觉核心概念模型' : '机械视觉核心分解视图'}
-            width={1240}
-            height={1240}
-          />
-        ) : (
-          <div className="spline-view">
-            <StageBoundary>
-              <Suspense fallback={<span>正在加载 3D 模型…</span>}>
-                <SplineScene scene="./models/robot.splinecode" />
-              </Suspense>
-            </StageBoundary>
-          </div>
-        )}
-        <span className="callout top-note">{modes[mode].caption}</span>
-        <span className="callout low-note">{mode === 2 ? '移动指针' : 'RJC–01'}</span>
-      </div>
-      <div role="group" className="switches" aria-label="切换展示模式">
-        {modes.map(({ title, icon: Icon }, i) => (
-          <button key={title} aria-pressed={mode === i} onClick={() => setMode(i)}>
-            <Icon size={15} />
-            {title}
-          </button>
-        ))}
-      </div>
-    </div>
+    <svg className="star" viewBox="0 0 100 100" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <path
+          key={i}
+          d="M50 1V99"
+          stroke="currentColor"
+          strokeWidth="12.5"
+          transform={'rotate(' + i * 30 + ' 50 50)'}
+        />
+      ))}
+    </svg>
   );
 }
-interface HeroProps {
+interface Props {
   onOpenCmd: () => void;
   muted: boolean;
   onToggleMute: () => void;
   xrayMode: boolean;
   onToggleXray: () => void;
 }
-export function HeroCinema({ onOpenCmd, muted, onToggleMute, xrayMode, onToggleXray }: HeroProps) {
+export function HeroCinema({ onOpenCmd, muted, onToggleMute, xrayMode, onToggleXray }: Props) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('hero');
   useEffect(() => {
-    const sections = [...document.querySelectorAll('main > section[id]')];
+    const chapters = Array.from(document.querySelectorAll('main > section[id]'));
     function update() {
-      const active = sections
-        .filter((el) => el.getBoundingClientRect().top <= window.innerHeight * 0.34)
-        .pop();
-      if (active) setCurrent(active.id);
+      const active = chapters.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.35).pop();
+      setCurrent(active?.id ?? 'hero');
     }
     function close(e: KeyboardEvent) {
       if (e.key === 'Escape') setOpen(false);
     }
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('keydown', close);
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('keydown', close);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('keydown', close);
+      removeEventListener('scroll', update);
+      removeEventListener('keydown', close);
     };
   }, []);
   return (
     <>
-      <header className="rjc-head">
-        <div className="rjc-wrap head-row">
-          <a href="#hero" className="wordmark" aria-label="任嘉诚首页" onClick={() => setOpen(false)}>
-            <img src="./favicon.svg" width="37" height="37" alt="" />
+      <header className="mast">
+        <div className="mast-inner spread">
+          <a href="#hero" className="brand" onClick={() => setOpen(false)} aria-label="任嘉诚 首页">
+            <img src="./favicon.svg" width="39" height="34" alt="" />
             RJC
           </a>
-          <nav id="primary" className={open ? 'menu-open' : ''} aria-label="主要导航">
-            {links.map(([id, name]) => (
+          <nav className={open ? 'opened' : ''} id="nav" aria-label="主要导航">
+            {links.map(([key, name]) => (
               <a
-                key={id}
-                href={'#' + id}
-                aria-current={id === current ? 'location' : undefined}
+                key={key}
+                href={'#' + key}
                 onClick={() => setOpen(false)}
+                aria-current={key === current ? 'location' : undefined}
               >
                 {name}
               </a>
             ))}
-          </nav>
-          <div className="tools">
             <button
-              onClick={onToggleMute}
-              title={muted ? '开启音效' : '关闭音效'}
-              aria-label={muted ? '开启音效' : '关闭音效'}
-            >
-              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
-            <button
-              aria-label="命令面板"
-              title="命令面板 Ctrl / ⌘ + K"
               onClick={() => {
                 setOpen(false);
                 onOpenCmd();
               }}
             >
-              <Command size={17} />
+              命令面板
+            </button>
+            <button
+              onClick={() => {
+                setOpen(false);
+                onToggleXray();
+              }}
+            >
+              蓝图模式
+            </button>
+          </nav>
+          <div className="tools">
+            <button
+              className="utilities"
+              title="命令面板 Ctrl / ⌘ K"
+              aria-label="命令面板"
+              onClick={onOpenCmd}
+            >
+              <Command size={18} />
+            </button>
+            <button
+              className="utilities"
+              title="蓝图模式 X"
+              aria-label="蓝图模式"
+              onClick={onToggleXray}
+              aria-pressed={xrayMode}
+            >
+              <ScanLine size={19} />
+            </button>
+            <button
+              className="audio"
+              aria-label={muted ? '打开声音' : '关闭声音'}
+              aria-pressed={!muted}
+              onClick={onToggleMute}
+            >
+              {[8, 16, 22, 12, 19, 8].map((v, i) => (
+                <i key={i} style={{ height: v, animationDelay: -i * 0.17 + 's' }} />
+              ))}
             </button>
             <a href="#contact" onClick={() => setOpen(false)}>
-              联系我 <ArrowUpRight size={16} />
+              联系我 <ArrowUpRight size={17} />
             </a>
             <button
-              className="nav-toggle"
               aria-label="导航菜单"
+              aria-controls="nav"
+              className="toggle"
               aria-expanded={open}
-              aria-controls="primary"
               onClick={() => setOpen(!open)}
             >
               {open ? <X /> : <Menu />}
@@ -170,46 +131,64 @@ export function HeroCinema({ onOpenCmd, muted, onToggleMute, xrayMode, onToggleX
           </div>
         </div>
       </header>
-      <section id="hero" className="rjc-intro" aria-labelledby="me">
-        <div className="hero-grid" />
-        <div className="rjc-wrap intro-body">
-          <div className="intro-text">
-            <div className="eyebrow">{PROFILE.englishName}</div>
-            <h1 id="me">
-              {PROFILE.name}
-              <i />
-            </h1>
-            <h2>
-              机械电子工程 <span>×</span> 人工智能
-            </h2>
-            <p>
-              {PROFILE.school} · {PROFILE.major}学生
+      <section id="hero" className="cover" aria-label="任嘉诚个人主页">
+        <div className="art">
+          <img fetchPriority="high" alt="橙红装甲的机械人侧像" src={cover} width={1672} height={941} />
+        </div>
+        <div className="spread cover-page">
+          <div className="cover-type">
+            <div className="edition">
+              <i /> PERSONAL PORTFOLIO <span>/</span> 2026
+            </div>
+            <h1 className="display">
+              <span>
+                REN <Star />
+              </span>
               <br />
-              {PROFILE.role}，探索 AI Agent 与机器人。
+              JIACHENG
+            </h1>
+            <div className="identity">
+              <b>{PROFILE.name}</b>
+              <i />
+              机械电子工程 <span>×</span> AI
+            </div>
+            <p>
+              {PROFILE.school} · {PROFILE.role}
             </p>
-            <div className="intro-links">
-              <a href="#pavilions">
-                探索我的方向 <ArrowDown size={18} />
+            <div className="primary">
+              <a className="solid" href="#pavilions">
+                进入实验台 <ArrowDownRight size={21} />
               </a>
-              <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
-                <Github size={18} /> GitHub <ArrowUpRight size={15} />
+              <a className="github" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">
+                <Github size={20} />
+                GitHub
+                <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
-          <Viewer />
-        </div>
-        <div className="rjc-wrap status-bar">
-          <div>
-            <MapPin size={14} /> 石家庄 <em>/</em> <LocalTime /> <small>UTC+8</small>
+          <div className="coordinates">
+            <div className="barcode" />
+            38.07° N　114.51° E <span> / </span> SHIJIAZHUANG, CN
           </div>
-          <a href="#manifesto">
-            <Mouse size={16} /> 向下滚动
-          </a>
-          <button aria-pressed={xrayMode} onClick={onToggleXray}>
-            <ScanLine size={16} /> 蓝图模式 <kbd>X</kbd>
-          </button>
         </div>
+        <a className="hotspot" href="#robot-lab" aria-label="进入机器人游乐场">
+          <Plus />
+          <span>3D PLAYGROUND ↗</span>
+        </a>
       </section>
+      <div className="tape" aria-hidden="true">
+        {[1, 2, 3].map((i) => (
+          <div key={i}>
+            {['MECHATRONICS', 'AI AGENTS', 'ROBOTICS', 'MACHINE VISION', 'SOLIDWORKS', 'ROS 2', 'STM32'].map(
+              (v) => (
+                <span key={v}>
+                  {v} <Star />
+                </span>
+              ),
+            )}
+          </div>
+        ))}
+      </div>
     </>
   );
 }

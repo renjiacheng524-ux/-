@@ -10,6 +10,9 @@
     "publish:root": "tsc -b && vite build && node scripts/sync-root.mjs"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.1.0",
     "@splinetool/runtime": "^1.9.59",
