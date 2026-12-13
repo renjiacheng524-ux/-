@@ -4,7 +4,7 @@
  */
 class PrecisionSoundEngine {
   private ctx: AudioContext | null = null;
-  private muted = false;
+  private muted = true;
   private listeners = new Set<() => void>();
   private lastRatchetAt = 0;
 

@@ -56,17 +56,20 @@ export function CommandPalette({
     window.setTimeout(() => {
       const dest = document.getElementById(id);
       if (!dest) return;
-      const lenis = (window as unknown as { __lenis?: { scrollTo: (el: HTMLElement, opts: { offset: number }) => void } }).__lenis;
+      const lenis = (
+        window as unknown as { __lenis?: { scrollTo: (el: HTMLElement, opts: { offset: number }) => void } }
+      ).__lenis;
       if (lenis) lenis.scrollTo(dest, { offset: -72 });
-      else dest.scrollIntoView({ behavior: 'smooth' });
+      else dest.scrollIntoView();
     }, 80);
   };
 
   const copy = (val: string, label: string) => {
     soundEngine.stamp();
     onClose();
-    navigator.clipboard?.writeText(val).then(
-      () => onNotify(`已盖章复制${label}：${val}`),
+    if (!navigator.clipboard) return onNotify(`请手动复制：${val}`);
+    navigator.clipboard.writeText(val).then(
+      () => onNotify(`已复制${label}：${val}`),
       () => onNotify(`请手动复制：${val}`),
     );
   };
@@ -78,7 +81,9 @@ export function CommandPalette({
     setQuery('');
 
     if (cmd === 'help') {
-      pushLog('COMMANDS: whoami | blueprint | xray | sound | lab | dance | wave | contact | override | clear');
+      pushLog(
+        'COMMANDS: whoami | blueprint | xray | sound | lab | dance | wave | contact | override | clear',
+      );
       return;
     }
     if (cmd === 'clear') {
@@ -127,7 +132,7 @@ export function CommandPalette({
   };
 
   const commands: CmdAction[] = [
-    { title: '跳转：3D 追视机器人首屏', hint: '#hero', run: () => jump('hero') },
+    { title: '跳转：个人主页', hint: '#hero', run: () => jump('hero') },
     {
       title: `切换：X-Ray 工程蓝图透视（当前：${xrayMode ? '开启' : '关闭'}）`,
       hint: 'hotkey X',
@@ -145,7 +150,7 @@ export function CommandPalette({
         onClose();
       },
     },
-    { title: '跳转：黑曜转台 3D 骨骼与热敏实验室', hint: '#robot-lab', run: () => jump('robot-lab') },
+    { title: '跳转：互动实验室', hint: '#robot-lab', run: () => jump('robot-lab') },
     {
       title: '3D 骨骼小人：舞动 (Dance)',
       hint: 'Three.js',
@@ -162,11 +167,11 @@ export function CommandPalette({
         onRobotAction('Wave');
       },
     },
-    { title: '跳转：五大探索展馆（CV 目标锁定）', hint: '#pavilions', run: () => jump('pavilions') },
+    { title: '跳转：探索方向', hint: '#pavilions', run: () => jump('pavilions') },
     { title: '跳转：石铁大 AI Lab', hint: '#ai-lab', run: () => jump('ai-lab') },
     { title: '跳转：大学四年成长路线', hint: '#roadmap', run: () => jump('roadmap') },
-    { title: `盖章复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },
-    { title: `盖章复制手机号 (${PROFILE.phone})`, hint: 'Mobile', run: () => copy(PROFILE.phone, '手机号') },
+    { title: `复制微信号 (${PROFILE.wechat})`, hint: 'WeChat', run: () => copy(PROFILE.wechat, '微信号') },
+    { title: `复制手机号 (${PROFILE.phone})`, hint: 'Mobile', run: () => copy(PROFILE.phone, '手机号') },
     {
       title: '打开 GitHub 仓库',
       hint: 'GitHub',
@@ -185,6 +190,20 @@ export function CommandPalette({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/68 p-4 backdrop-blur-sm"
       onClick={onClose}
+      onKeyDown={(e) => {
+        if (e.key !== 'Tab') return;
+        const items = e.currentTarget.querySelectorAll<HTMLElement>('button,input');
+        const first = items[0],
+          last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+        if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="RJC-OS 交互控制台"
@@ -254,7 +273,9 @@ export function CommandPalette({
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="py-5 text-center font-mono text-xs text-[#9A9893]">按 Enter 尝试作为系统命令执行「{query}」</p>
+            <p className="py-5 text-center font-mono text-xs text-[#9A9893]">
+              按 Enter 尝试作为系统命令执行「{query}」
+            </p>
           )}
         </div>
       </div>

@@ -48,16 +48,16 @@ export function AILabSection({ onCelebrate }: { onCelebrate: () => void }) {
               <BlurFade inView>
                 <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-                  <span>04 / FOUNDER&apos;S LAB · WEBGL2 TOPOGRAPHY</span>
+                  <span>04 / CAMPUS AI LAB</span>
                 </div>
                 <h2 id="aiLabHeading" className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-[#E8E6E1] sm:text-5xl">
-                  石铁大 AI Lab：
+                  石铁大 AI Lab
                   <br />
-                  让更多同学用起 AI。
+                  让更多同学用起 AI
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-[#9A9893] sm:text-base">
                   大一期间，我从零发起并建设了校园科技社团<strong className="font-semibold text-[#E8E6E1]">「石铁大 AI Lab」</strong>
-                  。从整体规划、组织管理、团队建设到招新宣传与技术分享，和志同道合的伙伴一起在校园里把真实可感的 AI 学习氛围点亮，让创意不止停留在聊天里，而是变成能运行的演示与作品。
+                  。我们一起做招新、办技术分享，把课堂上的想法做成能运行的演示，也让第一次接触 AI 的同学有机会动手。
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -88,7 +88,7 @@ export function AILabSection({ onCelebrate }: { onCelebrate: () => void }) {
                   <NumberTicker value={120} className="text-[#E8E6E1] dark:text-[#E8E6E1]" />
                   <span className="text-[#E85D2A]">+</span>
                 </div>
-                <p className="mt-1.5 text-xs leading-snug text-[#9A9893]">名探索社团成员</p>
+                <p className="mt-1.5 text-xs leading-snug text-[#9A9893]">名社团成员</p>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-[#111114]/88 p-4 backdrop-blur-xl">

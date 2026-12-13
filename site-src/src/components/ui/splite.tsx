@@ -63,7 +63,7 @@ export function SplineScene({ scene, className, onLoad }: SplineSceneProps) {
         </div>
       )}
       {failed && (
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(232,93,42,0.18),transparent_58%)] pointer-events-none" />
+        <div role="status" className="absolute inset-0 grid place-items-center text-sm text-zinc-300">模型加载失败，请切回实体视图</div>
       )}
       <canvas
         ref={canvasRef}

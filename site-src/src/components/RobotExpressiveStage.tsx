@@ -104,27 +104,27 @@ function ExpressiveRobotModel({ action, mood }: RobotModelProps) {
   );
 }
 
-useGLTF.preload('./models/RobotExpressive.glb');
+
 
 export function RobotExpressiveStage({
   action,
   mood,
   onActionChange,
   onMoodChange,
+  visible=true,
 }: {
+  visible?: boolean;
   action: RobotAction;
   mood: RobotMood;
   onActionChange: (a: RobotAction) => void;
   onMoodChange: (m: RobotMood) => void;
 }) {
-  const [webglOk, setWebglOk] = useState(true);
+  const [webglOk, setWebglOk] = useState(false);
 
   useEffect(() => {
     try {
       const c = document.createElement('canvas');
-      if (!window.WebGLRenderingContext || (!c.getContext('webgl2') && !c.getContext('webgl'))) {
-        setWebglOk(false);
-      }
+      setWebglOk(Boolean(c.getContext('webgl2')));
     } catch {
       setWebglOk(false);
     }
@@ -155,7 +155,7 @@ export function RobotExpressiveStage({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
         <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#9A9893] uppercase">
           <span className="h-2 w-2 rounded-full bg-[#E85D2A] shadow-[0_0_8px_rgba(232,93,42,0.75)]" />
-          <span>THREE.JS // ROBOTEXPRESSIVE.GLB (CC0)</span>
+          <span>ROBOT EXPRESSIVE</span>
         </div>
         <span className="rounded-md border border-white/10 bg-[#18181C] px-2.5 py-1 font-mono text-[11px] text-[#E8E6E1]">
           拖拽旋转 · 动作 {action}
@@ -169,8 +169,9 @@ export function RobotExpressiveStage({
       >
         {webglOk ? (
           <Canvas
+            frameloop={visible ? "always" : "never"}
             shadows
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             camera={{ position: [0.35, 0.88, 6.05], fov: 35 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           >

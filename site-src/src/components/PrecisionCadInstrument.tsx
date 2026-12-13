@@ -14,10 +14,16 @@ export function PrecisionCadInstrument() {
   const [ratio, setRatio] = useState<(typeof RATIOS)[number]>(1.5);
   const [rpm, setRpm] = useState(36);
 
+  const [visible,setVisible] = useState(false);
+  useEffect(()=>{
+    const io=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
+    io.observe(wrapRef.current!);
+    return ()=>io.disconnect();
+  },[]);
   // 空闲时按真实 RPM 驱动主从齿轮啮合转速，指针滑入后实时校准角度
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    if (hovering) return;
+    if (!visible || hovering) return;
     let raf = 0;
     let last = performance.now();
     const degPerSec = (rpm / 36) * 14.5;
@@ -29,7 +35,7 @@ export function PrecisionCadInstrument() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [hovering, rpm]);
+  }, [visible, hovering, rpm]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = wrapRef.current?.getBoundingClientRect();

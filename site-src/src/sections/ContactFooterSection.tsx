@@ -19,7 +19,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
-      onNotify(`CNC 铭牌已盖章复制${label}：${value}`);
+      onNotify(`已复制${label}：${value}`);
       window.setTimeout(() => setCopiedKey(null), 2200);
     } catch {
       onNotify(`请手动复制${label}：${value}`);
@@ -89,7 +89,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-                  <span>06 / CONNECT · ANODIZED NAMEPLATE</span>
+                  <span>06 / CONTACT</span>
                 </div>
                 {copiedKey && (
                   <span className="inline-flex items-center gap-1 rounded border border-[#E85D2A]/70 bg-[#E85D2A]/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[#E85D2A]">
@@ -100,12 +100,10 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
               </div>
 
               <h2 id="contactHeading" className="mt-4 font-display text-3xl font-bold leading-[1.1] tracking-tight text-[#E8E6E1] sm:text-5xl">
-                技术不仅是知识，
-                <br />
-                更是创造价值的工具。
+                一起聊聊吧。
               </h2>
               <p className="mt-5 max-w-lg text-sm leading-7 text-[#9A9893] sm:text-base">
-                如果你也对大语言模型、AI Agent、Python 自动化工作流，或者机械电子工程与机器人的结合感兴趣，欢迎来 GitHub 看看我的学习记录与练手目录，也可以按下铭牌通过微信或电话直接交流。
+                想交流 AI、机器人，或是一起做个小项目？欢迎通过微信或电话联系我。
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -139,7 +137,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                   )}
                 >
                   {copiedKey === 'github' ? <Check className="h-4 w-4 text-[#E85D2A]" /> : <Copy className="h-4 w-4" />}
-                  <span>{copiedKey === 'github' ? '已印章复制' : '复制 GitHub 链接'}</span>
+                  <span>{copiedKey === 'github' ? '已复制' : '复制 GitHub 链接'}</span>
                 </button>
               </div>
             </div>
@@ -160,7 +158,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                 <span className="font-mono font-semibold text-[#E85D2A]">WECHAT</span>
                 <span className="font-mono font-medium text-[#E8E6E1]">{PROFILE.wechat}</span>
                 <span className={cn('font-mono text-[10px]', copiedKey === 'wechat' ? 'text-[#E85D2A] font-bold' : 'text-[#5C5B57]')}>
-                  {copiedKey === 'wechat' ? 'STAMPED' : '点击复制'}
+                  {copiedKey === 'wechat' ? '已复制' : '点击复制'}
                 </span>
               </button>
 
@@ -179,7 +177,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                   <span className="font-mono font-semibold text-[#9A9893]">MOBILE</span>
                   <span className="font-mono font-medium text-[#E8E6E1]">{PROFILE.phone}</span>
                   <span className={cn('font-mono text-[10px]', copiedKey === 'phone' ? 'text-[#E85D2A] font-bold' : 'text-[#5C5B57]')}>
-                    {copiedKey === 'phone' ? 'STAMPED' : '点击复制'}
+                    {copiedKey === 'phone' ? '已复制' : '点击复制'}
                   </span>
                 </button>
 
@@ -212,7 +210,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
             <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8 bg-gradient-to-t from-[#09090B]/92 via-[#09090B]/28 to-[#09090B]/40">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full border border-white/15 bg-[#09090B]/80 px-3 py-1 font-mono text-[11px] font-medium text-[#E8E6E1] backdrop-blur-md">
-                  SCROLLTIDE WEBGL2 SHADER // ORBS
+                  SHIJIAZHUANG
                 </span>
                 <span className="rounded-full bg-[#09090B]/70 px-2.5 py-0.5 font-mono text-[11px] text-[#9A9893] backdrop-blur-sm">
                   {PROFILE.coordinates}
@@ -225,7 +223,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                   石家庄铁道大学 · 机械电子工程 <span className="mx-1 text-[#E85D2A]">×</span> 石铁大 AI Lab
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#9A9893]">
-                  开源组件实装：21st.dev Spline 3D 追视雕塑、Three.js RobotExpressive.glb、X-Ray CAD 工程透视、Web Audio 硬件音效合成器、Aceternity UI（Spotlight / 3D Card / Timeline / BackgroundBeams / FloatingDock）、Magic UI（AnimatedBeam / BorderBeam / ShimmerButton / MagicCard / NumberTicker / Marquee）、Scrolltide WebGL2（ORBS &amp; CONTOURS）与 Fontshare。
+                  从机械制图、嵌入式开发到机器视觉，我把练习和学习记录放在了 GitHub 上。
                 </p>
               </div>
             </div>
@@ -246,12 +244,12 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
             <div>
               <h3 className="font-mono text-[11px] tracking-[0.18em] text-[#5C5B57] uppercase">01 / 网站章节</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-[#9A9893]">
-                <li><a href="#hero" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">00 · Spline 3D 追视取景控制台</a></li>
-                <li><a href="#manifesto" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">01 · 黑曜工程宣言与谐波齿轮仪</a></li>
-                <li><a href="#pavilions" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">02 · 黑曜线稿展馆与 CV 锁定</a></li>
-                <li><a href="#robot-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">03 · 黑曜 3D 骨骼与热敏实验室</a></li>
-                <li><a href="#ai-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">04 · 石铁大 AI Lab 地形特展</a></li>
-                <li><a href="#roadmap" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">05 · 成长路线与实操目录</a></li>
+                <li><a href="#hero" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">00 · 首页</a></li>
+                <li><a href="#manifesto" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">01 · 关于我</a></li>
+                <li><a href="#pavilions" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">02 · 探索方向</a></li>
+                <li><a href="#robot-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">03 · 互动实验室</a></li>
+                <li><a href="#ai-lab" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">04 · 石铁大 AI Lab</a></li>
+                <li><a href="#roadmap" onClick={() => soundEngine.click()} className="hover:text-[#E85D2A] transition-colors">05 · 成长路线</a></li>
               </ul>
             </div>
 
@@ -282,7 +280,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                 <br />
                 UI 组件：Aceternity UI、Magic UI 官方源码注册表直接安装。
                 <br />
-                着色器与排版：Scrolltide WebGL2（ORBS &amp; CONTOURS）、Web Audio API、Fontshare (Clash Display / Satoshi / Cabinet Grotesk)。
+                图形与声音：Scrolltide WebGL2（ORBS &amp; CONTOURS）、Web Audio API。
               </p>
             </div>
           </div>
@@ -312,7 +310,7 @@ export function ContactFooterSection({ onNotify }: { onNotify: (msg: string) => 
                   soundEngine.click();
                   const lenis = (window as unknown as { __lenis?: { scrollTo: (v: number) => void } }).__lenis;
                   if (lenis) lenis.scrollTo(0);
-                  else window.scrollTo({ top: 0, behavior: 'smooth' });
+                  else window.scrollTo({ top: 0 });
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#111114] px-3.5 py-1.5 text-[#E8E6E1] hover:border-[#E85D2A] hover:bg-[#E85D2A] hover:text-white transition-colors cursor-pointer"
               >

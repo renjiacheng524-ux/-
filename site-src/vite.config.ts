@@ -16,15 +16,5 @@ export default defineConfig({
     assetsDir: 'site-assets',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1800,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-motion': ['motion'],
-          'vendor-three': ['three', '@react-three/fiber', '@react-three/drei'],
-          'vendor-spline': ['@splinetool/runtime'],
-        },
-      },
-    },
   },
 });

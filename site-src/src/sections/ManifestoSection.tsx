@@ -16,11 +16,11 @@ export function ManifestoSection() {
           <BlurFade inView delay={0.05}>
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-              <span>01 / THE CRAFT · 工程宣言</span>
+              <span>01 / ABOUT ME</span>
             </div>
-            <p className="mt-4 font-serif-italic italic text-4xl leading-[1.08] text-[#E8E6E1] sm:text-5xl">
-              Engineering with <span className="text-[#E85D2A]">Imagination</span>.
-            </p>
+            <h2 className="mt-4 font-bold text-4xl leading-[1.08] text-[#E8E6E1] sm:text-5xl">
+              从图纸到<span className="text-[#E85D2A]">代码</span>
+            </h2>
           </BlurFade>
 
           <div className="mt-8">

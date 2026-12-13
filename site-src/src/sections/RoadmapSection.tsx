@@ -160,10 +160,10 @@ export function RoadmapSection() {
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-              <span>05 / GROWTH &amp; REPOS · ACETERNITY TIMELINE</span>
+              <span>05 / ROADMAP</span>
             </div>
             <h2 id="roadmapHeading" className="mt-3 font-display text-3xl font-bold tracking-tight text-[#E8E6E1] sm:text-5xl">
-              大学四年成长路线与实操目录
+              大学四年的学习路线
             </h2>
           </div>
         }

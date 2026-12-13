@@ -4,10 +4,44 @@ import { AnimatedBeam } from '@/components/ui/animated-beam';
 import { BorderBeam } from '@/components/ui/border-beam';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { ShimmerButton } from '@/components/ui/shimmer-button';
-import { RobotExpressiveStage, type RobotAction, type RobotMood } from '@/components/RobotExpressiveStage';
+import { lazy, Suspense } from 'react';
+import { StageBoundary } from '@/components/StageBoundary';
+import type { RobotAction, RobotMood } from '@/components/RobotExpressiveStage';
 import { SQUAD_SCENARIOS, type SquadScenario } from '@/data/portfolio';
 import { soundEngine } from '@/lib/sound';
 import { cn } from '@/lib/utils';
+
+const RobotExpressiveStage = lazy(() =>
+  import('@/components/RobotExpressiveStage').then((m) => ({ default: m.RobotExpressiveStage })),
+);
+
+function LazyStage(props: React.ComponentProps<typeof RobotExpressiveStage>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setNear(entry.isIntersecting);
+        if (entry.isIntersecting) setLoaded(true);
+      },
+      { rootMargin: '420px' },
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="min-h-[580px]">
+      {loaded && (
+        <StageBoundary>
+          <Suspense fallback={<p className="pt-24 text-center">加载机器人模型中…</p>}>
+            <RobotExpressiveStage {...props} visible={near} />
+          </Suspense>
+        </StageBoundary>
+      )}
+    </div>
+  );
+}
 
 const NodeBox = forwardRef<
   HTMLButtonElement,
@@ -96,10 +130,13 @@ export function RobotLabSection({
     setVisibleLines(0);
     const timers: number[] = [];
     slipLines.forEach((_, idx) => {
-      const t = window.setTimeout(() => {
-        setVisibleLines(idx + 1);
-        soundEngine.printerTick();
-      }, (idx + 1) * 110);
+      const t = window.setTimeout(
+        () => {
+          setVisibleLines(idx + 1);
+          soundEngine.printerTick();
+        },
+        (idx + 1) * 110,
+      );
       timers.push(t);
     });
     return () => timers.forEach((t) => window.clearTimeout(t));
@@ -158,19 +195,17 @@ export function RobotLabSection({
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-                <span>03 / ROBOTICS LAB · THREE.JS × AGENT BEAM</span>
+                <span>03 / INTERACTIVE LAB</span>
               </div>
               <h2
                 id="robotLabHeading"
                 className="mt-3 font-display text-3xl font-bold leading-[1.16] tracking-[-0.015em] text-[#E8E6E1] sm:text-4xl lg:text-[42px]"
               >
-                黑曜转台<span className="mx-1.5 text-[#E85D2A]">3D</span>骨骼与
-                <br className="hidden sm:block" />
-                多智能体光束中枢
+                机器人与多智能体实验室
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-[#9A9893] sm:text-base">
-              左侧实时驱动 <code className="font-mono text-[#E8E6E1] font-medium">Three.js RobotExpressive.glb</code> 骨骼控制台；点击右侧智能体节点或「启动协同推演」，现场热敏打印工程交付回执单。
+            <p className="max-w-md text-sm leading-relaxed text-[#b2b1ae] sm:text-base">
+              拖动机器人，试试不同的动作和表情。再选一个场景，看看四个角色如何分工，完成一次协作推演。
             </p>
           </div>
         </BlurFade>
@@ -178,7 +213,7 @@ export function RobotLabSection({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           {/* 左：黑曜工业摄影转台 3D 骨骼舞台 */}
           <div className="lg:col-span-6">
-            <RobotExpressiveStage
+            <LazyStage
               action={robotAction}
               mood={robotMood}
               onActionChange={onActionChange}
@@ -238,7 +273,11 @@ export function RobotLabSection({
                   active={focusedStep === 0}
                   label={scenario.steps[0].role}
                   sub="LLM 任务拆解"
-                  icon={<Sparkles className={cn('h-5 w-5', focusedStep === 0 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')} />}
+                  icon={
+                    <Sparkles
+                      className={cn('h-5 w-5', focusedStep === 0 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')}
+                    />
+                  }
                   onClick={() => triggerNodeAction(0, 'Yes')}
                 />
                 <NodeBox
@@ -246,7 +285,9 @@ export function RobotLabSection({
                   active={focusedStep === 1}
                   label={scenario.steps[1].role}
                   sub="SolidWorks / STM32"
-                  icon={<Cpu className={cn('h-5 w-5', focusedStep === 1 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')} />}
+                  icon={
+                    <Cpu className={cn('h-5 w-5', focusedStep === 1 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')} />
+                  }
                   onClick={() => triggerNodeAction(1, 'Walking')}
                 />
               </div>
@@ -266,7 +307,11 @@ export function RobotLabSection({
                   active={focusedStep === 2}
                   label={scenario.steps[2].role}
                   sub="脚本与视觉识别"
-                  icon={<Code2 className={cn('h-5 w-5', focusedStep === 2 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')} />}
+                  icon={
+                    <Code2
+                      className={cn('h-5 w-5', focusedStep === 2 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')}
+                    />
+                  }
                   onClick={() => triggerNodeAction(2, 'Wave')}
                 />
                 <NodeBox
@@ -274,7 +319,11 @@ export function RobotLabSection({
                   active={focusedStep === 3}
                   label={scenario.steps[3].role}
                   sub="压测与验收交付"
-                  icon={<CheckCircle2 className={cn('h-5 w-5', focusedStep === 3 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')} />}
+                  icon={
+                    <CheckCircle2
+                      className={cn('h-5 w-5', focusedStep === 3 ? 'text-[#E85D2A]' : 'text-[#E8E6E1]')}
+                    />
+                  }
                   onClick={() => triggerNodeAction(3, 'ThumbsUp')}
                 />
               </div>
@@ -358,7 +407,8 @@ export function RobotLabSection({
                       className={cn(
                         'transition-opacity duration-200',
                         i < visibleLines ? 'opacity-100' : 'opacity-15',
-                        focusedStep + 1 === i && 'bg-[#E85D2A]/16 px-1.5 py-0.5 rounded text-[#F3F0EA] font-semibold',
+                        focusedStep + 1 === i &&
+                          'bg-[#E85D2A]/16 px-1.5 py-0.5 rounded text-[#F3F0EA] font-semibold',
                       )}
                     >
                       {line}
@@ -369,7 +419,10 @@ export function RobotLabSection({
                 <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-white/15 pt-3">
                   <div className="flex flex-wrap gap-1.5">
                     {scenario.outcome.tags.map((tag) => (
-                      <span key={tag} className="rounded bg-[#18181C] border border-white/10 px-2 py-0.5 text-[10px] text-[#D4D2CD]">
+                      <span
+                        key={tag}
+                        className="rounded bg-[#18181C] border border-white/10 px-2 py-0.5 text-[10px] text-[#D4D2CD]"
+                      >
                         {tag}
                       </span>
                     ))}

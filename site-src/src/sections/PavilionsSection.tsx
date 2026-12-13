@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Bot, Cog, Cpu, Sparkles, Terminal, X } from 'lucide-react';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
@@ -18,6 +18,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 };
 
 export function PavilionsSection() {
+  const opener = useRef<HTMLElement | null>(null);
   const [activeItem, setActiveItem] = useState<PavilionItem | null>(null);
   const [pointers, setPointers] = useState<Record<string, CanvasPointer>>({});
   const featured = PAVILIONS.filter((p) => p.featured);
@@ -47,14 +48,17 @@ export function PavilionsSection() {
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#E85D2A] uppercase font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#E85D2A]" />
-                <span>02 / PAVILIONS · SPECIMEN GALLERY &amp; 3D CARD</span>
+                <span>02 / EXPLORATIONS</span>
               </div>
-              <h2 id="pavilionsHeading" className="mt-3 font-display text-3xl font-bold tracking-tight text-[#E8E6E1] sm:text-5xl">
-                五个让我停不下来的探索展馆
+              <h2
+                id="pavilionsHeading"
+                className="mt-3 font-display text-3xl font-bold tracking-tight text-[#E8E6E1] sm:text-5xl"
+              >
+                我在探索的五个方向
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-[#9A9893] sm:text-base">
-              黑曜石阳极铝展柜上的交互机械与光学线稿装置：移动指针触发 CV 目标锁定框、雷达追踪与继电器吸合，点击卡片查阅工程笔记。
+              从多智能体协作到机电控制，点开卡片，看看我在课堂和社团里尝试过什么。
             </p>
           </div>
         </BlurFade>
@@ -64,14 +68,24 @@ export function PavilionsSection() {
           {featured.map((item, idx) => (
             <CardContainer key={item.id} containerClassName="py-0 w-full" className="w-full">
               <CardBody
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    opener.current = e.currentTarget;
+                    setActiveItem(item);
+                  }
+                }}
                 data-cad-box=""
                 data-cad-tag={`MOD-0${idx + 1} // ACTIVE`}
                 data-pavilion={item.id}
                 data-cursor="展开装置笔记"
                 onPointerMove={(e) => handleMove(item.id, e)}
                 onPointerLeave={() => handleLeave(item.id)}
-                onClick={() => {
+                onClick={(e) => {
                   soundEngine.click();
+                  opener.current = e.currentTarget;
                   setActiveItem(item);
                 }}
                 className="relative group/card flex flex-col justify-between min-h-[380px] sm:min-h-[420px] h-auto w-full overflow-hidden rounded-3xl border border-white/[0.09] bg-[#111114] p-7 sm:p-8 shadow-[0_24px_65px_rgba(0,0,0,0.45)] cursor-pointer hover:border-[#E85D2A]/55 transition-colors"
@@ -81,16 +95,13 @@ export function PavilionsSection() {
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,12,15,0.1)_0%,rgba(12,12,15,0.62)_50%,rgba(17,17,20,0.96)_86%,#111114_100%)]" />
                 </div>
 
-                <BorderBeam
-                  size={150}
-                  duration={8}
-                  delay={idx * 2}
-                  colorFrom="#E85D2A"
-                  colorTo="#9A9893"
-                />
+                <BorderBeam size={150} duration={8} delay={idx * 2} colorFrom="#E85D2A" colorTo="#9A9893" />
 
                 <div className="relative z-10 flex items-center justify-between gap-4">
-                  <CardItem translateZ="50" className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-[#18181C]/90 backdrop-blur-md">
+                  <CardItem
+                    translateZ="50"
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-[#18181C]/90 backdrop-blur-md"
+                  >
                     {ICON_MAP[item.id]}
                   </CardItem>
                   <CardItem
@@ -102,11 +113,18 @@ export function PavilionsSection() {
                 </div>
 
                 <div className="relative z-10 mt-16">
-                  <CardItem translateZ="60" className="font-display text-2xl font-bold text-[#E8E6E1] sm:text-3xl">
+                  <CardItem
+                    translateZ="60"
+                    className="font-display text-2xl font-bold text-[#E8E6E1] sm:text-3xl"
+                  >
                     {item.title}
                   </CardItem>
 
-                  <CardItem translateZ="45" as="p" className="mt-3 text-sm leading-relaxed text-[#9A9893] sm:text-base">
+                  <CardItem
+                    translateZ="45"
+                    as="p"
+                    className="mt-3 text-sm leading-relaxed text-[#9A9893] sm:text-base"
+                  >
                     {item.subtitle}
                   </CardItem>
 
@@ -122,7 +140,10 @@ export function PavilionsSection() {
                       ))}
                     </CardItem>
 
-                    <CardItem translateZ="55" className="inline-flex items-center gap-1 font-mono text-xs text-[#E85D2A] font-semibold">
+                    <CardItem
+                      translateZ="55"
+                      className="inline-flex items-center gap-1 font-mono text-xs text-[#E85D2A] font-semibold"
+                    >
                       <span>展开笔记</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </CardItem>
@@ -152,8 +173,9 @@ export function PavilionsSection() {
                 data-cursor={item.id === 'python' ? 'CV 目标锁定' : '交互视窗'}
                 onPointerMove={(e) => handleMove(item.id, e)}
                 onPointerLeave={() => handleLeave(item.id)}
-                onClick={() => {
+                onClick={(e) => {
                   soundEngine.click();
+                  opener.current = e.currentTarget;
                   setActiveItem(item);
                 }}
                 className="group flex h-full w-full flex-col justify-between overflow-hidden text-left cursor-pointer"
@@ -183,7 +205,10 @@ export function PavilionsSection() {
                 <div className="mx-6 mb-6 mt-5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-4">
                   <div className="flex flex-wrap gap-1.5">
                     {item.tags.slice(0, 2).map((t) => (
-                      <span key={t} className="rounded bg-[#18181C] border border-white/10 px-2 py-0.5 font-mono text-[11px] text-[#D4D2CD]">
+                      <span
+                        key={t}
+                        className="rounded bg-[#18181C] border border-white/10 px-2 py-0.5 font-mono text-[11px] text-[#D4D2CD]"
+                      >
                         {t}
                       </span>
                     ))}
@@ -199,13 +224,17 @@ export function PavilionsSection() {
       </div>
 
       {/* 展馆详情暗黑建筑模态框 */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => opener.current?.focus({ preventScroll: true })}>
         {activeItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveItem(null)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setActiveItem(null);
+              if (e.key === 'Tab') e.preventDefault();
+            }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
@@ -227,6 +256,7 @@ export function PavilionsSection() {
                     {activeItem.index} · {activeItem.badge}
                   </span>
                   <button
+                    autoFocus
                     type="button"
                     onClick={() => {
                       soundEngine.click();
